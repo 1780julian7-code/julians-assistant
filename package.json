@@ -1,0 +1,15 @@
+{
+  "name": "julians-personal-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Julian's Personal Assistant — bills, calendar, email, notes, smart home",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@netlify/blobs": "latest",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@netlify/functions": "latest"
+  }
+}
