@@ -1,7 +1,7 @@
 import { store, AppError } from "./common.mts";
 
 const API = "https://api.smartthings.com/v1";
-export const ST_TOKEN_URL = "https://auth-global.api.smartthings.com/oauth/token";
+export const ST_TOKEN_URL = "https://api.smartthings.com/oauth/token";
 export const ST_AUTH_URL = "https://api.smartthings.com/oauth/authorize";
 export const ST_SCOPES = "r:devices:* x:devices:* r:locations:*";
 
