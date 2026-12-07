@@ -1402,7 +1402,6 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
   <!-- HOME -->
   <section class="view" id="v-home">
     <div class="pagehead"><h1>Home</h1><p>Devices, door and voice control</p></div>
-    <div class="card st" id="stCard"></div>
     <div class="card gh" id="ghCard"></div>
     <div class="card door" id="doorCard"></div>
   </section>
@@ -1742,8 +1741,7 @@ renderMailChips();
   const up=T('tup w2 h3','<div class="tlab">COMING UP <button class="tlink" data-go="cal">Calendar →</button></div>');mv('#tMain',up);
   const td=T('ttoday w2 h3','<div class="tlab">TODAY</div>');mv('#tAside',td);
   // spending + smart home
-  T('tspend w2 h2','<div class="tlab">SPENDING · THIS WEEK <span class="tr" id="tSpTot"></span></div><div class="tbars" id="tBars"></div><div class="tdays" id="tDays"></div><div class="tsub" id="tSpSub"></div>').onclick=e=>{if(e.target.closest('button'))return;const t=document.querySelector('nav.tabs [data-go=bills]');if(t)t.click();setTimeout(()=>{const c=document.getElementById('spCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},200)};
-  T('thome w2 h2','<div class="tlab">SMART HOME <button class="tlink" data-go="home">All →</button></div><div id="tHomeT"></div>');
+  T('tspend w4','<div class="tlab">SPENDING · THIS WEEK <span class="tr" id="tSpTot"></span></div><div class="tbars" id="tBars"></div><div class="tdays" id="tDays"></div><div class="tsub" id="tSpSub"></div>').onclick=e=>{if(e.target.closest('button'))return;const t=document.querySelector('nav.tabs [data-go=bills]');if(t)t.click();setTimeout(()=>{const c=document.getElementById('spCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},200)};
   const hero=v.querySelector('.hero');v.insertBefore(g,hero||v.firstChild);if(hero)hero.style.display='none';
   const stOld=v.querySelector('.stats');if(stOld)stOld.style.display='none';
 })();
@@ -2243,7 +2241,7 @@ You can take these actions — include them only when Julian clearly asks:
 - {"type":"send_to_phone","title":str,"message":str}  (push a notification to his phone, e.g. his shopping list)
 - {"type":"add_note","title":str,"body":str}
 - {"type":"add_event","title":str,"date":"YYYY-MM-DD","time":"HH:MM"|null,"notes":str|null}  (goes on Google Calendar; his phone and watch alert him)
-You CAN switch his SmartThings devices on/off (listed in smart_home.smartthings_devices) with {"type":"switch_device","device":str,"on":bool}. You cannot control Kasa or the Lockly door — tell him to say "Hey Google, ..." for Kasa, or use the Lockly app for the door. You cannot pay bills or send email. If something is missing (like an amount or date), ask one short question instead of guessing.
+You cannot control his lights, TVs, Kasa plugs or the Lockly door — tell him to say "Hey Google, ..." or use the SmartThings or Lockly app. You cannot pay bills or send email. If something is missing (like an amount or date), ask one short question instead of guessing.
 Reply with ONLY JSON: {"reply":"what you say to Julian","actions":[...]}`;
 
 /* ===== Voice: iPad/iPhone speech engine (Daniel first) ===== */
@@ -2520,7 +2518,7 @@ function renderTip(){const el=$('#tipCard');if(!el||el.dataset.ok)return;el.data
 /* ===== SmartThings (via IFTTT) ===== */
 const ST_ACCT=461957498;var stDevs=null,stErr=null,stLast={};try{stLast=JSON.parse(localStorage.getItem('hb-st')||'{}')}catch(e){}
 const stIcon=n=>/tv|uhd|qled|q6|samsung|series/i.test(n)?'📺':/lamp|light|bulb|kitchen|master|bed|porch/i.test(n)?'💡':/fan/i.test(n)?'🌀':/plug|outlet/i.test(n)?'🔌':'🏠';
-async function loadST(force){if(!mcp){stErr='app';renderST();return}
+async function loadST(force){stDevs=[];stErr=null;return;/* SmartThings removed from the website */
   try{const r=await mcp.callTool(IFTTT,'get_actions',{service_slug:'smartthings',resolve_options:true},{cache:{staleTime:force?0:60*60000,gcTime:24*3600000}});const p=gPayload(r);
     const on=(p.actions||[]).find(a=>a.slug==='turn_on_smartthings');const opts=on?.fields?.[0]?.options?.[0]?.account_options||[];
     stDevs=opts.map(o=>({label:String(o.label),value:o.value}));stErr=null}catch(e){stErr=e?.code||'err'}renderST()}

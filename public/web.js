@@ -231,8 +231,6 @@
     sheet(`<h3>🔌 Setup &amp; connections</h3>
     <div class="wrow"><div><b>📧 Gmail &amp; 📅 Google Calendar</b><span>${s.google.connected ? 'Signed in' + (s.google.email ? ' as ' + s.google.email : '') : s.google.ready ? 'Sign in with Google to see email and calendar' : 'Needs the Google setup step in Netlify first'}</span></div>${pill(s.google.connected)}</div>
     <div class="btns">${s.google.ready ? `<button class="btn ${s.google.connected ? '' : 'pri'}" id="suG">${s.google.connected ? 'Reconnect Google' : 'Connect Google'}</button>` : ''}</div>
-    <div class="wrow"><div><b>🏠 SmartThings</b><span>${s.smartthings.connected ? 'Lights, TVs and switches work' : s.smartthings.ready ? 'Sign in to SmartThings to control devices' : 'Needs the SmartThings setup step in Netlify first'}</span></div>${pill(s.smartthings.connected)}</div>
-    <div class="btns">${s.smartthings.ready ? `<button class="btn ${s.smartthings.connected ? '' : 'pri'}" id="suS">${s.smartthings.connected ? 'Reconnect SmartThings' : 'Connect SmartThings'}</button>` : ''}</div>
     <div class="wrow"><div><b>📲 Notifications</b><span>${s.push.devices.length ? 'On for: ' + s.push.devices.join(', ') : 'Reminders and “send to my phone” alerts'}</span></div>${pill(here, 'On here', 'Off here')}</div>
     <div class="btns"><button class="btn ${here ? '' : 'pri'}" id="suP">${here ? 'Re-check this device' : 'Turn on for this device'}</button>${s.push.devices.length ? '<button class="btn" id="suT">Send test</button>' : ''}</div>
     <div class="wrow"><div><b>✦ AI assistant &amp; voice</b><span>${s.ai ? 'Ready — tap the Ask bar or 🎤' : 'Turns on after the first deploy finishes'}</span></div>${pill(s.ai, 'On', 'Off')}</div>
@@ -242,7 +240,6 @@
     <div class="btns" style="margin-top:16px"><button class="btn ghost" id="suL">🔒 Lock this device</button><button class="btn ghost" data-close>Done</button></div>`);
     const go = p => { location.href = `/api/oauth/${p}/start?k=` + encodeURIComponent(code); };
     const g = document.getElementById('suG'); if (g) g.onclick = () => go('google');
-    const st = document.getElementById('suS'); if (st) st.onclick = () => go('smartthings');
     document.getElementById('suP').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = 'Turning on…'; try { await enablePush(); toast('📲 Notifications on for this device'); window.jpaSetup(); } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Turn on for this device'; } };
     const t = document.getElementById('suT'); if (t) t.onclick = async () => { try { await mcp.callTool('IFTTT', 'run_action', { service_slug: 'if_notifications', slug: 'send_rich_notification', fields: { title: 'Julian’s Personal Assistant', message: 'Notifications are working ✅' } }); toast('📲 Sent — check your devices'); } catch (x) { toast(x.message); } };
     document.getElementById('suL').onclick = () => window.jpa.lock();
