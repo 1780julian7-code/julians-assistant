@@ -1,0 +1,28 @@
+# Julian's Personal Assistant on Cloudflare Workers (the Netlify address passes everything through to this Worker).
+name = "julians-assistant"
+main = "cloudflare/worker.mjs"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[alias]
+"@netlify/blobs" = "./cloudflare/blobs-shim.mjs"
+"web-push" = "./cloudflare/webpush-shim.mjs"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+PUBLIC_URL = "https://julians-assistant.netlify.app"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "julians-assistant"
+database_id = "c4c54dbc-0a1f-4cd8-a1b2-d6db435dac78"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
