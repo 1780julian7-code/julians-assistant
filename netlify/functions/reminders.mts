@@ -1,6 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { store } from "../lib/common.mts";
 import { pushAll, subs } from "../lib/push.mts";
+import { gcal } from "../lib/google.mts";
 
 // Every 5 minutes: send a phone notification for reminders and to-dos that come due.
 // (Ones already on Google Calendar alert through Calendar instead, so they're skipped.)
@@ -41,8 +42,48 @@ export default async () => {
     if (sent[d.key]) continue;
     try { await pushAll({ title: d.title, body: d.body, url: "/", tag: d.key }); sent[d.key] = now; changed = true; } catch (e: any) { console.log("push failed", e?.message); }
   }
+  try { if (await briefing(st, s)) changed = changed || false; } catch (e: any) { console.log("briefing failed", e?.message); }
   for (const k of Object.keys(sent)) if (now - sent[k] > 3 * 86400_000) { delete sent[k]; changed = true; }
   if (changed) await s.setJSON("push-sent", sent);
 };
+
+// ---- Morning briefing: once a day at Julian's chosen time (default 7:00 AM Central) ----
+const CT = (d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { ymd: `${p.year}-${p.month}-${p.day}`, mins: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+};
+const money = (n: number) => "$" + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const dayDiff = (a: string, b: string) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 86400_000);
+const wk = (ymd: string) => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+
+export function briefingText(st: any, today: string, events: any[] = []) {
+  const bills = (st.bills || []).filter((b: any) => !b.done && b.due);
+  const late = bills.filter((b: any) => b.due < today).sort((a: any, b: any) => a.due.localeCompare(b.due));
+  const soon = bills.filter((b: any) => b.due >= today && dayDiff(b.due, today) <= 3).sort((a: any, b: any) => a.due.localeCompare(b.due));
+  const parts: string[] = [];
+  if (late.length) parts.push(`⚠️ ${late.length} past due (${money(late.reduce((t: number, b: any) => t + (+b.amount || 0), 0))}): ${late.map((b: any) => b.name).join(", ")}`);
+  if (soon.length) parts.push(`📅 Due soon: ${soon.map((b: any) => `${b.name} ${money(b.amount)} ${b.due === today ? "today" : wk(b.due)}`).join(", ")}`);
+  const ev = events.slice(0, 3).map((e: any) => { const t = e.start?.dateTime ? new Date(e.start.dateTime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) : "all day"; return `${e.summary || "Event"} ${t}`; });
+  if (ev.length) parts.push(`🗓️ Today: ${ev.join(", ")}`);
+  if (!parts.length) parts.push("✅ Nothing due and nothing past due. Have a good day!");
+  return parts.join(" · ");
+}
+
+async function briefing(st: any, s: any) {
+  const cfg = st.brief || {};
+  if (cfg.on === false) return false;
+  const [h, m] = String(cfg.time || "07:00").split(":").map(Number);
+  const at = (h || 7) * 60 + (m || 0);
+  const now = CT();
+  if (now.mins < at || now.mins > at + 30) return false;
+  const last: any = await s.get("brief-last", { type: "json" });
+  if (last?.ymd === now.ymd) return false;
+  let events: any[] = [];
+  try { const r: any = await gcal("list_events", { startTime: now.ymd + "T00:00:00", endTime: now.ymd + "T23:59:59", pageSize: 10 }); events = r.events || []; } catch {}
+  const body = briefingText(st, now.ymd, events);
+  await pushAll({ title: "☀️ Good morning, Julian", body: body.slice(0, 900), url: "/?brief=1", tag: "brief-" + now.ymd });
+  await s.setJSON("brief-last", { ymd: now.ymd, body, at: Date.now() });
+  return true;
+}
 
 export const config: Config = { schedule: "*/5 * * * *" }; // every 5 minutes (UTC; same in any time zone)

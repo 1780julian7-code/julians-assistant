@@ -10,7 +10,10 @@ import * as f_mcp from "../netlify/functions/mcp.mts";
 import * as f_oauth from "../netlify/functions/oauth.mts";
 import * as f_reminders from "../netlify/functions/reminders.mts";
 import * as f_status from "../netlify/functions/status.mts";
-const HTTP = [f_ai, f_doc, f_mcp, f_oauth, f_status];
+import * as f_backups from "../netlify/functions/backups.mts";
+import * as f_bills from "../netlify/functions/bills.mts";
+import * as f_mail from "../netlify/functions/mail.mts";
+const HTTP = [f_ai, f_doc, f_mcp, f_oauth, f_status, f_backups, f_bills, f_mail];
 const SCHEDULED = [f_reminders];
 const EXCLUDE = /^(ANTHROPIC_|OPENAI_|GOOGLE_GEMINI_)/; // Netlify's built-in AI gateway: use your own key on Cloudflare
 globalThis.Netlify = globalThis.Netlify || { env: { get: (k) => process.env[k], has: (k) => k in process.env, set: (k, v) => { process.env[k] = v; }, delete: (k) => { delete process.env[k]; }, toObject: () => ({ ...process.env }) } };

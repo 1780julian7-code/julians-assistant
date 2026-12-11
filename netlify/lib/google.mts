@@ -92,7 +92,7 @@ export async function gmail(tool: string, a: any) {
       const t: any = await g(`${GM}/threads/${enc(a.threadId)}?format=full`);
       return { id: t.id, messages: (t.messages || []).map((m: any) => {
         const b = bodyOf(m.payload);
-        return { ...slimMsg(m), messageId: hdr(m, "Message-ID"), plaintextBody: (b.text || strip(b.html)).slice(0, 60000), attachments: b.files.map((f) => ({ filename: f })) };
+        return { ...slimMsg(m), messageId: hdr(m, "Message-ID"), unsubscribe: !!hdr(m, "List-Unsubscribe"), plaintextBody: (b.text || strip(b.html)).slice(0, 60000), attachments: b.files.map((f) => ({ filename: f })) };
       }) };
     }
     case "label_thread": case "unlabel_thread": {
@@ -176,4 +176,37 @@ export async function gcal(tool: string, a: any) {
       return { success: true };
   }
   throw new AppError("unknown_tool", "Unknown Calendar action " + tool);
+}
+
+
+// One-tap unsubscribe using the email's own List-Unsubscribe header (RFC 8058 one-click when offered).
+export async function unsubscribe(messageId: string) {
+  const m: any = await g(`${GM}/messages/${enc(messageId)}?format=metadata&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Unsubscribe-Post&metadataHeaders=From`);
+  const lu = hdr(m, "List-Unsubscribe"), post = hdr(m, "List-Unsubscribe-Post");
+  const from = hdr(m, "From");
+  const links = (lu.match(/<([^>]+)>/g) || []).map((x: string) => x.slice(1, -1).trim());
+  const https = links.find((l: string) => /^https:\/\//i.test(l));
+  const mailto = links.find((l: string) => /^mailto:/i.test(l));
+  if (https && /One-Click/i.test(post)) {
+    const r = await fetch(https, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click", redirect: "follow" }).catch(() => null);
+    if (r && r.status < 400) return { done: true, how: "one-click", from };
+  }
+  if (mailto) {
+    const u = new URL(mailto);
+    const to = decodeURIComponent(u.pathname);
+    const subject = u.searchParams.get("subject") || "Unsubscribe";
+    await send("send_message", { to: [to], subject, body: u.searchParams.get("body") || "Please unsubscribe me from this mailing list." });
+    return { done: true, how: "email", from };
+  }
+  if (https) return { done: false, url: https, from };
+  throw new AppError("no_unsubscribe", "This sender doesn't offer an unsubscribe link");
+}
+
+// Recent emails as short items for the AI (subject, sender, date, snippet).
+export async function recentMail(query: string, n = 25) {
+  const r: any = await gmail("search_threads", { query, pageSize: n });
+  return (r.threads || []).map((t: any) => {
+    const ms = t.messages || []; const last = ms[ms.length - 1] || {}; const first = ms[0] || {};
+    return { threadId: t.id, messageId: last.id, subject: first.subject || last.subject || "", from: last.sender || "", date: last.date || "", snippet: String(last.snippet || "").slice(0, 300), unread: (last.labelIds || []).includes("UNREAD") };
+  });
 }

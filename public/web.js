@@ -233,6 +233,7 @@
     <div class="btns">${s.google.ready ? `<button class="btn ${s.google.connected ? '' : 'pri'}" id="suG">${s.google.connected ? 'Reconnect Google' : 'Connect Google'}</button>` : ''}</div>
     <div class="wrow"><div><b>📲 Notifications</b><span>${s.push.devices.length ? 'On for: ' + s.push.devices.join(', ') : 'Reminders and “send to my phone” alerts'}</span></div>${pill(here, 'On here', 'Off here')}</div>
     <div class="btns"><button class="btn ${here ? '' : 'pri'}" id="suP">${here ? 'Re-check this device' : 'Turn on for this device'}</button>${s.push.devices.length ? '<button class="btn" id="suT">Send test</button>' : ''}</div>
+    ${typeof jpaBriefSettingsHTML === 'function' ? jpaBriefSettingsHTML() : ''}
     <div class="wrow"><div><b>✦ AI assistant &amp; voice</b><span>${s.ai ? 'Ready — tap the Ask bar or 🎤' : 'Turns on after the first deploy finishes'}</span></div>${pill(s.ai, 'On', 'Off')}</div>
     <div class="wrow"><div><b>📱 Home Screen app</b><span>${standalone ? 'Running as an app' : /iPhone|iPad/.test(navigator.userAgent) ? 'Safari: Share → Add to Home Screen' : 'Chrome: ⋮ menu → Add to Home screen / Install app'}</span></div>${pill(standalone, 'Installed', 'In browser')}</div>
     <div class="wrow"><div><b>📥 Bring over your data</b><span>In the Claude app tap 🌐 → Download my data, then import that file here. It replaces what’s on the website.</span></div></div>
@@ -243,6 +244,7 @@
     document.getElementById('suP').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = 'Turning on…'; try { await enablePush(); toast('📲 Notifications on for this device'); window.jpaSetup(); } catch (x) { toast(x.message); b.disabled = false; b.textContent = 'Turn on for this device'; } };
     const t = document.getElementById('suT'); if (t) t.onclick = async () => { try { await mcp.callTool('IFTTT', 'run_action', { service_slug: 'if_notifications', slug: 'send_rich_notification', fields: { title: 'Julian’s Personal Assistant', message: 'Notifications are working ✅' } }); toast('📲 Sent — check your devices'); } catch (x) { toast(x.message); } };
     document.getElementById('suL').onclick = () => window.jpa.lock();
+    try { jpaBindBriefSettings(); } catch (e) {}
     document.getElementById('suI').onchange = async e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       try {
