@@ -1213,6 +1213,20 @@ html.speaking .aorb,html.speaking .chead .aorb{animation:speakPulse .5s ease-in-
 html.speaking .tring::after{animation:hudCore .45s ease-in-out infinite!important}
 html.hud .amic{cursor:pointer;padding:6px;border-radius:50%;transition:transform .2s}
 html.hud .amic:active{transform:scale(.85)}
+
+/* ===== Past due ===== */
+.pastdue{border:1.5px solid rgba(255,59,74,.75)!important;background:linear-gradient(150deg,rgba(90,8,18,.92),rgba(24,4,8,.96))!important;border-radius:16px;padding:14px 15px;margin:0 0 12px;box-shadow:0 0 26px rgba(255,45,58,.35)!important;animation:pdGlow 2s ease-in-out infinite!important}
+html.hud .tgrid>.pastdue{margin:0}
+@keyframes pdGlow{50%{box-shadow:0 0 40px rgba(255,45,58,.6)}}
+.pdhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+.pdhead b{font:800 15px var(--hfont,inherit);letter-spacing:1px;color:#ff6b74;text-transform:uppercase}
+.pdhead span{font-size:12px;color:#ffb3b8}
+.pdlist{display:flex;flex-direction:column;gap:6px}
+.pdrow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n a" "d a";gap:2px 10px;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(255,45,58,.12);border:1px solid rgba(255,90,100,.35);color:#fff;width:100%}
+.pdn{grid-area:n;font-weight:700;font-size:15px}.pdd{grid-area:d;font-size:12px;color:#ffb3b8}.pda{grid-area:a;align-self:center;font:700 17px var(--hfont,inherit);color:#ff8a92}
+html.hud .tl.tbad{background:linear-gradient(150deg,rgba(90,8,18,.92),rgba(20,4,8,.96)) padding-box,linear-gradient(#040814,#040814) padding-box,conic-gradient(from var(--ang),#ff2d3a,#ff7a82,#ff2d3a) border-box!important}
+html.hud .tl.tbad .stat .n{color:#ff4b58!important}
+.pill.bad{font-weight:800}
 </style>
 
 
@@ -1234,9 +1248,137 @@ html.locked body>*:not(#jpaGate){visibility:hidden}
 @keyframes jgs{to{transform:rotate(360deg)}}@keyframes jgp{50%{transform:scale(1.12);filter:brightness(1.3)}}
 </style>
 <script>window.addEventListener('DOMContentLoaded',()=>{try{openPhoneSettings=function(){jpaSetup()}}catch(e){}});</script>
+
+<style id="simpleTheme">
+/* ================= SIMPLE THEME: clean, bright, easy to read ================= */
+html.simple{--bg:#f3f5f9;--panel:#fff;--panel2:#f7f9fc;--line:#e3e8ef;--text:#0f172a;--mute:#475569;--dim:#64748b;--accent:#1d4ed8;--accent2:#2563eb;--good:#15803d;--warn:#b45309;--bad:#dc2626}
+html.simple,html.simple body{background:#f3f5f9!important;color:#0f172a!important;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif!important;font-size:16px}
+html.simple body::before,html.simple body::after,html.simple #hudFx,html.simple #hudBeam,html.simple .hudRip,html.simple #hudBoot,html.simple .appbg,html.simple .aurora,html.simple .grain,html.simple #stars{display:none!important}
+html.simple *{animation:none!important;text-shadow:none!important}
+html.simple header.top{background:#fff;border-bottom:1px solid #e3e8ef;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+html.simple .brand h1{font:700 17px Inter,sans-serif!important;color:#0f172a!important;letter-spacing:0!important}
+html.simple .brand small{color:#64748b!important;font-size:12px}
+html.simple .logo{background:#1d4ed8!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}
+html.simple .gear,html.simple .live{background:#fff!important;border:1px solid #e3e8ef!important;color:#334155!important;box-shadow:none!important}
+/* layout */
+html.simple #v-today.on{display:block!important}
+html.simple .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+html.simple .tgrid>*{grid-column:span 4;min-width:0}
+html.simple .tgrid>.tclock,html.simple .tgrid>.twx{grid-column:span 2}
+html.simple .tgrid>.tstat{grid-column:span 1}
+html.simple .tgrid>.tup,html.simple .tgrid>.ttoday{grid-column:span 2}
+html.simple .tl{position:relative;background:#fff!important;border:1px solid #e3e8ef!important;border-radius:18px!important;padding:18px!important;box-shadow:0 1px 3px rgba(15,23,42,.06)!important;overflow:hidden}
+html.simple .tl::before,html.simple .tl::after{display:none!important}
+html.simple .tlab{font:700 13px Inter,sans-serif!important;letter-spacing:.4px!important;color:#475569!important;-webkit-text-fill-color:#475569!important;background:none!important;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+html.simple .tlab .tr{margin-left:auto;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important}
+html.simple .tlink{margin-left:auto;font:600 14px Inter,sans-serif!important;color:#1d4ed8!important;-webkit-text-fill-color:#1d4ed8!important;background:none;border:0;text-transform:none}
+/* greeting card */
+html.simple .tring,html.simple .tflare,html.simple .hudwave,html.simple .hudread,html.simple .hudticks{display:none!important}
+html.simple .tclock .date{font:600 15px Inter,sans-serif!important;color:#64748b!important;letter-spacing:0!important;text-transform:none!important}
+html.simple .tclock .bigtime{font:800 46px/1.1 Inter,sans-serif!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;background:none!important;filter:none!important;margin:2px 0 6px!important;letter-spacing:-1px!important}
+html.simple .tclock .bigtime>*{font-size:20px!important;-webkit-text-fill-color:#64748b!important;color:#64748b!important}
+html.simple .tclock .hi{font:700 22px Inter,sans-serif!important;color:#0f172a!important;text-transform:none!important;letter-spacing:0!important;margin:0 0 6px!important}
+html.simple .tclock .hi::before{display:none!important}
+html.simple .tclock .sum{font:400 16px/1.5 Inter,sans-serif!important;color:#334155!important}
+html.simple .tclock .sum b{color:#0f172a}
+/* weather */
+html.simple .twx .wx{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;color:#0f172a!important}
+html.simple .twx .wx .tmp{font:800 44px Inter,sans-serif!important;color:#0f172a!important}
+html.simple .twx .wx .cond{font:600 17px Inter,sans-serif!important;color:#0f172a!important;text-transform:none!important;letter-spacing:0!important}
+html.simple .twx .wx .meta,html.simple .twx .wx *{font-family:Inter,sans-serif!important}
+html.simple .twx .wx .meta{font-size:15px!important;color:#475569!important}
+html.simple .tfc{display:flex;justify-content:space-between;text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid #eef2f7}
+html.simple .tfc div{font:600 13px Inter,sans-serif;color:#64748b}
+html.simple .tfc b{display:block;font-size:22px;margin:4px 0}
+/* number tiles */
+html.simple .tstat .stat{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.simple .tstat .stat .si,html.simple .tstat .stat .l{display:none!important}
+html.simple .tstat .stat .n{font:800 34px Inter,sans-serif!important;color:#0f172a!important;filter:none!important}
+html.simple .tl.tamb .stat .n{color:#b45309!important}
+html.simple .tl.tcy .stat .n{color:#1d4ed8!important}
+html.simple .tl.tbad{background:#fef2f2!important;border-color:#fca5a5!important}
+html.simple .tl.tbad .stat .n{color:#dc2626!important}
+/* past due */
+html.simple .pastdue{background:#fef2f2!important;border:2px solid #f87171!important;box-shadow:none!important;border-radius:18px!important;padding:16px 18px!important}
+html.simple .pdhead b{font:800 18px Inter,sans-serif!important;color:#b91c1c!important;text-transform:none!important;letter-spacing:0!important}
+html.simple .pdhead span{color:#7f1d1d;font-size:14px}
+html.simple .pdrow{background:#fff;border:1px solid #fecaca;color:#0f172a;padding:12px 14px}
+html.simple .pdn{font-size:17px}html.simple .pdd{font-size:14px;color:#b91c1c}html.simple .pda{font:800 19px Inter,sans-serif!important;color:#b91c1c}
+/* ask + quick add */
+html.simple .task{padding:0!important;border:2px solid #bfdbfe!important}
+html.simple .task .askbar{background:#fff!important;border:0!important;box-shadow:none!important;margin:0!important;padding:16px 18px!important;color:#0f172a!important;font:500 18px Inter,sans-serif!important}
+html.simple .task .askbar small{font-size:14px!important;color:#64748b!important;font-family:Inter,sans-serif!important}
+html.simple .task .aorb{background:#1d4ed8!important;border:0!important;box-shadow:none!important;color:#fff!important;font-size:inherit!important}
+html.simple .task .aorb::after,html.simple .task .aorb::before{display:none!important}
+html.simple .tquick{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html.simple .quickrow{display:grid!important;grid-template-columns:repeat(5,1fr);gap:10px;margin:0}
+html.simple .quickrow button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;background:#fff!important;border:1px solid #e3e8ef!important;border-radius:16px!important;color:#0f172a!important;font:600 14px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;box-shadow:0 1px 3px rgba(15,23,42,.06)!important}
+html.simple .quickrow button span{font-size:26px!important;filter:none!important}
+/* lists inside cards */
+html.simple .tl h2{font:700 15px Inter,sans-serif!important;color:#0f172a!important;letter-spacing:0!important;text-transform:none!important}
+html.simple .tl h2::before,html.simple .tl h2::after{display:none!important}
+html.simple .tup #tMain>h2:first-child{display:none}
+html.simple .tl .glist,html.simple .tl .empty{background:none!important;border:0!important;box-shadow:none!important}
+html.simple .tl .t,html.simple .row .t{font-size:16px!important;color:#0f172a!important;font-family:Inter,sans-serif!important}
+html.simple .tl .s,html.simple .row .s{font-size:14px!important;color:#64748b!important}
+html.simple .empty{font:15px Inter,sans-serif!important;color:#64748b!important}
+html.simple .amt{font:700 16px Inter,sans-serif!important;color:#0f172a!important}
+html.simple .pill{font:700 12px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:999px!important;padding:3px 9px!important}
+html.simple .pill.bad{background:#fee2e2!important;color:#b91c1c!important;border:1px solid #fca5a5!important}
+html.simple .pill.warn{background:#fef3c7!important;color:#92400e!important;border:1px solid #fcd34d!important}
+html.simple .pill.ok{background:#dcfce7!important;color:#166534!important;border:1px solid #86efac!important}
+html.simple .btn{font:600 15px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;border-radius:12px!important}
+html.simple .btn.pri{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:none!important}
+html.simple input,html.simple textarea,html.simple select{font:16px Inter,sans-serif!important;background:#fff!important;color:#0f172a!important;border:1px solid #cbd5e1!important;border-radius:12px!important}
+/* spending: simple bars */
+html.simple .tbars{display:flex;align-items:flex-end;gap:8px;height:80px;margin-top:6px}
+html.simple .tbars i{flex:1;background:#93c5fd;border-radius:6px 6px 0 0}
+html.simple .tbars i.hi{background:#1d4ed8}
+html.simple .tdays{display:flex;justify-content:space-around;font:600 12px Inter,sans-serif;color:#64748b;margin-top:6px}
+html.simple .tsub{font:15px Inter,sans-serif;color:#475569;margin-top:8px}
+/* other pages */
+html.simple .pagehead h1{font:800 28px Inter,sans-serif!important;color:#0f172a!important;letter-spacing:-.5px!important;text-transform:none!important}
+html.simple .pagehead p{font:15px Inter,sans-serif!important;color:#64748b!important}
+html.simple h2{font:700 17px Inter,sans-serif!important;color:#0f172a!important;letter-spacing:0!important;text-transform:none!important}
+html.simple h2::before{display:none!important}
+html.simple .card,html.simple .stat,html.simple .glist,html.simple .row,html.simple .note{background:#fff!important;border:1px solid #e3e8ef!important;border-radius:16px!important;box-shadow:0 1px 3px rgba(15,23,42,.05)!important;color:#0f172a!important}
+html.simple .glist .row,html.simple .glist .bline,html.simple .glist .uline{border:0!important;box-shadow:none!important;border-radius:0!important;background:none!important}
+html.simple .glist>*+*{border-top:1px solid #eef2f7!important}
+html.simple .stat .n{font:800 26px Inter,sans-serif!important;color:#0f172a!important}
+html.simple .stat .l{font:600 13px Inter,sans-serif!important;color:#64748b!important;text-transform:none!important;letter-spacing:0!important}
+/* tabs */
+html.simple nav.tabs{background:#fff!important;border-top:1px solid #e3e8ef!important;box-shadow:0 -2px 10px rgba(15,23,42,.06)!important}
+html.simple nav.tabs button{font:600 12px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#64748b!important}
+html.simple nav.tabs button.on{color:#1d4ed8!important}
+html.simple nav.tabs button.on .e{background:#dbeafe!important;border:0!important;box-shadow:none!important;color:#1d4ed8!important}
+html.simple nav.tabs button.on::after{display:none!important}
+html.simple .fab{background:#1d4ed8!important;color:#fff!important;font-size:28px!important;border:0!important;box-shadow:0 6px 16px rgba(29,78,216,.35)!important}
+html.simple .fab::before,html.simple .fab::after{display:none!important}
+html.simple .sheet{background:#fff!important;color:#0f172a!important;border:0!important;box-shadow:0 -10px 40px rgba(15,23,42,.2)!important}
+html.simple .toast{background:#0f172a!important;color:#fff!important;border:0!important;font-family:Inter,sans-serif!important}
+
+html.simple .tgrid>.tclock{order:1}html.simple .tgrid>.twx{order:2}html.simple .tgrid>.pastdue{order:3}html.simple .tgrid>.tstat{order:4}
+html.simple .tgrid>.task{order:5}html.simple .tgrid>.tquick{order:6}html.simple .tgrid>.tup{order:7}html.simple .tgrid>.ttoday{order:8}html.simple .tgrid>.tspend{order:9}
+html.simple nav.tabs button,html.simple nav.tabs button.on{background:none!important;box-shadow:none!important}
+html.simple nav.tabs button .e{background:none!important;border:0!important;box-shadow:none!important}
+html.simple nav.tabs button.on .e{background:#dbeafe!important;border-radius:10px!important}
+html.simple .chip,html.simple .seg button{background:#fff!important;color:#334155!important;border:1px solid #e3e8ef!important;box-shadow:none!important;font:600 14px Inter,sans-serif!important}
+html.simple .chip.on,html.simple .seg button.on{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
+html.simple .pill,html.simple .pill.bad{box-shadow:none!important}
+html.simple .glist .ic,html.simple .row .ic,html.simple .ut,html.simple .dicon{background:#f1f5f9!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+html.simple .act{color:#1d4ed8!important}
+html.simple .rv{opacity:1!important;transform:none!important;transition:none!important;filter:none!important}
+@media (max-width:700px){
+  html.simple .tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  html.simple .tgrid>*,html.simple .tgrid>.tclock,html.simple .tgrid>.twx,html.simple .tgrid>.tup,html.simple .tgrid>.ttoday{grid-column:span 2}
+  html.simple .tgrid>.tstat{grid-column:span 1}
+  html.simple .tclock .bigtime{font-size:40px!important}
+  html.simple .quickrow{grid-template-columns:repeat(5,1fr);gap:6px}html.simple .quickrow button{font-size:12px!important;padding:10px 2px}
+}
+</style>
 </head>
 <body>
-<script>try{if((localStorage.getItem('hb-theme2')||'jarvis')==='jarvis'){document.documentElement.classList.add('hud');document.documentElement.dataset.theme='dark'}}catch(e){document.documentElement.classList.add('hud')}</script>
+<script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
 <div id="hudBoot"><div><div class="core"><i></i><i></i><i></i><i></i></div><div class="txt">Systems online<small id="hudBootSub">Good evening, Julian</small></div></div></div>
 <script>(function(){var b=document.getElementById('hudBoot');var seen=false;try{seen=!!sessionStorage.getItem('hudBooted')}catch(e){}if(!document.documentElement.classList.contains('hud')||seen){b.remove();return}
 try{sessionStorage.setItem('hudBooted','1')}catch(e){}var h=new Date().getHours();document.getElementById('hudBootSub').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Julian';
@@ -1312,7 +1454,7 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
     </div>
     <div class="wx" id="wx"><div class="ico">🌤️</div><div><div class="cond">Weather</div><div class="meta">Loading…</div></div></div>
     <div class="stats">
-      <div class="stat bad"><span class="si">⚠️</span><div class="n" id="sOver">0</div><div class="l">Overdue bills</div></div>
+      <div class="stat bad"><span class="si">⚠️</span><div class="n" id="sOver">0</div><div class="l">Past due bills</div></div>
       <div class="stat warn"><span class="si">📆</span><div class="n" id="sWeek">$0</div><div class="l">Due in 7 days</div></div>
       <div class="stat ok" id="unreadStat" role="button" tabindex="0" style="cursor:pointer"><span class="si">✉️</span><div class="n" id="sUnread">–</div><div class="l">Unread email</div></div>
     </div>
@@ -1674,6 +1816,25 @@ $('#mailSearch').onsubmit=e=>{e.preventDefault();document.querySelectorAll('#mai
 $('#mailChips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('#mailChips .chip').forEach(x=>x.classList.toggle('on',x===c));$('#mailQ').value='';runMailSearch(c.dataset.q)};
 renderMailChips();
 
+/* ===== Past-due alert (never hides an unpaid bill) ===== */
+function pastDueBills(){return (S.bills||[]).filter(b=>!b.done&&b.due&&daysUntil(b.due)<0).sort((a,b)=>a.due.localeCompare(b.due))}
+function pastDueBar(){try{
+  const list=pastDueBills(),total=list.reduce((t,b)=>t+(+b.amount||0),0);
+  const stat=document.getElementById('sOver')?.closest('.tl');if(stat){stat.classList.toggle('tbad',list.length>0);stat.classList.toggle('tgood',!list.length)}
+  const html=list.length?`<div class="pdhead"><b>⚠️ ${list.length} bill${list.length>1?'s':''} past due · ${money(total)}</b><span>Stays here until you tap Paid</span></div>
+    <div class="pdlist">${list.map(b=>{const n=-daysUntil(b.due);return `<button class="pdrow" data-pdbill="${esc(b.id)}"><span class="pdn">${esc(b.name)}</span><span class="pdd">due ${esc(fmtDay(parseYmd(b.due)))} · ${n} day${n>1?'s':''} late</span><span class="pda">${money(b.amount)}</span></button>`}).join('')}</div>`:'';
+  for(const where of ['today','bills']){
+    const id='pastDue_'+where;let el=document.getElementById(id);
+    const host=where==='today'?document.querySelector('#v-today .tgrid'):document.getElementById('v-bills');
+    if(!host)continue;
+    if(!list.length){if(el)el.remove();continue}
+    if(!el){el=document.createElement('div');el.id=id;el.className='pastdue'+(where==='today'?' tl w4':'');
+      if(where==='today')host.insertBefore(el,host.children[1]||null);else{const ph=host.querySelector('.pagehead');ph?ph.after(el):host.prepend(el)}}
+    el.innerHTML=html;
+  }}catch(e){}}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-pdbill]');if(!r)return;const b=(S.bills||[]).find(x=>x.id===r.dataset.pdbill);if(!b)return;
+  try{billSheet(b)}catch(x){const t=document.querySelector('nav.tabs [data-go=bills]');if(t)t.click()}});
+
 /* ================= FX 2.0 ================= */
 (function fx2(){
   if(!document.documentElement.classList.contains('hud'))return;
@@ -1731,7 +1892,7 @@ renderMailChips();
   w.insertAdjacentHTML('beforeend','<div class="tfc" id="tFc"></div>');
   // stats
   const sts=[...document.querySelectorAll('#v-today .stats .stat')];
-  const lab=['OVERDUE','DUE 7 DAYS','UNREAD'];const cl=['tgood','tamb','tcy'];
+  const lab=['PAST DUE','DUE 7 DAYS','UNREAD'];const cl=['tgood','tamb','tcy'];
   sts.forEach((st,i)=>{const t=T('tstat '+(cl[i]||''),'<div class="tlab">'+(lab[i]||'')+'</div>');t.appendChild(st);if(st.id==='unreadStat'){t.onclick=()=>st.click();t.style.cursor='pointer'}});
   const rt=T('tstat tvio','<div class="tlab">REMINDERS TODAY</div><div class="stat"><div class="n" id="sRem">0</div><div class="l">due today</div></div>');rt.style.cursor='pointer';rt.onclick=()=>{const r=document.getElementById('remList');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})};
   // ask + quick
@@ -1765,7 +1926,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tst]
 function tileRem(){try{const t=ymd(new Date());const n=(S.reminders||[]).filter(r=>{try{const x=nextOcc(r);return x&&ymd(x)===t}catch(e){return (r.due||'').slice(0,10)===t}}).length;const el=document.getElementById('sRem');if(el)el.textContent=n}catch(e){}}
 (function hookTiles(){
   const wrap=(name,after)=>{const f=window[name];if(typeof f!=='function')return;window[name]=function(){const r=f.apply(this,arguments);try{after()}catch(e){}return r}};
-  wrap('renderWx',tileWx);wrap('renderST',tileHome);wrap('renderToday',()=>{tileSpend();tileRem()});
+  wrap('renderWx',tileWx);wrap('renderST',tileHome);wrap('renderToday',()=>{tileSpend();tileRem();pastDueBar()});wrap('renderBills',pastDueBar);
   try{tileWx();tileHome();tileSpend();tileRem()}catch(e){}
 })();
 
@@ -1789,7 +1950,7 @@ const cc=c=>CATC[c]||'#8b95a7';
 const CATS={'Housing':'🏠','Utilities':'💡','Phone/Internet':'📶','Car':'🚗','Insurance':'🛡️','Credit card':'💳','Loan':'🏦','Subscriptions':'🎬','Medical':'🩺','Other':'🧾'};
 let billFilter='All';
 function billStatus(b){if(b.done)return{c:'ok',t:'Paid off'};const n=daysUntil(b.due);
-  if(n<0)return{c:'bad',t:`${-n}d overdue`};if(n===0)return{c:'bad',t:'Due today'};if(n<=7)return{c:'warn',t:`Due in ${n}d`};return{c:'',t:fmtDay(parseYmd(b.due))}}
+  if(n<0)return{c:'bad',t:`PAST DUE · ${-n} day${n===-1?'':'s'} late`};if(n===0)return{c:'bad',t:'Due today'};if(n<=7)return{c:'warn',t:`Due in ${n}d`};return{c:'',t:fmtDay(parseYmd(b.due))}}
 function billRow(b,compact){const st=billStatus(b);
   return `<div class="row" style="flex-wrap:wrap"><div class="ic">${CATS[b.cat]||'🧾'}</div><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span> ${b.autopay?'<span class="pill ok">Autopay</span>':''} ${b.lastPaid?'· last paid '+fmtDay(parseYmd(b.lastPaid)):''}</div></div><div class="amt">${money(b.amount)}</div>
   ${compact?(b.done?'':`<button class="btn pri" data-paid="${b.id}" style="margin-left:4px;padding:8px 10px">✓ Paid</button>`):`<div class="btns" style="width:100%;margin-top:6px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay ↗</a>`:''}${b.done?'':`<button class="btn pri" data-paid="${b.id}">Mark paid</button><button class="btn" data-remind="${b.id}">${b.reminded===b.due?'Reminder set ✓':'Remind me'}</button>`}<button class="btn ghost" data-edit="${b.id}">Edit</button></div>`}</div>`}
@@ -1797,7 +1958,7 @@ function renderBills(){
   const cats=['All',...new Set(S.bills.map(b=>b.cat))];
   $('#billChips').innerHTML=cats.length>2?cats.map(c=>`<button class="chip ${c===billFilter?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
   const list=S.bills.filter(b=>billFilter==='All'||b.cat===billFilter).sort((a,b)=>(a.done-b.done)||(a.due||'').localeCompare(b.due||''));
-  const grp=[['Overdue',b=>!b.done&&daysUntil(b.due)<0],['Due this week',b=>!b.done&&daysUntil(b.due)>=0&&daysUntil(b.due)<=7],['Later',b=>!b.done&&daysUntil(b.due)>7],['Paid off',b=>b.done]];
+  const grp=[['⚠️ Past due — not paid',b=>!b.done&&daysUntil(b.due)<0],['Due this week',b=>!b.done&&daysUntil(b.due)>=0&&daysUntil(b.due)<=7],['Later',b=>!b.done&&daysUntil(b.due)>7],['Paid off',b=>b.done]];
   $('#billList').innerHTML=list.length?grp.map(([t,f])=>{const g=list.filter(f);if(!g.length)return'';const tot=g.reduce((s,b)=>s+(+b.amount||0),0);
     return `<div class="ghead"><span>${t}</span><span>${g.length} · ${money(tot)}</span></div><div class="glist">${g.map(billLine).join('')}</div>`}).join(''):'<div class="empty">No bills yet. Tap <b>+ Add bill</b> to add rent, utilities, phone, car, cards…</div>';
   renderBreakdown();
@@ -2625,7 +2786,7 @@ function renderHero(){
   const act=S.bills.filter(b=>!b.done);const over=act.filter(b=>daysUntil(b.due)<0);const wk=act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7});
   const parts=[];
   const wxLine=wxNow?(()=>{const tm=(wxDays||[])[1];let s=`It's ${wxNow.current_temp_fahrenheit}° and ${String(wxNow.current_condition||'').toLowerCase()}`;if(tm)s+=`; tomorrow ${String(tm.condition||'').toLowerCase()}, high of ${tm.high_temp_fahrenheit}°`;if(tm&&/rain|storm|shower|thunder/i.test(tm.condition))s+=' — bring an umbrella ☔';return s+'. '})():'';
-  if(over.length)parts.push(`<b style="color:var(--bad)">${over.length} overdue bill${over.length>1?'s':''}</b> (${esc(over.map(b=>b.name).join(', '))})`);
+  if(over.length)parts.push(`<b style="color:var(--bad)">${over.length} past-due bill${over.length>1?'s':''}</b> (${esc(over.map(b=>b.name).join(', '))})`);
   if(wk.length)parts.push(`<b>${wk.length} bill${wk.length>1?'s':''}</b> due this week totaling <b>${money(wk.reduce((s,b)=>s+(+b.amount||0),0))}</b>`);
   else if(S.bills.length&&!over.length)parts.push('no bills due this week');
   const evs=(events||[]).filter(e=>daysUntil(evDate(e))===0);if(events)parts.push(evs.length?`<b>${evs.length} event${evs.length>1?'s':''}</b> today${evs[0]?' — next: '+esc(evs[0].subject)+' at '+esc(evTime(evs[0])):''}`:'a clear calendar today');
@@ -2839,13 +3000,13 @@ setInterval(()=>{if(!events)return;const now=Date.now();
 liveTick();
 
 /* ===== settings + theme ===== */
-function applyTheme(){let t='jarvis';try{t=localStorage.getItem('hb-theme2')||'jarvis'}catch(e){}
-  const hud=t==='jarvis';document.documentElement.classList.toggle('hud',hud);
-  const light=!hud&&(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches));document.documentElement.dataset.theme=light?'light':'dark';return t}
+function applyTheme(){let t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}
+  const hud=t==='jarvis',simple=t==='simple';document.documentElement.classList.toggle('hud',hud);document.documentElement.classList.toggle('simple',simple);
+  const light=simple||(!hud&&(t==='light'||(t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches)));document.documentElement.dataset.theme=light?'light':'dark';return t}
 applyTheme();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyTheme)}catch(e){}
 $('#gearBtn').onclick=()=>{const t=applyTheme();const L=wxLoc();
   sheet(`<h3>Settings</h3>
-  <label>Appearance</label><div class="seg" id="thSeg">${['jarvis','auto','light','dark'].map(x=>`<button data-th="${x}" class="${x===t?'on':''}">${x==='auto'?'Automatic':x==='jarvis'?'Jarvis':x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+  <label>Appearance</label><div class="seg" id="thSeg">${['simple','jarvis','auto','light','dark'].map(x=>`<button data-th="${x}" class="${x===t?'on':''}">${x==='auto'?'Automatic':x==='jarvis'?'Jarvis':x==='simple'?'Simple':x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
   <label>Background photo</label><div class="srow" style="gap:8px"><span>🏎️ ${bgData?'Your photo':'Red Mustang'}</span><span style="display:flex;gap:6px"><label class="btn sm" style="margin:0;cursor:pointer">Choose photo<input type="file" accept="image/*" id="bgFile" hidden></label>${bgData?'<button class="btn sm" id="bgClear">Reset</button>':''}</span></div>
   <label>Weather location</label><button class="srow" id="sWx"><span>📍 ${esc(L.name)}</span><span class="chev">›</span></button>
   <label>Phone notifications</label><button class="srow" id="sPhone"><span>📲 Alerts, test &amp; setup</span><span class="chev">›</span></button>
@@ -2853,7 +3014,7 @@ $('#gearBtn').onclick=()=>{const t=applyTheme();const L=wxLoc();
   <label>Connected</label><div class="kv"><div><span>Email</span><b>Gmail</b></div><div><span>Calendar</span><b>Google Calendar</b></div><div><span>Weather</span><b>IFTTT</b></div><div><span>Sync</span><b>${dbRef?'On':'This device'}</b></div></div>
   <div class="btns" style="margin-top:16px"><button class="btn" id="sRefresh">Refresh now</button><button class="btn ghost" data-close>Close</button></div>`);
   $('#bgFile').onchange=e=>{const f=e.target.files[0];if(f)setBgPhoto(f)};const bc=$('#bgClear');if(bc)bc.onclick=()=>{bgData=null;applyBg();saveBg();closeSheet();toast('Background reset')};
-  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hb-theme2',b.dataset.th)}catch(e){}applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('hb-theme3',b.dataset.th)}catch(e){}if(b.dataset.th==='jarvis'||document.getElementById('hudFx'))return location.reload();applyTheme();document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b))});
   $('#sWx').onclick=()=>{closeSheet();setTimeout(()=>$('#wx').click(),350)};
   $('#sWatch').onclick=()=>{openWatchSettings()};$('#sPhone').onclick=()=>openPhoneSettings();
   $('#sRefresh').onclick=()=>{closeSheet();refreshAll()}};
