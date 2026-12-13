@@ -1645,6 +1645,18 @@ function addFreq(s,f){const d=parseYmd(s);
   if(f==='weekly')d.setDate(d.getDate()+7);else if(f==='biweekly')d.setDate(d.getDate()+14);
   else if(f==='quarterly')d.setMonth(d.getMonth()+3);else if(f==='yearly')d.setFullYear(d.getFullYear()+1);
   else d.setMonth(d.getMonth()+1);return ymd(d)}
+function subFreq(s,f){const d=parseYmd(s);
+  if(f==='weekly')d.setDate(d.getDate()-7);else if(f==='biweekly')d.setDate(d.getDate()-14);
+  else if(f==='quarterly')d.setMonth(d.getMonth()-3);else if(f==='yearly')d.setFullYear(d.getFullYear()-1);
+  else d.setMonth(d.getMonth()-1);return ymd(d)}
+function canUnpay(b){return !!b&&(b.done?b.freq==='once'&&!!(b.history||[]).length:b.freq!=='once'&&!!b.due&&(paidAhead(b)||!!(b.history||[]).length))}
+function unpayBill(b){const before=JSON.parse(JSON.stringify(b));
+  if(b.done){b.done=false;(b.history||[]).pop()}else{b.due=subFreq(b.due,b.freq);if((b.history||[]).length)b.history.pop()}
+  const h=b.history||[];b.lastPaid=h.length?h[h.length-1].date:null;b.reminded=null;
+  save();renderAll();queueWatch();
+  const n=daysUntil(b.due);undoBar(`${b.name} set to NOT paid · due ${fmtDay(parseYmd(b.due))}${n<0?' (past due)':''}`,()=>restoreBill(before,'Back to paid'));
+  setTimeout(()=>billSheet(b),60)}
+document.addEventListener('click',e=>{const u=e.target.closest('[data-unpay]');if(!u)return;const b=S.bills.find(x=>x.id===u.dataset.unpay);if(b&&canUnpay(b))unpayBill(b)});
 const monthlyEq=b=>{const a=Number(b.amount)||0;return({weekly:a*52/12,biweekly:a*26/12,quarterly:a/3,yearly:a/12,once:0})[b.freq]??a};
 
 /* ---------- state + storage ---------- */
@@ -2300,6 +2312,7 @@ function billSheet(b){const st=billStatus(b);const hist=(b.history||[]).slice(-6
   <div><span>Autopay</span><b>${b.autopay?'On':'Off'}</b></div><div><span>Watch reminder</span><b>${b.reminded===b.due?'Set':'—'}</b></div></div>
   ${hist.length?`<label>Payment history</label><div class="hist">${hist.map(x=>`<div><span>${fmtDay(parseYmd(x.date))}${x.auto?' · autopay':''}</span><b>${money(x.amount)}</b></div>`).join('')}</div>`:''}
   <div class="btns" style="margin-top:16px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay online ↗</a>`:''}${b.done?'':canPay(b)?`<button class="btn pri" data-paid="${b.id}" data-close-after>Mark paid</button><button class="btn" data-remind="${b.id}">Remind me</button>`:`<div class="paynote">${esc(payBlockMsg(b))}</div>`}</div>
+  ${canUnpay(b)?`<div class="btns" style="margin-top:8px"><button class="btn" data-unpay="${b.id}" style="flex:1">↩️ Not paid — move back to ${b.done?'unpaid':fmtDay(parseYmd(subFreq(b.due,b.freq)))}</button></div>`:''}
   <div class="btns" style="margin-top:8px"><button class="btn" data-edit="${b.id}" style="flex:1">✏️ Edit bill</button><button class="btn" data-bdel="${b.id}" style="flex:1;color:var(--bad)">🗑️ Delete bill</button></div>`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close-after]'))setTimeout(closeSheet,60)});
 function renderBreakdown(){const el=$('#bBreak');if(!el)return;const act=S.bills.filter(b=>!b.done);const by={};act.forEach(b=>by[b.cat]=(by[b.cat]||0)+monthlyEq(b));
