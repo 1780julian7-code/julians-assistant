@@ -1649,7 +1649,11 @@ function safeUrl(u){u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.te
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseYmd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
-const daysUntil=s=>Math.round((parseYmd(s)-today())/864e5);
+function fixYmd(v){if(v==null||v==='')return v;if(v instanceof Date&&!isNaN(v))return ymd(v);v=String(v).trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`}
+  const d=new Date(v);return isNaN(d)?v:ymd(d)}
+function fixBillDates(){let ch=false;(S.bills||[]).forEach(b=>{for(const k of ['due','lastPaid']){if(b[k]){const f=fixYmd(b[k]);if(f!==b[k]){b[k]=f;ch=true}}}(b.history||[]).forEach(h=>{const f=fixYmd(h.date);if(f!==h.date){h.date=f;ch=true}})});return ch}
+const daysUntil=s=>Math.round((parseYmd(fixYmd(s))-today())/864e5);
 const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 function addFreq(s,f){const d=parseYmd(s);
   if(f==='weekly')d.setDate(d.getDate()+7);else if(f==='biweekly')d.setDate(d.getDate()+14);
@@ -1688,7 +1692,7 @@ async function flush(){if(!dbRef||writing)return;writing=true;dirty=false;
   catch(e){dirty=true;failN++;console.warn('sync failed',e);if(failN===1||failN%5===0)toast('Saved on this phone · sync issue: '+((e&&(e.code||e.message))||e||'unknown'))}
   finally{writing=false;if(dirty)setTimeout(flush,failN?Math.min(30000,2000*failN):300)}}
 var phCache={};function save(){S.rev=Date.now();S.dev=DEV;delete S._rev;delete S._dev;lsSet();if(!dbRef)return;dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,400)}
-var slidesStarted=false;function applyState(d){setTimeout(()=>{if(!slidesStarted&&d&&d.photoRotate){slidesStarted=true;startSlides()}},50);if(!d||typeof d!=='object')return;try{d=JSON.parse(JSON.stringify(d))}catch(e){return} /* stored data comes back frozen — work on a copy */S=Object.assign({},d,{ig:d.ig||'',photos:d.photos||[],photoRotate:!!d.photoRotate,meals:d.meals||{},spend:d.spend||[],budget:d.budget||0,shop:d.shop||[],car:d.car||null,dates:d.dates||[],habits:d.habits||[],reminders:d.reminders||[],kasa:d.kasa||[],door:d.door||{},rev:revOf(d),dev:d.dev??d._dev??'',watchSync:!!d.watchSync,bills:d.bills||[],todos:d.todos||[],wxLoc:d.wxLoc||null,events:d.events||[],notes:d.notes||[],devices:d.devices||[],routines:(d.routines&&d.routines.length)?d.routines:DEFAULT_ROUTINES});delete S._rev;delete S._dev;renderAll()}
+var slidesStarted=false;function applyState(d){setTimeout(()=>{if(!slidesStarted&&d&&d.photoRotate){slidesStarted=true;startSlides()}},50);if(!d||typeof d!=='object')return;try{d=JSON.parse(JSON.stringify(d))}catch(e){return} /* stored data comes back frozen — work on a copy */S=Object.assign({},d,{ig:d.ig||'',photos:d.photos||[],photoRotate:!!d.photoRotate,meals:d.meals||{},spend:d.spend||[],budget:d.budget||0,shop:d.shop||[],car:d.car||null,dates:d.dates||[],habits:d.habits||[],reminders:d.reminders||[],kasa:d.kasa||[],door:d.door||{},rev:revOf(d),dev:d.dev??d._dev??'',watchSync:!!d.watchSync,bills:d.bills||[],todos:d.todos||[],wxLoc:d.wxLoc||null,events:d.events||[],notes:d.notes||[],devices:d.devices||[],routines:(d.routines&&d.routines.length)?d.routines:DEFAULT_ROUTINES});delete S._rev;delete S._dev;if(fixBillDates())setTimeout(()=>{try{save()}catch(e){}},500);renderAll()}
 async function initDb(){
   const local=lsGet(); if(local)applyState(local); else {S.routines=DEFAULT_ROUTINES;renderAll()}
   try{
@@ -2462,9 +2466,10 @@ function stateForAI(){const t=new Date();
   const notes=(S.notes||[]).slice(-15).map(n=>({title:noteTitle(n),preview:String(n.body||'').slice(0,120)}));
   const wx=wxNow?{now:`${wxNow.current_temp_fahrenheit}°F ${wxNow.current_condition}`,tomorrow:(wxDays||[])[1]?`${wxDays[1].condition}, high ${wxDays[1].high_temp_fahrenheit}°F`:null,place:wxLoc().name}:null;
   const unread=mails?mails.filter(m=>!m.isRead).slice(0,8).map(m=>({from:m.senderName,subject:m.subject})):null;
-  return {now:t.toLocaleString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}),today:ymd(t),timezone:'America/Chicago',bills,todos,...extra,calendar_next_14_days:evs,notes,weather:wx,unread_email:unread,
+  const _act=S.bills.filter(b=>!b.done&&b.due);const _bs={past_due_not_paid:_act.filter(b=>daysUntil(b.due)<0).map(b=>({name:b.name,amount:b.amount,due:b.due,days_late:-daysUntil(b.due)})),due_in_next_7_days:_act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7}).map(b=>({name:b.name,amount:b.amount,due:b.due,days_away:daysUntil(b.due)})),already_paid_this_cycle:_act.filter(b=>typeof paidCycle==='function'&&paidCycle(b)).map(b=>({name:b.name,paid_on:b.lastPaid,next_due:b.due}))};
+  return {bills_summary_USE_THIS:_bs,now:t.toLocaleString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}),today:ymd(t),timezone:'America/Chicago',bills,todos,...extra,calendar_next_14_days:evs,notes,weather:wx,unread_email:unread,
     smart_home:{smartthings_devices:(stDevs||[]).map(d=>d.label),lockly:'Lockly keypad — controlled only in the Lockly app (no Google Home hub yet)',kasa:(S.kasa||[]).map(k=>k.name),how_to_control:'Say "Hey Google, ..." on phone or Galaxy Watch'}}}
-const AI_RULES=`You are Julian's personal assistant inside his personal app. Be warm, brief and practical (1-3 short sentences). Use the app data provided. Today's date and time are given; resolve "tomorrow", "Friday", "next week" to real dates (YYYY-MM-DD) and 24h times (HH:MM).
+const AI_RULES=`You are Julian's personal assistant inside his personal app. Be warm, brief and practical (1-3 short sentences). Use the app data provided. For anything about which bills are due, past due or paid, use bills_summary_USE_THIS exactly as given — never work out due dates yourself. Today's date and time are given; resolve "tomorrow", "Friday", "next week" to real dates (YYYY-MM-DD) and 24h times (HH:MM).
 You can take these actions — include them only when Julian clearly asks:
 - {"type":"add_bill","name":str,"amount":number,"due":"YYYY-MM-DD","repeats":"monthly|weekly|biweekly|quarterly|yearly|once","autopay":bool}
 - {"type":"mark_paid","bill":str}  (bill name as listed)
