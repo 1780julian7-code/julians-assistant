@@ -288,9 +288,9 @@
   /* ============ 4. SMARTER EMAIL ============ */
   let msum = null, msumBusy = false;
   async function loadSummary(force) {
-    if (msumBusy) return; msumBusy = true; renderMailExtras();
+    if (msumBusy) return; msumBusy = true; renderMailExtras(); try { renderTodayMail(); } catch (e) {}
     try { msum = await post('/api/mail/summary', { force: !!force }); } catch (e) { msum = { error: e.code === 'server_not_connected' ? 'Connect Google in 🔌 Setup to get a summary.' : e.message }; }
-    finally { msumBusy = false; renderMailExtras(); }
+    finally { msumBusy = false; renderMailExtras(); try { renderTodayMail(); } catch (e) {} }
   }
   function renderMailExtras() {
     const chips = document.getElementById('mailChips'); if (!chips) return;
@@ -381,4 +381,121 @@
   setTimeout(async () => {
     try { if (window.jpa) { await jpa.ready; const st = await jpa.getStatus(); if (st?.google?.connected && (!S.lastScan || Date.now() - S.lastScan > 6 * 3600e3)) runScan(false); } } catch (e) {}
   }, 4000);
+
+  /* ============ TODAY PAGE: schedule, important emails, to-dos, weather, daily verse (no bills) ============ */
+  const VERSES = [
+    ['This is the day which the LORD hath made; we will rejoice and be glad in it.', 'Psalm 118:24'],
+    ['Trust in the LORD with all thine heart; and lean not unto thine own understanding.', 'Proverbs 3:5'],
+    ['I can do all things through Christ which strengtheneth me.', 'Philippians 4:13'],
+    ['The LORD is my shepherd; I shall not want.', 'Psalm 23:1'],
+    ['Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.', 'Joshua 1:9'],
+    ['Cast thy burden upon the LORD, and he shall sustain thee.', 'Psalm 55:22'],
+    ['Come unto me, all ye that labour and are heavy laden, and I will give you rest.', 'Matthew 11:28'],
+    ['Commit thy works unto the LORD, and thy thoughts shall be established.', 'Proverbs 16:3'],
+    ['And we know that all things work together for good to them that love God.', 'Romans 8:28'],
+    ['Be still, and know that I am God.', 'Psalm 46:10'],
+    ['The LORD is my light and my salvation; whom shall I fear?', 'Psalm 27:1'],
+    ['Let all your things be done with charity.', '1 Corinthians 16:14'],
+    ['Rejoice in the Lord alway: and again I say, Rejoice.', 'Philippians 4:4'],
+    ['Thy word is a lamp unto my feet, and a light unto my path.', 'Psalm 119:105'],
+    ['They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.', 'Isaiah 40:31'],
+    ['Seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.', 'Matthew 6:33'],
+    ['Be ye kind one to another, tenderhearted, forgiving one another.', 'Ephesians 4:32'],
+    ['The joy of the LORD is your strength.', 'Nehemiah 8:10'],
+    ['O give thanks unto the LORD; for he is good: for his mercy endureth for ever.', 'Psalm 136:1'],
+    ['Whatsoever ye do, do it heartily, as to the Lord, and not unto men.', 'Colossians 3:23'],
+    ['Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee.', 'Isaiah 41:10'],
+    ['Delight thyself also in the LORD; and he shall give thee the desires of thine heart.', 'Psalm 37:4'],
+    ['Peace I leave with you, my peace I give unto you. Let not your heart be troubled.', 'John 14:27'],
+    ['Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.', 'Philippians 4:6'],
+    ['A soft answer turneth away wrath: but grievous words stir up anger.', 'Proverbs 15:1'],
+    ['Create in me a clean heart, O God; and renew a right spirit within me.', 'Psalm 51:10'],
+    ['For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.', '2 Timothy 1:7'],
+    ['The steps of a good man are ordered by the LORD: and he delighteth in his way.', 'Psalm 37:23'],
+    ['Let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Galatians 6:9'],
+    ['In all thy ways acknowledge him, and he shall direct thy paths.', 'Proverbs 3:6'],
+    ['God is our refuge and strength, a very present help in trouble.', 'Psalm 46:1'],
+    ['Love is patient, love is kind.', '1 Corinthians 13:4'],
+    ['Give, and it shall be given unto you; good measure, pressed down, and shaken together.', 'Luke 6:38'],
+    ['The LORD bless thee, and keep thee: the LORD make his face shine upon thee.', 'Numbers 6:24-25'],
+    ['Every good gift and every perfect gift is from above.', 'James 1:17'],
+    ['Wait on the LORD: be of good courage, and he shall strengthen thine heart.', 'Psalm 27:14'],
+    ['Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.', 'Isaiah 26:3'],
+    ['His mercies are new every morning: great is thy faithfulness.', 'Lamentations 3:22-23'],
+    ['Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O LORD.', 'Psalm 19:14'],
+    ['Ye are the light of the world. A city that is set on an hill cannot be hid.', 'Matthew 5:14'],
+  ];
+  function verseOfDay() { const d = new Date(); const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return VERSES[doy % VERSES.length]; }
+
+  function todayTiles() {
+    const g = document.querySelector('#v-today .tgrid'); if (!g) return null;
+    const mk = (cls, html) => { let t = g.querySelector(':scope>.' + cls.split(' ')[0]); if (!t) { t = document.createElement('div'); t.className = 'tl ' + cls; t.innerHTML = html; g.appendChild(t); } return t; };
+    mk('tsched w4', '<div class="tlab">📅 MY SCHEDULE <button class="tlink" data-go="cal">Calendar →</button></div><div id="tSched"></div>');
+    mk('tmail w4', '<div class="tlab">✉️ IMPORTANT EMAILS <button class="tlink" id="tMailGo">Refresh</button></div><div id="tMail"></div>');
+    mk('tverse w4', '<div class="tlab">📖 VERSE OF THE DAY</div><div id="tVerse"></div>');
+    const td = g.querySelector('.ttoday .tlab'); if (td && !td.dataset.r) { td.dataset.r = 1; td.firstChild.textContent = '✅ TO-DOS & REMINDERS'; }
+    return g;
+  }
+  function renderSchedule() {
+    const el = document.getElementById('tSched'); if (!el) return;
+    if (events === null) { el.innerHTML = '<div class="empty loading">Loading your calendar…</div>'; return; }
+    const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+    const byDay = k => (events || []).filter(e => evDate(e) === k).sort((a, b) => (a.isAllDay ? '' : a.start?.dateTime || '').localeCompare(b.isAllDay ? '' : b.start?.dateTime || ''));
+    const now = new Date();
+    const row = (e, isToday) => { const end = e.end?.dateTime ? new Date(e.end.dateTime) : null; const past = isToday && !e.isAllDay && end && end < now; const nowOn = isToday && !e.isAllDay && e.start?.dateTime && new Date(e.start.dateTime) <= now && (!end || end > now);
+      return `<button class="srow${past ? ' past' : ''}${nowOn ? ' now' : ''}" data-evt="${esc(e.id)}"><span class="stime">${esc(evTime(e))}</span><span class="sbody"><b>${esc(e.subject || '(no title)')}</b>${e.location ? `<small>📍 ${esc(e.location)}</small>` : ''}</span>${nowOn ? '<span class="snow">NOW</span>' : ''}</button>`; };
+    const t = byDay(day(0)), m = byDay(day(1));
+    const nxt = (events || []).filter(e => evDate(e) > day(1)).sort((a, b) => evDate(a).localeCompare(evDate(b)))[0];
+    el.innerHTML = `<div class="sday">Today</div>${t.length ? t.map(e => row(e, true)).join('') : '<div class="sempty">Nothing on your calendar today 🙌</div>'}
+      <div class="sday">Tomorrow</div>${m.length ? m.map(e => row(e, false)).join('') : '<div class="sempty">Nothing scheduled</div>'}
+      ${nxt ? `<div class="snext">Next up: <b>${esc(nxt.subject || 'Event')}</b> · ${esc(parseYmd(evDate(nxt)).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}</div>` : ''}
+      <button class="btn sm sadd" id="tSchedAdd">+ Add event</button>`;
+    const a = document.getElementById('tSchedAdd'); if (a) a.onclick = () => { const q = document.querySelector('[data-qa="evt"]'); if (q) q.click(); };
+  }
+  window.renderTodayMail = function () {
+    const el = document.getElementById('tMail'); if (!el) return;
+    const go = document.getElementById('tMailGo');
+    if (msumBusy) { el.innerHTML = '<div class="empty loading">Reading your inbox…</div>'; }
+    else if (!msum) { el.innerHTML = '<div class="sempty">Tap Refresh to see which emails need you today.</div>'; }
+    else if (msum.error) { el.innerHTML = `<div class="sempty">${esc(msum.error)}</div>`; }
+    else {
+      const imp = (msum.important || []).slice(0, 4);
+      el.innerHTML = `<div class="mtext">${esc(msum.summary || '')}</div>${imp.map((x, i) => `<button class="mrow" data-tmi="${i}"><b>${esc(dispName({ sender: x.from }) || x.from)}</b><span>${esc(x.subject)}</span><small>${esc(x.why)}</small></button>`).join('')}${msum.skip ? `<div class="hsub" style="margin-top:6px">${msum.skip} other email${msum.skip > 1 ? 's' : ''} safe to skip.</div>` : ''}`;
+      el.querySelectorAll('[data-tmi]').forEach(b => b.onclick = () => { const x = imp[+b.dataset.tmi]; try { openThread({ id: x.threadId, subject: x.subject, isRead: true, labels: [], webLink: 'https://mail.google.com/mail/u/0/#inbox/' + x.threadId }); } catch (e) {} });
+    }
+    if (go) go.onclick = () => loadSummary(!!msum);
+  };
+  function renderVerse() {
+    const el = document.getElementById('tVerse'); if (!el) return;
+    const [t, r] = verseOfDay();
+    el.innerHTML = `<div class="vtext">“${esc(t)}”</div><div class="vref">— ${esc(r)} <span>(KJV)</span></div><button class="btn sm" id="tVerseSay">🔊 Read it to me</button>`;
+    const b = document.getElementById('tVerseSay'); if (b) b.onclick = () => { try { if (typeof jvSpeakNow === 'function') jvSpeakNow(`${t} ${r.replace(':', ' verse ')}`); else { const u = new SpeechSynthesisUtterance(`${t} ${r}`); speechSynthesis.speak(u); } } catch (e) {} };
+  }
+  function renderTodayPage() { if (!todayTiles()) return; renderSchedule(); renderTodayMail(); renderVerse(); }
+  wrapF('renderToday', renderTodayPage);
+  wrapF('renderAll', renderTodayPage);
+  setTimeout(() => { try { renderTodayPage(); } catch (e) {} }, 900);
+  // fetch the email summary once when the app opens (server caches it for 30 minutes)
+  setTimeout(async () => { try { if (window.jpa) { await jpa.ready; const st = await jpa.getStatus(); if (st?.google?.connected && !msum) loadSummary(false); } } catch (e) {} }, 2500);
+  setInterval(() => { try { renderSchedule(); } catch (e) {} }, 60000);
+
+  /* ============ extra animations: tap ripple, number count-up, night stars ============ */
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.btn,.srow,.mrow,.bline,.xt,.quickrow button,.wkb,nav.tabs button,.fab'); if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = t.getBoundingClientRect(), d = Math.max(r.width, r.height);
+    if (getComputedStyle(t).position === 'static') t.style.position = 'relative'; t.style.overflow = 'hidden';
+    const s = document.createElement('span'); s.className = 'rpl'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    t.appendChild(s); setTimeout(() => s.remove(), 600);
+  }, { passive: true });
+  function countUp(el) {
+    if (!el || el.dataset.cu === el.textContent) return; const txt = el.textContent; const m = txt.match(/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/); if (!m) return;
+    const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length; if (!isFinite(end) || end === 0) { el.dataset.cu = txt; return; }
+    const t0 = performance.now(), dur = 900; el.dataset.cu = txt;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), v = end * (1 - Math.pow(1 - k, 3)); el.textContent = m[1] + v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3]; if (k < 1) requestAnimationFrame(step); else { el.textContent = txt; } };
+    requestAnimationFrame(step);
+  }
+  function runCounts() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('#bMonth,#bDue,.wkh span,.pdhead b').forEach(el => { if (el.offsetParent) countUp(el); }); }
+  document.addEventListener('click', e => { if (e.target.closest('nav.tabs [data-go]')) setTimeout(runCounts, 120); });
+  setTimeout(runCounts, 1500);
+  (function stars() { if (document.getElementById('nStars')) return; const w = document.createElement('div'); w.id = 'nStars'; let h = ''; for (let i = 0; i < 45; i++) h += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 3).toFixed(2)}s;animation-duration:${(2 + Math.random() * 3).toFixed(2)}s"></i>`; w.innerHTML = h; document.body.appendChild(w); })();
 })();

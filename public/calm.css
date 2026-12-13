@@ -264,3 +264,89 @@ html.simple body .brand{min-width:0;flex:1}
 .wklink{background:none;border:0;padding:0;color:#fff;font:inherit;font-weight:700;text-decoration:underline}
 html.simple body .wkh span:empty{display:none}
 html.simple body .wke{color:#e3eaff!important;opacity:1!important}
+
+/* ===== TODAY PAGE (no bills) ===== */
+html.simple #v-today .tgrid>.pastdue,html.simple #v-today .tgrid>.tstat,html.simple #v-today .tgrid>.tup,html.simple #v-today .tgrid>.tspend,html.simple #v-today #todayScan,html.simple #v-today .todayscan{display:none!important}
+html.simple body .tgrid>.tclock{order:1}html.simple body .tgrid>.tsched{order:2}html.simple body .tgrid>.ttoday{order:3}html.simple body .tgrid>.tmail{order:4}
+html.simple body .tgrid>.twx{order:5}html.simple body .tgrid>.tverse{order:6}html.simple body .tgrid>.task{order:7}html.simple body .tgrid>.tquick{order:8}
+html.simple body .tgrid>.tsched,html.simple body .tgrid>.tmail,html.simple body .tgrid>.tverse,html.simple body .tgrid>.ttoday,html.simple body .tgrid>.twx{grid-column:1/-1!important}
+html.simple body .tlab{display:flex;align-items:center;gap:6px}
+/* schedule */
+.sday{font:800 13px Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1d4ed8;margin:10px 0 6px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f3f6ff;border:0;border-left:4px solid #1d4ed8;border-radius:12px;padding:10px 12px;margin:0 0 8px;color:inherit;transition:transform .15s}
+.srow:active{transform:scale(.98)}
+.srow.past{opacity:.5}.srow.now{border-left-color:#e11d2e;background:#fff1f2}
+.stime{min-width:64px;font:700 14px Inter,sans-serif;color:#1d4ed8}.srow.now .stime{color:#e11d2e}
+.sbody{flex:1;min-width:0;display:flex;flex-direction:column}.sbody b{font-size:16px}.sbody small{font-size:13px;opacity:.7}
+.snow{background:#e11d2e;color:#fff;font:800 11px Inter,sans-serif;padding:3px 8px;border-radius:99px;animation:calmPulse 2s infinite}
+.sempty{padding:8px 2px;opacity:.7;font-size:15px}
+.snext{margin-top:8px;font-size:14px;opacity:.85}
+.sadd{margin-top:10px}
+/* important email */
+.mtext{font-size:15.5px;line-height:1.5;margin-bottom:8px}
+.mrow{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#f3f6ff;border:0;border-radius:12px;padding:10px 12px;margin-bottom:8px;color:inherit}
+.mrow b{font-size:15px}.mrow span{font-size:14.5px}.mrow small{font-size:13px;color:#e11d2e;font-weight:600}
+/* verse */
+html.simple body .tl.tverse{background:linear-gradient(140deg,#fff7ed,#fff1f2)!important}
+.vtext{font:500 19px/1.5 Georgia,'Times New Roman',serif;font-style:italic;margin:4px 0 8px}
+.vref{font:700 14px Inter,sans-serif;color:#e11d2e;margin-bottom:10px}.vref span{font-weight:500;opacity:.6}
+/* night versions */
+html.simple.night .srow,html.simple.night .mrow{background:#1a2858}
+html.simple.night .srow.now{background:#3a1430}
+html.simple.night .sday,html.simple.night .stime{color:#8fb0ff}
+html.simple.night body .tl.tverse{background:linear-gradient(140deg,#2a1a3f,#1c1838)!important}
+html.simple.night .vref{color:#ff8a93}
+html.simple.night .mrow small{color:#ff8a93}
+/* night fixes */
+html.simple.night{--panel:#121d45;--panel2:#172456;--line:rgba(130,160,255,.18);--text:#f3f6ff;--mute:#a9b8e0;--dim:#8d98b3;--bg:#0a1433}
+html.simple.night body .srow,html.simple.night body .mrow{background:#1a2858!important;color:#f3f6ff!important}
+html.simple.night body .srow.now{background:#3a1430!important}
+html.simple.night body .todo{background:#1a2858!important;border-color:rgba(130,160,255,.2)!important;color:#f3f6ff!important}
+html.simple.night body .todo .t{color:#f3f6ff!important}
+html.simple body .srow,html.simple body .mrow{background:#f3f6ff!important}
+html.simple body .srow.now{background:#fff1f2!important}
+
+/* ===== MORE ANIMATIONS ===== */
+/* shine sweep across the blue cards */
+html.simple body .tl.tclock,html.simple body .wk7{position:relative;overflow:hidden}
+html.simple body .tl.tclock::after,html.simple body .wk7::after{content:"";display:block!important;position:absolute;top:0;left:-60%;width:40%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:aShine 6s ease-in-out infinite!important}
+@keyframes aShine{0%,70%{left:-60%}100%{left:130%}}
+/* clock colon blinks */
+html.simple body .tclock .bigtime .colon,html.simple body #bigT i,html.simple body #bigT .c{animation:aBlink 1s steps(1) infinite!important}
+@keyframes aBlink{50%{opacity:.15}}
+/* schedule + email rows slide in one by one */
+html.simple body .srow,html.simple body .mrow,html.simple body .wkr,html.simple body .pdrow,html.simple body .todo{animation:aSlide .5s cubic-bezier(.2,.9,.3,1) both!important}
+html.simple body .srow:nth-of-type(2),html.simple body .mrow:nth-of-type(2),html.simple body .wkr:nth-of-type(2),html.simple body .pdrow:nth-of-type(2),html.simple body .todo:nth-of-type(2){animation-delay:.08s!important}
+html.simple body .srow:nth-of-type(3),html.simple body .mrow:nth-of-type(3),html.simple body .wkr:nth-of-type(3),html.simple body .pdrow:nth-of-type(3),html.simple body .todo:nth-of-type(3){animation-delay:.16s!important}
+html.simple body .srow:nth-of-type(n+4),html.simple body .mrow:nth-of-type(n+4),html.simple body .wkr:nth-of-type(n+4),html.simple body .pdrow:nth-of-type(n+4),html.simple body .todo:nth-of-type(n+4){animation-delay:.24s!important}
+@keyframes aSlide{from{opacity:0;transform:translateX(-18px)}}
+/* verse fades in softly */
+html.simple body .vtext{animation:aVerse 1.6s ease both!important}
+@keyframes aVerse{from{opacity:0;letter-spacing:.06em;filter:blur(3px)}to{opacity:1;letter-spacing:normal;filter:none}}
+/* weather icon floats, sun spins slowly */
+html.simple body .twx .wx .ico{display:inline-block;animation:aFloat 4s ease-in-out infinite!important}
+html.simple body .tfc div>*:nth-child(2){display:inline-block;animation:aFloat 4s ease-in-out infinite!important}
+html.simple body .tfc div:nth-child(2)>*:nth-child(2){animation-delay:.5s!important}html.simple body .tfc div:nth-child(3)>*:nth-child(2){animation-delay:1s!important}
+@keyframes aFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* quick-add icons bounce in */
+html.simple body .quickrow button span{display:inline-block;animation:aBounce .7s cubic-bezier(.2,1.6,.4,1) both!important}
+html.simple body .quickrow button:nth-child(2) span{animation-delay:.08s!important}html.simple body .quickrow button:nth-child(3) span{animation-delay:.16s!important}html.simple body .quickrow button:nth-child(4) span{animation-delay:.24s!important}html.simple body .quickrow button:nth-child(5) span{animation-delay:.32s!important}
+@keyframes aBounce{from{transform:scale(0) rotate(-30deg)}}
+/* Ask bar: moving color border */
+html.simple body .task{border:2px solid transparent!important;background:linear-gradient(var(--panel,#fff),var(--panel,#fff)) padding-box,linear-gradient(90deg,#1d4ed8,#e11d2e,#2f6bff,#1d4ed8) border-box!important;background-size:100% 100%,300% 100%!important;animation:aBorder 5s linear infinite!important}
+@keyframes aBorder{to{background-position:0 0,300% 0}}
+/* section labels: icon wiggle when card appears */
+html.simple body .tlab{animation:aFadeIn .6s ease both!important}
+@keyframes aFadeIn{from{opacity:0;transform:translateY(6px)}}
+/* tap ripple */
+.rpl{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:aRipple .55s ease-out forwards;pointer-events:none}
+html.simple body .srow .rpl,html.simple body .mrow .rpl,html.simple body .bline .rpl{background:rgba(29,78,216,.18)}
+@keyframes aRipple{to{transform:scale(2.6);opacity:0}}
+/* night: twinkling stars */
+#nStars{position:fixed;inset:0;pointer-events:none;z-index:-1;display:none}
+html.simple.night #nStars{display:block}
+#nStars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.2;animation:aTwinkle 3s ease-in-out infinite}
+@keyframes aTwinkle{50%{opacity:.9;transform:scale(1.6)}}
+/* money numbers pop */
+html.simple body #v-bills .stat .n{animation:calmPop .6s cubic-bezier(.2,1.4,.4,1) both!important}
+@media (prefers-reduced-motion:reduce){html.simple body *,html.simple body *::after{animation:none!important}#nStars{display:none!important}}

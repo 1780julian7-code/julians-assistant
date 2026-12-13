@@ -1376,7 +1376,7 @@ html.simple .rv{opacity:1!important;transform:none!important;transition:none!imp
   html.simple .quickrow{grid-template-columns:repeat(5,1fr);gap:6px}html.simple .quickrow button{font-size:12px!important;padding:10px 2px}
 }
 </style>
-<link rel="stylesheet" href="/calm.css?v=10">
+<link rel="stylesheet" href="/calm.css?v=12">
 <script>(function(){function dn(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var h=new Date().getHours();var night=m==='night'||(m==='auto'&&(h>=19||h<7));document.documentElement.classList.toggle('night',night);var b=document.getElementById('dnBtn');if(b){b.textContent=m==='auto'?(night?'🌙':'☀️'):(m==='night'?'🌙':'☀️');b.title=m==='auto'?'Auto day/night':(m==='night'?'Night':'Day')}}window.jpaDayNight=dn;dn();setInterval(dn,60000);
 document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('chatBtn');if(!g||document.getElementById('dnBtn'))return;var b=document.createElement('button');b.className='gear';b.id='dnBtn';b.setAttribute('aria-label','Day or night');g.parentNode.insertBefore(b,g);
 b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var n={auto:'day',day:'night',night:'auto'}[m]||'auto';try{localStorage.setItem('jpa-dn',n)}catch(e){}document.body.classList.add('dnFade');dn();setTimeout(function(){document.body.classList.remove('dnFade')},700);if(window.toast)toast(n==='auto'?'🌗 Auto: day 7 AM, night 7 PM':n==='day'?'☀️ Day mode':'🌙 Night mode')};dn()})})()</script>
@@ -2868,13 +2868,10 @@ function renderHero(){
   const act=S.bills.filter(b=>!b.done);const over=act.filter(b=>daysUntil(b.due)<0);const wk=act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7});
   const parts=[];
   const wxLine=wxNow?(()=>{const tm=(wxDays||[])[1];let s=`It's ${wxNow.current_temp_fahrenheit}° and ${String(wxNow.current_condition||'').toLowerCase()}`;if(tm)s+=`; tomorrow ${String(tm.condition||'').toLowerCase()}, high of ${tm.high_temp_fahrenheit}°`;if(tm&&/rain|storm|shower|thunder/i.test(tm.condition))s+=' — bring an umbrella ☔';return s+'. '})():'';
-  if(over.length)parts.push(`<b style="color:var(--bad)">${over.length} past-due bill${over.length>1?'s':''}</b> (${esc(over.map(b=>b.name).join(', '))})`);
-  if(wk.length)parts.push(`<b>${wk.length} bill${wk.length>1?'s':''}</b> due this week totaling <b>${money(wk.reduce((s,b)=>s+(+b.amount||0),0))}</b>`);
-  else if(S.bills.length&&!over.length)parts.push('no bills due this week');
   const evs=(events||[]).filter(e=>daysUntil(evDate(e))===0);if(events)parts.push(evs.length?`<b>${evs.length} event${evs.length>1?'s':''}</b> today${evs[0]?' — next: '+esc(evs[0].subject)+' at '+esc(evTime(evs[0])):''}`:'a clear calendar today');
   if(mails){const u=mails.filter(m=>!m.isRead).length;parts.push(`<b>${u} unread</b> email${u===1?'':'s'}`)}
   const td=(S.todos||[]).filter(t=>!t.done).length;if(td)parts.push(`<b>${td} to-do${td>1?'s':''}</b>`);
-  typeHero(wxLine+(parts.length?'You have '+parts.join(', ').replace(/, ([^,]*)$/,' and $1')+'.':'Add your bills and to-dos to get a daily rundown here.'));
+  typeHero(wxLine+(parts.length?'You have '+parts.join(', ').replace(/, ([^,]*)$/,' and $1')+'.':'Add events and to-dos to get a daily rundown here.'));
 }
 
 /* ---------- quick add ---------- */
