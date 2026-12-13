@@ -303,6 +303,18 @@
       ${(msum.important || []).map((x, i) => `<button class="msrow" data-msi="${i}"><b>${esc(dispName({ sender: x.from }) || x.from)}</b><span>${esc(x.subject)}</span><small>${esc(x.why)}</small></button>`).join('')}
       ${msum.skip ? `<div class="hsub" style="margin-top:6px">${msum.skip} other email${msum.skip > 1 ? 's' : ''} are safe to skip.</div>` : ''}`;
     const go = document.getElementById('msGo'); if (go) go.onclick = () => loadSummary(!!msum);
+    let ra = document.getElementById('mailReadAll');
+    if (!ra) { ra = document.createElement('div'); ra.id = 'mailReadAll'; ra.className = 'readall'; ra.innerHTML = '<button class="btn sm" id="raBtn">✓ Mark all read</button>'; el.after(ra); }
+    const rb = document.getElementById('raBtn');
+    if (rb && !rb.dataset.b) { rb.dataset.b = 1; rb.onclick = async () => {
+      if (!rb.dataset.sure) { rb.dataset.sure = 1; rb.textContent = 'Tap again to mark every inbox email read'; return; }
+      rb.disabled = true; rb.textContent = 'Marking as read…'; let total = 0;
+      try { for (let i = 0; i < 6; i++) { const r = await post('/api/mail/readall', {}); total += r.done || 0; rb.textContent = `Marking as read… ${total.toLocaleString()}`; if (!r.more) break; }
+        toast(total ? `✓ ${total.toLocaleString()} email${total > 1 ? 's' : ''} marked read` : '✓ Your inbox was already all read');
+        try { refreshAll(); } catch (e) {} }
+      catch (e) { toast(e.code === 'server_not_connected' ? 'Connect Google in 🔌 Setup first' : e.message); }
+      rb.disabled = false; delete rb.dataset.sure; rb.textContent = '✓ Mark all read';
+    }; }
     el.querySelectorAll('[data-msi]').forEach(b => b.onclick = () => { const x = msum.important[+b.dataset.msi]; try { openThread({ id: x.threadId, subject: x.subject, isRead: true, labels: [], webLink: 'https://mail.google.com/mail/u/0/#inbox/' + x.threadId }); } catch (e) {} });
   }
   // One-tap unsubscribe inside an open email

@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { requireCode, json, fail, store, AppError } from "../lib/common.mts";
 import { askJSON, todayCT, MODEL_QUICK } from "../lib/ai.mts";
-import { recentMail, unsubscribe } from "../lib/google.mts";
+import { recentMail, unsubscribe, markAllRead } from "../lib/google.mts";
 
 // POST /api/mail/summary {force?} → what matters in the inbox today
 // POST /api/mail/unsubscribe {messageId} → one-tap unsubscribe
@@ -12,6 +12,10 @@ export default async (req: Request, context: Context) => {
     if (context.params.what === "unsubscribe") {
       if (!/^[A-Za-z0-9_-]{6,40}$/.test(String(body.messageId || ""))) throw new AppError("bad_id", "Open the email first");
       return json(await unsubscribe(String(body.messageId)));
+    }
+    if (context.params.what === "readall") {
+      const q = body.scope === "all" ? "is:unread" : "is:unread in:inbox";
+      return json(await markAllRead(q));
     }
     if (context.params.what === "summary") {
       const s = store();

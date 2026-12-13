@@ -179,6 +179,20 @@ export async function gcal(tool: string, a: any) {
 }
 
 
+// Mark every unread email matching q as read (Gmail batchModify, up to 1000 ids per call).
+export async function markAllRead(q = "is:unread in:inbox", maxRounds = 8) {
+  let done = 0, more = false;
+  for (let i = 0; i < maxRounds; i++) {
+    const r: any = await g(`${GM}/messages?${new URLSearchParams({ q, maxResults: "500" })}`);
+    const ids = (r.messages || []).map((m: any) => m.id);
+    if (!ids.length) { more = false; break; }
+    await g(`${GM}/messages/batchModify`, { method: "POST", body: JSON.stringify({ ids, removeLabelIds: ["UNREAD"] }) });
+    done += ids.length; more = !!r.nextPageToken || ids.length === 500;
+    if (!more) break;
+  }
+  return { done, more };
+}
+
 // One-tap unsubscribe using the email's own List-Unsubscribe header (RFC 8058 one-click when offered).
 export async function unsubscribe(messageId: string) {
   const m: any = await g(`${GM}/messages/${enc(messageId)}?format=metadata&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Unsubscribe-Post&metadataHeaders=From`);

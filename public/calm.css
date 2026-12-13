@@ -350,3 +350,4 @@ html.simple.night #nStars{display:block}
 /* money numbers pop */
 html.simple body #v-bills .stat .n{animation:calmPop .6s cubic-bezier(.2,1.4,.4,1) both!important}
 @media (prefers-reduced-motion:reduce){html.simple body *,html.simple body *::after{animation:none!important}#nStars{display:none!important}}
+.readall{display:flex;justify-content:flex-end;margin:-4px 0 10px}
