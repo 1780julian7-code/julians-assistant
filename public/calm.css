@@ -351,3 +351,60 @@ html.simple.night #nStars{display:block}
 html.simple body #v-bills .stat .n{animation:calmPop .6s cubic-bezier(.2,1.4,.4,1) both!important}
 @media (prefers-reduced-motion:reduce){html.simple body *,html.simple body *::after{animation:none!important}#nStars{display:none!important}}
 .readall{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+
+/* ===== FX: cool visual effects ===== */
+/* scroll reveal */
+html.simple body .fxWait{opacity:0;transform:translateY(28px) scale(.97);filter:blur(4px)}
+html.simple body .fxWait.fxIn{opacity:1;transform:none;filter:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.3,1.15),filter .6s ease}
+/* sliding tab highlight */
+html.simple body nav.tabs{position:fixed}
+.fxTab{position:absolute;bottom:6px;left:0;width:40px;height:4px;border-radius:4px;background:linear-gradient(90deg,#ff4d5a,#ffd166);box-shadow:0 0 12px rgba(255,77,90,.8);transition:transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+html:not(.simple) .fxTab{display:none}
+/* page swoosh */
+.fxSwoosh{animation:fxSwoosh .45s cubic-bezier(.2,.9,.3,1) both!important}
+@keyframes fxSwoosh{from{opacity:.2;transform:translateX(24px)}}
+/* header gradient drifts */
+html.simple body header.top{background:linear-gradient(90deg,#0a2bd6,#2f6bff,#1d4ed8,#6d28d9,#0a2bd6)!important;background-size:400% 100%!important;animation:fxHead 14s ease-in-out infinite!important}
+@keyframes fxHead{50%{background-position:100% 0}}
+html.simple body .logo{animation:fxLogo 4s ease-in-out infinite!important}
+@keyframes fxLogo{0%,100%{box-shadow:0 0 0 0 rgba(255,77,90,.0)}50%{box-shadow:0 0 18px 4px rgba(255,77,90,.55)}}
+/* day progress ring */
+.fxRing{position:absolute;top:16px;right:16px;width:64px;height:64px;pointer-events:auto}
+.fxRing svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fxRing circle{fill:none;stroke-width:7}
+.fxRing .bg{stroke:rgba(255,255,255,.18)}
+.fxRing .fg{stroke:url(#none);stroke:#ffd166;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,209,102,.8));transition:stroke-dashoffset 1.2s ease;animation:fxRingIn 1.6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes fxRingIn{from{stroke-dashoffset:276}}
+.fxRing span{position:absolute;inset:0;display:grid;place-items:center;font:800 13px Inter,sans-serif;color:#fff}
+html:not(.simple) .fxRing{display:none}
+/* greeting emoji */
+.fxSun{display:inline-block;margin-left:8px;animation:fxSunSpin 6s ease-in-out infinite;-webkit-text-fill-color:initial}
+@keyframes fxSunSpin{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(10deg) scale(1.15)}}
+/* weather inside the card */
+html.simple body .twx{position:relative;overflow:hidden}
+.fxWx{position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit;overflow:hidden}
+html.simple body .twx>*:not(.fxWx){position:relative;z-index:1}
+.fxWx.rain i{position:absolute;top:-20px;width:2px;height:18px;border-radius:2px;background:linear-gradient(transparent,rgba(47,107,255,.55));animation:fxRain linear infinite}
+@keyframes fxRain{to{transform:translateY(340px) translateX(-30px)}}
+.fxWx.snow i{position:absolute;top:-10px;width:7px;height:7px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 6px #fff;animation:fxSnow linear infinite}
+@keyframes fxSnow{to{transform:translateY(340px) translateX(30px) rotate(180deg)}}
+.fxWx.sun b{position:absolute;top:-70px;right:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.55),rgba(255,209,102,0) 65%);animation:fxSunPulse 4s ease-in-out infinite}
+@keyframes fxSunPulse{50%{transform:scale(1.18)}}
+.fxWx.cloud u{position:absolute;top:18px;width:140px;height:46px;border-radius:40px;background:rgba(150,170,210,.18);filter:blur(2px);animation:fxCloud 22s linear infinite}
+.fxWx.cloud u:nth-child(2){top:70px;width:100px;animation-duration:30s;animation-delay:-12s}
+@keyframes fxCloud{from{left:-150px}to{left:110%}}
+/* sparkle burst */
+.fxSpark{position:fixed;width:7px;height:7px;border-radius:50%;z-index:99999;pointer-events:none;animation:fxSpark .7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fxSpark{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+/* glowing gradient border on verse + schedule */
+html.simple body .tl.tsched{border:2px solid transparent!important;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#2f6bff,#e11d2e,#ffd166,#2f6bff) border-box!important;background-size:100% 100%,300% 300%!important;animation:fxGlow 8s linear infinite!important}
+html.simple body .tl.tverse{border:2px solid transparent!important;background:linear-gradient(140deg,#fff7ed,#fff1f2) padding-box,linear-gradient(120deg,#e11d2e,#ffd166,#2f6bff,#e11d2e) border-box!important;background-size:100% 100%,300% 300%!important;animation:fxGlow 8s linear infinite!important}
+html.simple.night body .tl.tsched{background:linear-gradient(#121d45,#121d45) padding-box,linear-gradient(120deg,#2f6bff,#e11d2e,#ffd166,#2f6bff) border-box!important;background-size:100% 100%,300% 300%!important}
+html.simple.night body .tl.tverse{background:linear-gradient(140deg,#2a1a3f,#1c1838) padding-box,linear-gradient(120deg,#e11d2e,#ffd166,#2f6bff,#e11d2e) border-box!important;background-size:100% 100%,300% 300%!important}
+@keyframes fxGlow{to{background-position:0 0,300% 0}}
+/* day mode: floating bubbles */
+html.simple:not(.night) body::after{content:"";display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(47,107,255,.10) 0 18px,transparent 19px),radial-gradient(circle,rgba(225,29,46,.08) 0 12px,transparent 13px),radial-gradient(circle,rgba(47,107,255,.08) 0 26px,transparent 27px);
+  background-size:260px 300px,200px 240px,340px 380px;background-position:20px 40px,120px 160px,60px 220px;animation:fxBubbles 40s linear infinite!important}
+@keyframes fxBubbles{to{background-position:20px -260px,120px -80px,60px -160px}}
+@media (prefers-reduced-motion:reduce){.fxWx,.fxRing .fg,.fxTab{animation:none!important;transition:none!important}}
