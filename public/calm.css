@@ -208,3 +208,14 @@ html.simple body #undoBar button{background:#e11d2e!important;color:#fff!importa
 html.simple body .glist .ic,html.simple body .row .ic,html.simple body .ut{background:#e8efff!important}
 html.simple,html.simple body{background:#eef3ff!important}
 html.simple body::before{background:radial-gradient(40% 35% at 15% 10%,rgba(47,107,255,.22),transparent 70%),radial-gradient(38% 32% at 88% 35%,rgba(255,77,90,.16),transparent 70%),radial-gradient(45% 40% at 50% 95%,rgba(29,78,216,.16),transparent 70%)!important}
+
+/* ===== DARK BACKGROUND ===== */
+html.simple,html.simple body{background:#0a1433!important;color:#e6edff!important}
+html.simple body::before{background:radial-gradient(45% 35% at 12% 8%,rgba(47,107,255,.35),transparent 70%),radial-gradient(40% 32% at 90% 38%,rgba(225,29,46,.18),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgba(29,78,216,.3),transparent 70%)!important}
+html.simple body .tl,html.simple body .card,html.simple body .glist,html.simple body .row,html.simple body .note,html.simple body .xcard,html.simple body .xt,html.simple body .sheet,html.simple body .pastdue,html.simple body .stat,html.simple body .quickrow button,html.simple body .chip:not(.on),html.simple body .seg button:not(.on){color:#14213d!important}
+html.simple body .tl,html.simple body .card,html.simple body .glist,html.simple body .row,html.simple body .note,html.simple body .xcard,html.simple body .xt,html.simple body .stat{border-color:rgba(255,255,255,.08)!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important}
+html.simple body .view>h2,html.simple body .view h2:not(.tl h2):not(.card h2):not(.sheet h2):not(.xcard h2),html.simple body .pagehead h1,html.simple body .ghead,html.simple body .ghead span,html.simple body .sechead,html.simple body .sechead *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.simple body .pagehead p,html.simple body .view>p,html.simple body .view>.hint,html.simple body .view>small{color:#a9b8e0!important}
+html.simple body .view>.act,html.simple body .view .sechead .act,html.simple body .view>h2 .act,html.simple body .view>div>.act{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
+html.simple body .tl.tclock,html.simple body .wk7{box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 0 1px rgba(120,160,255,.25)!important}
+html.simple body header.top{box-shadow:0 2px 16px rgba(0,0,0,.35)!important}
