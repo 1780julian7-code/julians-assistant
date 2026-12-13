@@ -1761,7 +1761,7 @@ function billEventsFor(range){ // bills shown on calendar
 }
 function renderCal(){
   const el=$('#calList');
-  const list=[...(events||[]),...billEventsFor()].filter(e=>{const d=daysUntil(evDate(e));return d>=0&&d<=14});
+  const list=[...(events||[]).filter(e=>!(typeof isBillEvent==='function'&&isBillEvent(e))),...billEventsFor()].filter(e=>{const d=daysUntil(evDate(e));return d>=0&&d<=14});
   list.sort((a,b)=>(a.start?.dateTime||'').localeCompare(b.start?.dateTime||''));
   if(!list.length){el.innerHTML='<div class="empty">Nothing on the calendar for the next two weeks. Tap <b>+ Add event</b> to add one.</div>';return}
   let html='',cur='';
@@ -2064,7 +2064,7 @@ document.addEventListener('click',e=>{
 });
 function guessCat(n){n=n.toLowerCase();const R=[[/rent|mortgage|hoa|apartment|lease/,'Housing'],[/verizon|at&t|att\b|t-mobile|tmobile|sprint|cricket|metro|comcast|xfinity|spectrum|internet|wifi|frontier|phone/,'Phone/Internet'],[/insur|geico|state farm|progressive|allstate/,'Insurance'],[/car|auto|toyota|honda|ford|chevy|nissan|tesla|vehicle/,'Car'],[/netflix|hulu|spotify|disney|max|youtube|prime|apple|peacock|paramount|gym|subscription/,'Subscriptions'],[/electric|water|gas|txu|reliant|atmos|power|energy|trash|utility/,'Utilities'],[/card|visa|amex|american express|discover|capital one|chase|citi|mastercard/,'Credit card'],[/loan|student|sallie|navient|lending/,'Loan'],[/doctor|dental|hospital|medical|pharmacy/,'Medical']];for(const[r,c]of R)if(r.test(n))return c;return null}
 function openBill(b,pre){
-  const isNew=!b;b=b||Object.assign({id:uid(),name:'',amount:'',due:ymd(new Date()),freq:'monthly',cat:'Utilities',autopay:false,url:'',remindDays:2},pre||{});
+  const isNew=!b;b=b||Object.assign({id:uid(),name:'',amount:'',due:ymd(new Date()),freq:'monthly',cat:'Utilities',autopay:false,url:'',remindDays:1},pre||{});
   sheet(`<h3>${isNew?'Add bill':'Edit bill'}</h3>
   <label>Name</label><input id="bN" value="${esc(b.name)}" placeholder="Rent, Electric, Verizon, Car payment…">
   <div class="grid2"><div><label>Amount ($)</label><input id="bA" type="number" inputmode="decimal" step="0.01" value="${esc(b.amount)}"></div><div><label>Next due date</label><input id="bD" type="date" value="${esc(b.due)}"></div></div>
@@ -2078,6 +2078,7 @@ function openBill(b,pre){
     if(isNew&&!b._catTouched){const g=guessCat(n);if(g&&$('#bC').value==='Utilities')$('#bC').value=g}
     Object.assign(b,{name:n,amount:Number($('#bA').value)||0,due:$('#bD').value||ymd(new Date()),freq:$('#bF').value,cat:$('#bC').value,url:safeUrl($('#bU').value),remindDays:Number($('#bR').value),autopay:$('#bP').checked});
     if(isNew)S.bills.push(b);else{const i=S.bills.findIndex(x=>x.id===b.id);if(i>-1)S.bills[i]=b}if(!isNew&&b.reminded&&b.reminded!==b.due){if(b.gReminder&&mcp)mcp.callTool(GCAL,'delete_event',{eventId:b.gReminder,notificationLevel:'NONE'}).catch(()=>{});b.reminded=null;b.gReminder=null}
+    if(isNew&&S.billCal!==false&&typeof addBillSeries==='function')addBillSeries(b);
     try{save()}catch(e){showErr(e)}closeSheet();try{renderAll()}catch(e){showErr(e)}toast(isNew?`${b.name} added ✓`:'Saved ✓');try{queueWatch()}catch(e){}};
   const del=$('#bDel');if(del)del.onclick=()=>deleteBill(b.id,del);
 }

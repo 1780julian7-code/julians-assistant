@@ -440,12 +440,12 @@
     const el = document.getElementById('tSched'); if (!el) return;
     if (events === null) { el.innerHTML = '<div class="empty loading">Loading your calendar…</div>'; return; }
     const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
-    const byDay = k => (events || []).filter(e => evDate(e) === k).sort((a, b) => (a.isAllDay ? '' : a.start?.dateTime || '').localeCompare(b.isAllDay ? '' : b.start?.dateTime || ''));
+    const byDay = k => (events || []).filter(e => evDate(e) === k && !isBillEvent(e)).sort((a, b) => (a.isAllDay ? '' : a.start?.dateTime || '').localeCompare(b.isAllDay ? '' : b.start?.dateTime || ''));
     const now = new Date();
     const row = (e, isToday) => { const end = e.end?.dateTime ? new Date(e.end.dateTime) : null; const past = isToday && !e.isAllDay && end && end < now; const nowOn = isToday && !e.isAllDay && e.start?.dateTime && new Date(e.start.dateTime) <= now && (!end || end > now);
       return `<button class="srow${past ? ' past' : ''}${nowOn ? ' now' : ''}" data-evt="${esc(e.id)}"><span class="stime">${esc(evTime(e))}</span><span class="sbody"><b>${esc(e.subject || '(no title)')}</b>${e.location ? `<small>📍 ${esc(e.location)}</small>` : ''}</span>${nowOn ? '<span class="snow">NOW</span>' : ''}</button>`; };
     const t = byDay(day(0)), m = byDay(day(1));
-    const nxt = (events || []).filter(e => evDate(e) > day(1)).sort((a, b) => evDate(a).localeCompare(evDate(b)))[0];
+    const nxt = (events || []).filter(e => evDate(e) > day(1) && !isBillEvent(e)).sort((a, b) => evDate(a).localeCompare(evDate(b)))[0];
     el.innerHTML = `<div class="sday">Today</div>${t.length ? t.map(e => row(e, true)).join('') : '<div class="sempty">Nothing on your calendar today 🙌</div>'}
       <div class="sday">Tomorrow</div>${m.length ? m.map(e => row(e, false)).join('') : '<div class="sempty">Nothing scheduled</div>'}
       ${nxt ? `<div class="snext">Next up: <b>${esc(nxt.subject || 'Event')}</b> · ${esc(parseYmd(evDate(nxt)).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}</div>` : ''}
@@ -498,4 +498,22 @@
   document.addEventListener('click', e => { if (e.target.closest('nav.tabs [data-go]')) setTimeout(runCounts, 120); });
   setTimeout(runCounts, 1500);
   (function stars() { if (document.getElementById('nStars')) return; const w = document.createElement('div'); w.id = 'nStars'; let h = ''; for (let i = 0; i < 45; i++) h += `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 3).toFixed(2)}s;animation-duration:${(2 + Math.random() * 3).toFixed(2)}s"></i>`; w.innerHTML = h; document.body.appendChild(w); })();
+
+  /* ============ bills ↔ Google Calendar ============ */
+  // A calendar event that is really a bill (shown on Money instead of Today/Calendar lists)
+  window.isBillEvent = function (e) {
+    const t = String(e?.subject || '').trim(); if (!t) return false;
+    if (/^💳/.test(t) || /^pay\b/i.test(t) || /\$\s?\d/.test(t) || /bill from julian/i.test(e?.notes || '')) return true;
+    try { return !!matchBill(t, '') && /payment|bill|card|loan|insurance|due/i.test(t + ' ' + (matchBill(t, '')?.name || '')); } catch (x) { return false; }
+  };
+  // New bill → one repeating calendar event on its due day, reminder 1 day before at 9 AM
+  window.addBillSeries = async function (b) {
+    try {
+      if (typeof mcp === 'undefined' || !mcp || !b.due) return;
+      const rule = { monthly: 'FREQ=MONTHLY;BYMONTHDAY=' + Number(b.due.slice(8)), weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', quarterly: 'FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=' + Number(b.due.slice(8)), yearly: 'FREQ=YEARLY' }[b.freq];
+      const nd = parseYmd(b.due); nd.setDate(nd.getDate() + 1);
+      const r = await mcp.callTool(GCAL, 'create_event', Object.assign({ summary: `Pay ${b.name} ${money(b.amount)}`, startTime: b.due + 'T00:00:00', endTime: ymd(nd) + 'T00:00:00', allDay: true, useDefaultReminders: false, overrideReminders: [{ method: 'popup', minutes: 900 }], availability: 'AVAILABILITY_FREE', description: "Bill from Julian's Personal Assistant" }, rule ? { recurrenceData: ['RRULE:' + rule] } : {}));
+      const p = gPayload(r); b.gSeries = p.id || p.event?.id || null; save(); toast(`📅 ${b.name} added to your calendar`); mcp.invalidate(GCAL).catch(() => {});
+    } catch (e) { toast('Couldn’t add it to your calendar — you can add it there yourself'); }
+  };
 })();
