@@ -329,11 +329,23 @@
   };
 
   /* ============ Money page extras ============ */
+  function emptyWeek() {
+    const all = S.bills || [];
+    if (!all.length) return '<div class="wke">No bills saved on this device yet.</div>';
+    const next = all.filter(b => !b.done && b.due && daysUntil(b.due) > 7).sort((a, c) => fixYmd(a.due).localeCompare(fixYmd(c.due))).slice(0, 3);
+    return `<div class="wke">Nothing due in the next 7 days.${next.length ? ' Coming up next:' : ''}</div>${next.map(b => `<div class="wkr"><button class="wkb" data-bill="${b.id}"><div class="wkt">${esc(b.name)}</div><div class="wks">Due ${esc(parseYmd(fixYmd(b.due)).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}${paidCycle(b) ? ' · marked paid ' + esc(fmtDay(parseYmd(b.lastPaid))) : ''}</div></button><div class="wka">${money(b.amount)}</div></div>`).join('')}`;
+  }
+  function aheadNote() {
+    // bills whose next due moved past this week because they were marked paid recently
+    const moved = (S.bills || []).filter(b => !b.done && b.lastPaid && daysUntil(b.lastPaid) >= -10 && daysUntil(b.due) > 7);
+    if (!moved.length) return '';
+    return `<div class="wke" style="margin-top:8px;font-size:13.5px">✓ Marked paid recently: ${moved.map(b => `<button class="wklink" data-bill="${b.id}">${esc(b.name)}</button>`).join(', ')} — tap one and use “Not paid” if that’s wrong.</div>`;
+  }
   function weekCard() {
     const list = S.bills.filter(b => !b.done && b.due && canPay(b) && daysUntil(b.due) >= 0 && daysUntil(b.due) <= 7).sort((a, c) => a.due.localeCompare(c.due));
     const tot = list.reduce((t, b) => t + (Number(b.amount) || 0), 0);
     const when = b => { const n = daysUntil(b.due); return n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + parseYmd(b.due).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }); };
-    return `<div class="wk7"><div class="wkh"><b>📅 Due in the next 7 days</b><span>${list.length ? list.length + ' · ' + money(tot) : ''}</span></div>${list.length ? list.map(b => `<div class="wkr"><button class="wkb" data-bill="${b.id}"><div class="wkt">${esc(b.name)}</div><div class="wks${daysUntil(b.due) <= 1 ? ' soon' : ''}">${esc(when(b))}</div></button><div class="wka">${money(b.amount)}</div><button class="btn pri sm" data-paid="${b.id}">Paid</button></div>`).join('') : '<div class="wke">Nothing due this week 🎉</div>'}</div>`;
+    return `<div class="wk7"><div class="wkh"><b>📅 Due in the next 7 days</b><span>${list.length ? list.length + ' · ' + money(tot) : ''}</span></div>${list.length ? list.map(b => `<div class="wkr"><button class="wkb" data-bill="${b.id}"><div class="wkt">${esc(b.name)}</div><div class="wks${daysUntil(b.due) <= 1 ? ' soon' : ''}">${esc(when(b))}</div></button><div class="wka">${money(b.amount)}</div><button class="btn pri sm" data-paid="${b.id}">Paid</button></div>`).join('') : emptyWeek()}${aheadNote()}</div>`;
   }
   function renderExtras() {
     const host = document.getElementById('v-bills'); if (!host) return;

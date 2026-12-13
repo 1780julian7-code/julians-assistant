@@ -261,3 +261,6 @@ html.simple body .brand small{white-space:nowrap;overflow:hidden;text-overflow:e
 html.simple body .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.simple body .brand{min-width:0;flex:1}
 @media (max-width:430px){html.simple body #liveTxt{display:none}html.simple body .brand h1{font-size:16px!important}}
+.wklink{background:none;border:0;padding:0;color:#fff;font:inherit;font-weight:700;text-decoration:underline}
+html.simple body .wkh span:empty{display:none}
+html.simple body .wke{color:#e3eaff!important;opacity:1!important}
