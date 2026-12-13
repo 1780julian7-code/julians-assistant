@@ -20,7 +20,7 @@ export default async (req: Request, context: Context) => {
 
 async function scan(body: any) {
   const bills = (Array.isArray(body.bills) ? body.bills : []).slice(0, 80).map((b: any) => ({
-    id: String(b.id), name: String(b.name || "").slice(0, 60), amount: Number(b.amount) || 0, due: b.due || null, lastPaid: b.lastPaid || null, repeats: b.freq || "monthly", paidOff: !!b.done }));
+    id: String(b.id), name: String(b.name || "").slice(0, 60), also_called: (Array.isArray(b.aliases) ? b.aliases : []).slice(0, 8).map((x: any) => String(x).slice(0, 60)), amount: Number(b.amount) || 0, due: b.due || null, lastPaid: b.lastPaid || null, repeats: b.freq || "monthly", paidOff: !!b.done }));
   const mails = await recentMail(BILL_Q, 30);
   if (!mails.length) return { at: Date.now(), suggestions: [] };
   const list = mails.map((m: any, i: number) => `#${i} | ${m.date} | from: ${m.from} | subject: ${m.subject} | ${m.snippet}`).join("\n");
@@ -29,8 +29,9 @@ async function scan(body: any) {
     system: `You help Julian keep his bills up to date from his email. Today is ${todayCT()} (America/Chicago).
 Return ONLY JSON: {"suggestions":[{"kind":"paid"|"due"|"new_bill","bill_id":string|null,"name":string,"amount":number|null,"due":"YYYY-MM-DD"|null,"paid_on":"YYYY-MM-DD"|null,"email":number,"why":string,"confidence":"high"|"medium"}]}
 Rules:
-- "paid": the email clearly confirms a payment Julian already made (payment received/posted/confirmation/thank you for your payment). Match it to an existing bill by company (e.g. "Chase Card Services" = "Chase"). Skip it if the bill's lastPaid is on or after that payment date.
+- "paid": the email clearly confirms a payment Julian already made (payment received/posted/confirmation/thank you for your payment). Match it to an existing bill by company (e.g. "Chase Card Services" = "Chase"). Skip it if the bill's lastPaid is on or after that payment date, or if the bill's next due date is already in a later month (it was already marked paid).
 - "due": a statement/bill email gives a due date (and amount) for an EXISTING bill that differs from the bill's current due date or amount. Only for due dates today or later, or past ones still unpaid.
+- MATCHING: always try hard to match each email to one of Julian's existing bills first — by company name, sender, brand or any "also_called" name (e.g. "Chase Card Services"/"chase.com" = "Chase", "OneMain Financial" = "One Main Loan", "AT&T Wireless" = "AT&T"). Set bill_id to that bill's id whenever it matches.
 - "new_bill": a real recurring bill or statement from a company that matches NO existing bill. Not receipts for one-time purchases, not ads, not newsletters, not shipping.
 - Never suggest marking paid from a statement, reminder or "payment due" email.
 - amount = the amount due or paid in dollars, if shown. why = a short plain sentence quoting the key fact.

@@ -1378,6 +1378,9 @@ html.simple .rv{opacity:1!important;transform:none!important;transition:none!imp
 </style>
 
 <style id="plusCss">
+.bline.paidx .t,.bline.paidx .amt{text-decoration:line-through;text-decoration-thickness:2px;opacity:.55}.bline.paidx .ic{opacity:.5}
+.paynote{flex:1;padding:10px 12px;border-radius:10px;background:rgba(46,204,143,.12);color:var(--ink,inherit);font-size:13.5px;line-height:1.4}
+.sgpick{width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:inherit;font-size:14px}
 #undoBar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:9000;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;border-radius:14px;background:#0f172a;color:#fff;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .25s;max-width:calc(100vw - 24px)}
 #undoBar.on{transform:translate(-50%,0)}
 #undoBar button{background:#3b82f6;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:700 14px Inter,sans-serif}
@@ -1994,16 +1997,22 @@ const CATC={'Housing':'#2aa596','Utilities':'#d2b277','Phone/Internet':'#8fb3c0'
 const cc=c=>CATC[c]||'#8b95a7';
 const CATS={'Housing':'🏠','Utilities':'💡','Phone/Internet':'📶','Car':'🚗','Insurance':'🛡️','Credit card':'💳','Loan':'🏦','Subscriptions':'🎬','Medical':'🩺','Other':'🧾'};
 let billFilter='All';
-function billStatus(b){if(b.done)return{c:'ok',t:'Paid off'};const n=daysUntil(b.due);
+function eomYmd(){const n=new Date();return ymd(new Date(n.getFullYear(),n.getMonth()+1,0))}
+function paidAhead(b){return !!(b&&!b.done&&b.due&&b.due>eomYmd())}
+function paidCycle(b){return paidAhead(b)&&!!b.lastPaid&&(Date.now()-parseYmd(b.lastPaid).getTime())<=45*864e5}
+function canPay(b){return !!b&&!b.done&&!paidAhead(b)}
+function payBlockMsg(b){const d=parseYmd(b.due);const first=new Date(d.getFullYear(),d.getMonth(),1);
+  return paidCycle(b)?`${b.name} is already paid ✓ (${fmtDay(parseYmd(b.lastPaid))}). The next one is due ${fmtDay(d)} — you can mark it paid starting ${fmtDay(first)}.`:`${b.name} isn’t due until ${fmtDay(d)} (next month). You can mark it paid starting ${fmtDay(first)}.`}
+function billStatus(b){if(b.done)return{c:'ok',t:'Paid off'};if(paidCycle(b)){const _sd=x=>parseYmd(x).toLocaleDateString(undefined,{month:'short',day:'numeric'});return{c:'ok',t:`✓ Paid ${_sd(b.lastPaid)} · next ${_sd(b.due)}`}}const n=daysUntil(b.due);
   if(n<0)return{c:'bad',t:`PAST DUE · ${-n} day${n===-1?'':'s'} late`};if(n===0)return{c:'bad',t:'Due today'};if(n<=7)return{c:'warn',t:`Due in ${n}d`};return{c:'',t:fmtDay(parseYmd(b.due))}}
 function billRow(b,compact){const st=billStatus(b);
   return `<div class="row" style="flex-wrap:wrap"><div class="ic">${CATS[b.cat]||'🧾'}</div><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span> ${b.autopay?'<span class="pill ok">Autopay</span>':''} ${b.lastPaid?'· last paid '+fmtDay(parseYmd(b.lastPaid)):''}</div></div><div class="amt">${money(b.amount)}</div>
-  ${compact?(b.done?'':`<button class="btn pri" data-paid="${b.id}" style="margin-left:4px;padding:8px 10px">✓ Paid</button>`):`<div class="btns" style="width:100%;margin-top:6px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay ↗</a>`:''}${b.done?'':`<button class="btn pri" data-paid="${b.id}">Mark paid</button><button class="btn" data-remind="${b.id}">${b.reminded===b.due?'Reminder set ✓':'Remind me'}</button>`}<button class="btn ghost" data-edit="${b.id}">Edit</button></div>`}</div>`}
+  ${compact?(!canPay(b)?'':`<button class="btn pri" data-paid="${b.id}" style="margin-left:4px;padding:8px 10px">✓ Paid</button>`):`<div class="btns" style="width:100%;margin-top:6px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay ↗</a>`:''}${!canPay(b)?'':`<button class="btn pri" data-paid="${b.id}">Mark paid</button><button class="btn" data-remind="${b.id}">${b.reminded===b.due?'Reminder set ✓':'Remind me'}</button>`}<button class="btn ghost" data-edit="${b.id}">Edit</button></div>`}</div>`}
 function renderBills(){
   const cats=['All',...new Set(S.bills.map(b=>b.cat))];
   $('#billChips').innerHTML=cats.length>2?cats.map(c=>`<button class="chip ${c===billFilter?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
   const list=S.bills.filter(b=>billFilter==='All'||b.cat===billFilter).sort((a,b)=>(a.done-b.done)||(a.due||'').localeCompare(b.due||''));
-  const grp=[['⚠️ Past due — not paid',b=>!b.done&&daysUntil(b.due)<0],['Due this week',b=>!b.done&&daysUntil(b.due)>=0&&daysUntil(b.due)<=7],['Later',b=>!b.done&&daysUntil(b.due)>7],['Paid off',b=>b.done]];
+  const grp=[['⚠️ Past due — not paid',b=>!b.done&&daysUntil(b.due)<0],['Due this week',b=>!b.done&&daysUntil(b.due)>=0&&daysUntil(b.due)<=7],['Later',b=>!b.done&&daysUntil(b.due)>7&&!paidCycle(b)],['✓ Paid — next one due next month',b=>paidCycle(b)],['Paid off',b=>b.done]];
   $('#billList').innerHTML=list.length?grp.map(([t,f])=>{const g=list.filter(f);if(!g.length)return'';const tot=g.reduce((s,b)=>s+(+b.amount||0),0);
     return `<div class="ghead"><span>${t}</span><span>${g.length} · ${money(tot)}</span></div><div class="glist">${g.map(billLine).join('')}</div>`}).join(''):'<div class="empty">No bills yet. Tap <b>+ Add bill</b> to add rent, utilities, phone, car, cards…</div>';
   renderBreakdown();
@@ -2018,7 +2027,7 @@ function renderBills(){
 }
 $('#billChips').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){billFilter=c.dataset.cat;renderBills()}};
 document.addEventListener('click',e=>{
-  const p=e.target.closest('[data-paid]');if(p){const b=S.bills.find(x=>x.id===p.dataset.paid);if(!b)return;if(!p._go){p._go=1;const r=p.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2);buzz([12,40,20]);const row=p.closest('.row,.uline,.bline');if(row&&!RM){row.classList.add('paidfx');const st=document.createElement('span');st.className='stamp';st.textContent='PAID';row.appendChild(st);setTimeout(()=>p.click(),900);return}}
+  const p=e.target.closest('[data-paid]');if(p){const b=S.bills.find(x=>x.id===p.dataset.paid);if(!b)return;if(!canPay(b)){toast(payBlockMsg(b));renderAll();return}if(!p._go){p._go=1;const r=p.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2);buzz([12,40,20]);const row=p.closest('.row,.uline,.bline');if(row&&!RM){row.classList.add('paidfx');const st=document.createElement('span');st.className='stamp';st.textContent='PAID';row.appendChild(st);setTimeout(()=>p.click(),900);return}}
     const _before=JSON.parse(JSON.stringify(b));b.lastPaid=ymd(new Date());(b.history=b.history||[]).push({date:b.lastPaid,amount:Number(b.amount)||0});if(b.freq==='once')b.done=true;else b.due=addFreq(b.due,b.freq);if(b.gReminder&&mcp)mcp.callTool(GCAL,'delete_event',{eventId:b.gReminder,notificationLevel:'NONE'}).catch(()=>{});b.reminded=null;b.gReminder=null;save();renderAll();queueWatch();undoBar(b.done?`${b.name} paid ✓`:`${b.name} paid ✓ · next due ${fmtDay(parseYmd(b.due))}`,()=>restoreBill(_before,'Paid undone'));return}
   const r=e.target.closest('[data-remind]');if(r){const b=S.bills.find(x=>x.id===r.dataset.remind);if(!b)return;
     const rd=parseYmd(b.due);rd.setDate(rd.getDate()-(Number(b.remindDays)||0));
@@ -2282,7 +2291,7 @@ $('#watchSw').onclick=()=>{
 
 /* ===== polish: compact bill lines, bill sheet, breakdown, coming up ===== */
 function billLine(b){const st=billStatus(b);
-  return `<button class="bline" data-bill="${b.id}"><div class="ic" style="--c:${cc(b.cat)}">${CATS[b.cat]||'🧾'}</div><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span>${b.autopay?' <span class="pill ok">Autopay</span>':''}</div></div><div class="amt">${money(b.amount)}</div><span class="chev">›</span></button>`}
+  return `<button class="bline${paidCycle(b)?' paidx':''}" data-bill="${b.id}"><div class="ic" style="--c:${cc(b.cat)}">${CATS[b.cat]||'🧾'}</div><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span>${b.autopay?' <span class="pill ok">Autopay</span>':''}</div></div><div class="amt">${money(b.amount)}</div><span class="chev">›</span></button>`}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-bill]');if(!r)return;const b=S.bills.find(x=>x.id===r.dataset.bill);if(b)billSheet(b)});
 function billSheet(b){const st=billStatus(b);const hist=(b.history||[]).slice(-6).reverse();
   const FREQ={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',quarterly:'Quarterly',yearly:'Yearly',once:'One time'};
@@ -2290,7 +2299,7 @@ function billSheet(b){const st=billStatus(b);const hist=(b.history||[]).slice(-6
   <div class="kv"><div><span>Status</span><b class="pill ${st.c}">${esc(st.t)}</b></div><div><span>Next due</span><b>${b.done?'—':fmtDay(parseYmd(b.due))}</b></div>
   <div><span>Autopay</span><b>${b.autopay?'On':'Off'}</b></div><div><span>Watch reminder</span><b>${b.reminded===b.due?'Set':'—'}</b></div></div>
   ${hist.length?`<label>Payment history</label><div class="hist">${hist.map(x=>`<div><span>${fmtDay(parseYmd(x.date))}${x.auto?' · autopay':''}</span><b>${money(x.amount)}</b></div>`).join('')}</div>`:''}
-  <div class="btns" style="margin-top:16px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay online ↗</a>`:''}${b.done?'':`<button class="btn pri" data-paid="${b.id}" data-close-after>Mark paid</button><button class="btn" data-remind="${b.id}">Remind me</button>`}</div>
+  <div class="btns" style="margin-top:16px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay online ↗</a>`:''}${b.done?'':canPay(b)?`<button class="btn pri" data-paid="${b.id}" data-close-after>Mark paid</button><button class="btn" data-remind="${b.id}">Remind me</button>`:`<div class="paynote">${esc(payBlockMsg(b))}</div>`}</div>
   <div class="btns" style="margin-top:8px"><button class="btn" data-edit="${b.id}" style="flex:1">✏️ Edit bill</button><button class="btn" data-bdel="${b.id}" style="flex:1;color:var(--bad)">🗑️ Delete bill</button></div>`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-close-after]'))setTimeout(closeSheet,60)});
 function renderBreakdown(){const el=$('#bBreak');if(!el)return;const act=S.bills.filter(b=>!b.done);const by={};act.forEach(b=>by[b.cat]=(by[b.cat]||0)+monthlyEq(b));
@@ -2304,7 +2313,7 @@ function renderUpcoming(){const el=$('#tUp');if(!el)return;const items=[];
   items.sort((a,b)=>a.d.localeCompare(b.d)||a.k.localeCompare(b.k));
   if(!items.length){el.innerHTML='<div class="empty">Nothing coming up this week. 🎉</div>';return}
   let cur='',html='';for(const it of items){if(it.d!==cur){cur=it.d;const n=daysUntil(it.d);html+=`${html?'</div>':''}<div class="dayh">${n<=0?'Today':n===1?'Tomorrow':parseYmd(it.d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div><div class="glist">`}
-    if(it.bill){const b=it.bill,st=billStatus(b);html+=`<div class="uline"><button class="ubody" data-bill="${b.id}"><span class="ut bill" style="--c:${cc(b.cat)}">${CATS[b.cat]||'💳'}</span><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span></div></div><div class="amt">${money(b.amount)}</div></button><button class="btn pri sm" data-paid="${b.id}">Paid</button></div>`}
+    if(it.bill){const b=it.bill,st=billStatus(b);html+=`<div class="uline"><button class="ubody" data-bill="${b.id}"><span class="ut bill" style="--c:${cc(b.cat)}">${CATS[b.cat]||'💳'}</span><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span></div></div><div class="amt">${money(b.amount)}</div></button>${canPay(b)?`<button class="btn pri sm" data-paid="${b.id}">Paid</button>`:''}</div>`}
     else if(it.rem){const r=it.rem;html+=`<div class="uline"><button class="ubody" data-rem="${r.id}"><span class="ut" style="--c:#e3232a">⏰</span><div class="body"><div class="t">${esc(r.text)}</div><div class="s">${esc(it.at.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}${r.repeat&&r.repeat!=='none'?' · '+REP[r.repeat]:''}</div></div></button></div>`}
     else if(it.ev){const e=it.ev;html+=`<div class="uline"><button class="ubody" data-evt="${esc(e.id)}"><span class="ut ev" style="--c:#4c8dff">📅</span><div class="body"><div class="t">${esc(e.subject)}</div><div class="s">${esc(evTime(e))}${e.location?' · '+esc(e.location):''}</div></div></button></div>`}
     else{const t=it.todo;html+=`<div class="uline"><button class="ubody" data-tdone="${t.id}"><span class="ut td" style="--c:#2ecc8f">☐</span><div class="body"><div class="t">${esc(t.text)}</div><div class="s">To-do</div></div></button></div>`}}
@@ -2514,7 +2523,7 @@ async function runAction(a){const t=String(a?.type||'');
   if(t==='add_bill'){const name=String(a.name||'').trim();if(!name)throw new Error('Bill needs a name');const due=/^\d{4}-\d{2}-\d{2}$/.test(a.due)?a.due:ymd(new Date());
     const b={id:uid(),name,amount:Number(a.amount)||0,due,freq:['monthly','weekly','biweekly','quarterly','yearly','once'].includes(a.repeats)?a.repeats:'monthly',cat:guessCat(name)||'Other',autopay:!!a.autopay,url:'',remindDays:2};
     S.bills.push(b);save();renderAll();queueWatch();return `💳 Added ${name} — ${money(b.amount)} due ${fmtDay(parseYmd(due))}`}
-  if(t==='mark_paid'){const b=findBill(a.bill);if(!b)throw new Error(`Couldn’t find a bill called “${a.bill}”`);
+  if(t==='mark_paid'){const b=findBill(a.bill);if(!b)throw new Error(`Couldn’t find a bill called “${a.bill}”`);if(!canPay(b))return '🚫 '+payBlockMsg(b);
     if(b.gReminder&&mcp)mcp.callTool(GCAL,'delete_event',{eventId:b.gReminder,notificationLevel:'NONE'}).catch(()=>{});
     const _before=JSON.parse(JSON.stringify(b));b.lastPaid=ymd(new Date());(b.history=b.history||[]).push({date:b.lastPaid,amount:Number(b.amount)||0});if(b.freq==='once')b.done=true;else b.due=addFreq(b.due,b.freq);b.reminded=null;b.gReminder=null;save();renderAll();queueWatch();
     return `✅ ${b.name} marked paid${b.done?'':' · next due '+fmtDay(parseYmd(b.due))}`}

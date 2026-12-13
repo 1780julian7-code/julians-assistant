@@ -90,17 +90,53 @@
   /* ============ 1. BILLS FROM EMAIL + PHOTO ============ */
   let scan = null, scanning = false;
   const sKey = x => [x.kind, (x.name || '').toLowerCase(), x.due || '', x.paid_on || '', x.email?.threadId || ''].join('|');
+  // ---- Match email senders/names to bills already saved ----
+  const STOP = new Set('the inc llc co corp company card cards services service bank na payment payments bill bills billing online account accounts your autopay auto pay com net org www mail email noreply reply no customer customers team alerts alert notification notifications statement statements financial of and usa us my info support center from via'.split(' '));
+  const norm = t => String(t || '').toLowerCase().replace(/&/g, '').replace(/<[^>]*@([^>]+)>/g, ' $1 ').replace(/@/g, ' ').replace(/\.(com|net|org|us|io)\b/g, ' ').replace(/[^a-z0-9 ]+/g, ' ');
+  const GENERIC = new Set('loan loans insurance ins energy electric gas water utility utilities phone wireless mobile internet cable credit mortgage home car auto truck finance lending'.split(' '));
+  const toks = t => norm(t).split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
+  function billScore(b, text) {
+    const cand = toks(text); if (!cand.length) return 0; const joined = cand.join('');
+    let best = 0;
+    for (const nm of [b.name, ...(b.aliases || [])]) {
+      const bt = toks(nm); if (!bt.length) continue; const key = bt.join('');
+      const core = bt.filter(w => !GENERIC.has(w)).join('');
+      if (key.length >= 3 && (joined.includes(key) || (key.includes(joined) && joined.length >= 4))) best = Math.max(best, 1);
+      if (core.length >= 4 && (joined.includes(core) || cand.some(c => c.length >= 4 && core.includes(c) && c.length >= core.length * 0.6))) best = Math.max(best, 0.95);
+      const hit = bt.filter(w => cand.includes(w) || (w.length >= 4 && cand.some(c => c.startsWith(w) || w.startsWith(c) && c.length >= 4))).length;
+      if (hit && bt.some(w => w.length >= 3 && cand.includes(w) || w.length >= 4)) best = Math.max(best, hit / bt.length * 0.9);
+    }
+    return best;
+  }
+  window.matchBill = function (name, from) {
+    const text = `${name || ''} ${from || ''}`; let top = null, sc = 0;
+    for (const b of S.bills) { const v = billScore(b, text); if (v > sc) { sc = v; top = b; } }
+    return sc >= 0.6 ? top : null;
+  };
+  function addAlias(b, ...names) {
+    const have = new Set([b.name, ...(b.aliases || [])].map(x => x.toLowerCase()));
+    for (let n of names) { n = String(n || '').replace(/<[^>]*>/g, '').replace(/["']/g, '').trim().slice(0, 60); if (n && !have.has(n.toLowerCase())) { (b.aliases = b.aliases || []).push(n); have.add(n.toLowerCase()); } }
+    if (b.aliases) b.aliases = b.aliases.slice(-8);
+  }
+  // Point every email suggestion at the right saved bill; turn duplicate "new bill" finds into updates
+  function fixSug(x) {
+    let b = x.bill_id && S.bills.find(y => y.id === x.bill_id);
+    if (!b) { b = matchBill(x.name, x.email?.from); if (b) x.bill_id = b.id; }
+    if (x.kind === 'new_bill' && b) { x.kind = x.why && /paid|received|thank you|posted|confirm/i.test(x.why + ' ' + (x.email?.subject || '')) && !/due|statement|ready/i.test(x.email?.subject || '') ? 'paid' : 'due'; if (x.kind === 'paid' && !x.paid_on) x.paid_on = x.email?.date && /^\d{4}-\d{2}-\d{2}/.test(x.email.date) ? x.email.date.slice(0, 10) : today(); }
+    x.matched = !!b; return x;
+  }
   function relevant(x) {
     if ((S.scanDismissed || []).includes(sKey(x))) return false;
     const b = x.bill_id && S.bills.find(y => y.id === x.bill_id);
-    if (x.kind === 'paid') return !!b && !b.done && !(b.lastPaid && x.paid_on && b.lastPaid >= x.paid_on);
+    if (x.kind === 'paid') return !!b && !b.done && !paidAhead(b) && !(b.lastPaid && x.paid_on && b.lastPaid >= x.paid_on);
+    if (x.kind === 'due' && b && x.due && b.due && x.due > b.due && daysUntil(b.due) < 0) return false; // never push an unpaid past-due bill into next month
     if (x.kind === 'due') return !!b && !b.done && ((x.due && x.due !== b.due) || (x.amount != null && Number(x.amount) !== Number(b.amount)));
-    if (x.kind === 'new_bill') return !S.bills.some(y => y.name.toLowerCase() === (x.name || '').toLowerCase());
+    if (x.kind === 'new_bill') return !S.bills.some(y => y.name.toLowerCase() === (x.name || '').toLowerCase()) && !matchBill(x.name, x.email?.from);
     return false;
   }
   async function runScan(force) {
     if (scanning) return; scanning = true; renderExtras();
-    try { scan = await post('/api/bills/scan', { bills: S.bills.map(b => ({ id: b.id, name: b.name, amount: b.amount, due: b.due, lastPaid: b.lastPaid, freq: b.freq, done: b.done })) }); S.lastScan = Date.now(); save(); if (force) toast(scan.suggestions.filter(relevant).length ? '📬 Found updates in your email' : '📬 Checked your email — nothing new'); }
+    try { scan = await post('/api/bills/scan', { bills: S.bills.map(b => ({ id: b.id, name: b.name, aliases: b.aliases || [], amount: b.amount, due: b.due, lastPaid: b.lastPaid, freq: b.freq, done: b.done })) }); (scan.suggestions || []).forEach(fixSug); S.lastScan = Date.now(); save(); if (force) toast(scan.suggestions.filter(relevant).length ? '📬 Found updates in your email' : '📬 Checked your email — nothing new'); }
     catch (e) { if (force) toast(e.code === 'server_not_connected' ? 'Connect Google in 🔌 Setup first' : e.message); }
     finally { scanning = false; renderExtras(); }
   }
@@ -110,7 +146,9 @@
     if (x.kind === 'new_bill') { openBill(null, { name: x.name, amount: x.amount || '', due: x.due || today(), freq: 'monthly' }); dismiss(x); return; }
     if (!b) return dismiss(x);
     const before = clone(b);
+    addAlias(b, x.name, (x.email?.from || '').replace(/<.*$/, ''));
     if (x.kind === 'paid') {
+      if (!canPay(b)) { save(); dismiss(x); toast(payBlockMsg(b)); return; }
       const amt = x.amount != null ? Number(x.amount) : Number(b.amount) || 0;
       b.lastPaid = x.paid_on || today(); (b.history = b.history || []).push({ date: b.lastPaid, amount: amt, from: 'email' });
       if (b.freq === 'once') b.done = true; else b.due = addFreq(b.due, b.freq);
@@ -130,12 +168,18 @@
     const label = { paid: '✅ Payment found', due: '📅 New statement', new_bill: '🆕 New bill' };
     return `<div class="xcard scan"><div class="xhead"><b>📬 From your email</b>${scanning ? '<span class="hsub">Checking…</span>' : `<span class="hsub">${list.length} update${list.length > 1 ? 's' : ''}</span>`}</div>
       ${list.map((x, i) => { const b = x.bill_id && S.bills.find(y => y.id === x.bill_id); return `<div class="sg"><div class="sgt"><span class="sgk">${label[x.kind]}</span> <b>${esc(b ? b.name : x.name)}</b>${x.amount != null ? ' · ' + money(x.amount) : ''}${x.kind === 'due' && x.due ? ' · due ' + esc(fmtDay(parseYmd(x.due))) : ''}${x.kind === 'paid' && x.paid_on ? ' · paid ' + esc(fmtDay(parseYmd(x.paid_on))) : ''}</div><div class="hsub">${esc(x.why)}</div>
-        <div class="btns"><button class="btn sm pri" data-sga="${i}">${x.kind === 'paid' ? 'Mark paid' : x.kind === 'due' ? 'Update bill' : 'Add bill'}</button>${x.email?.threadId ? `<button class="btn sm" data-sgo="${i}">See email</button>` : ''}<button class="btn sm ghost" data-sgx="${i}">Dismiss</button></div></div>`; }).join('')}</div>`;
+        <div class="btns"><button class="btn sm pri" data-sga="${i}">${x.kind === 'paid' ? 'Mark paid' : x.kind === 'due' ? 'Update bill' : 'Add as new bill'}</button>${x.email?.threadId ? `<button class="btn sm" data-sgo="${i}">See email</button>` : ''}<button class="btn sm ghost" data-sgx="${i}">Dismiss</button></div>${x.kind === 'new_bill' && S.bills.length ? `<select class="sgpick" data-sgl="${i}"><option value="">Already have it? This is my…</option>${S.bills.filter(y => !y.done).slice().sort((a, c) => a.name.localeCompare(c.name)).map(y => `<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select>` : ''}</div>`; }).join('')}</div>`;
   }
   function bindScan() {
     const list = (scan?.suggestions || []).filter(relevant);
     document.querySelectorAll('[data-sga]').forEach(b => b.onclick = () => applySug(list[+b.dataset.sga]));
     document.querySelectorAll('[data-sgx]').forEach(b => b.onclick = () => dismiss(list[+b.dataset.sgx]));
+    document.querySelectorAll('[data-sgl]').forEach(sel => sel.onchange = () => {
+      const x = list[+sel.dataset.sgl], b = S.bills.find(y => y.id === sel.value); if (!x || !b) return;
+      addAlias(b, x.name, (x.email?.from || '').replace(/<.*$/, '')); save();
+      x.bill_id = b.id; fixSug(x); if (x.kind === 'new_bill') x.kind = 'due';
+      toast(`🔗 Linked to ${b.name} — I’ll match these emails to it from now on`); renderExtras();
+    });
     document.querySelectorAll('[data-sgo]').forEach(b => b.onclick = () => { const x = list[+b.dataset.sgo]; try { openThread({ id: x.email.threadId, subject: x.email.subject || 'Email', isRead: true, labels: [], webLink: 'https://mail.google.com/mail/u/0/#inbox/' + x.email.threadId }); } catch (e) {} });
   }
 
