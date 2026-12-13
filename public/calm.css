@@ -209,13 +209,55 @@ html.simple body .glist .ic,html.simple body .row .ic,html.simple body .ut{backg
 html.simple,html.simple body{background:#eef3ff!important}
 html.simple body::before{background:radial-gradient(40% 35% at 15% 10%,rgba(47,107,255,.22),transparent 70%),radial-gradient(38% 32% at 88% 35%,rgba(255,77,90,.16),transparent 70%),radial-gradient(45% 40% at 50% 95%,rgba(29,78,216,.16),transparent 70%)!important}
 
-/* ===== DARK BACKGROUND ===== */
-html.simple,html.simple body{background:#0a1433!important;color:#e6edff!important}
-html.simple body::before{background:radial-gradient(45% 35% at 12% 8%,rgba(47,107,255,.35),transparent 70%),radial-gradient(40% 32% at 90% 38%,rgba(225,29,46,.18),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgba(29,78,216,.3),transparent 70%)!important}
-html.simple body .tl,html.simple body .card,html.simple body .glist,html.simple body .row,html.simple body .note,html.simple body .xcard,html.simple body .xt,html.simple body .sheet,html.simple body .pastdue,html.simple body .stat,html.simple body .quickrow button,html.simple body .chip:not(.on),html.simple body .seg button:not(.on){color:#14213d!important}
-html.simple body .tl,html.simple body .card,html.simple body .glist,html.simple body .row,html.simple body .note,html.simple body .xcard,html.simple body .xt,html.simple body .stat{border-color:rgba(255,255,255,.08)!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important}
-html.simple body .view>h2,html.simple body .view h2:not(.tl h2):not(.card h2):not(.sheet h2):not(.xcard h2),html.simple body .pagehead h1,html.simple body .ghead,html.simple body .ghead span,html.simple body .sechead,html.simple body .sechead *{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html.simple body .pagehead p,html.simple body .view>p,html.simple body .view>.hint,html.simple body .view>small{color:#a9b8e0!important}
-html.simple body .view>.act,html.simple body .view .sechead .act,html.simple body .view>h2 .act,html.simple body .view>div>.act{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
-html.simple body .tl.tclock,html.simple body .wk7{box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 0 1px rgba(120,160,255,.25)!important}
-html.simple body header.top{box-shadow:0 2px 16px rgba(0,0,0,.35)!important}
+/* ===== NIGHT: dark background ===== */
+html.simple.night,html.simple.night body{background:#0a1433!important;color:#e6edff!important}
+html.simple.night body::before{background:radial-gradient(45% 35% at 12% 8%,rgba(47,107,255,.35),transparent 70%),radial-gradient(40% 32% at 90% 38%,rgba(225,29,46,.18),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgba(29,78,216,.3),transparent 70%)!important}
+html.simple.night body .tl,html.simple.night body .card,html.simple.night body .glist,html.simple.night body .row,html.simple.night body .note,html.simple.night body .xcard,html.simple.night body .xt,html.simple.night body .sheet,html.simple.night body .pastdue,html.simple.night body .stat,html.simple.night body .quickrow button,html.simple.night body .chip:not(.on),html.simple.night body .seg button:not(.on){color:#14213d!important}
+html.simple.night body .tl,html.simple.night body .card,html.simple.night body .glist,html.simple.night body .row,html.simple.night body .note,html.simple.night body .xcard,html.simple.night body .xt,html.simple.night body .stat{border-color:rgba(255,255,255,.08)!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important}
+html.simple.night body .view>h2,html.simple.night body .view h2:not(.tl h2):not(.card h2):not(.sheet h2):not(.xcard h2),html.simple.night body .pagehead h1,html.simple.night body .ghead,html.simple.night body .ghead span,html.simple.night body .sechead,html.simple.night body .sechead *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.simple.night body .pagehead p,html.simple.night body .view>p,html.simple.night body .view>.hint,html.simple.night body .view>small{color:#a9b8e0!important}
+html.simple.night body .view>.act,html.simple.night body .view .sechead .act,html.simple.night body .view>h2 .act,html.simple.night body .view>div>.act{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
+html.simple.night body .tl.tclock,html.simple.night body .wk7{box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 0 1px rgba(120,160,255,.25)!important}
+html.simple.night body header.top{box-shadow:0 2px 16px rgba(0,0,0,.35)!important}
+
+/* NIGHT: dark cards */
+html.simple.night body .tl,html.simple.night body .card,html.simple.night body .glist,html.simple.night body .row,html.simple.night body .note,html.simple.night body .xcard,html.simple.night body .xt,html.simple.night body .stat,html.simple.night body .quickrow button,html.simple.night body .sheet{background:#121d45!important;border-color:rgba(130,160,255,.16)!important;color:#e6edff!important}
+html.simple.night body .glist .row,html.simple.night body .glist .bline,html.simple.night body .glist .uline{background:none!important}
+html.simple.night body .glist>*+*,html.simple.night body .tfc{border-color:rgba(130,160,255,.12)!important}
+html.simple.night body .bline:hover,html.simple.night body .ubody:hover,html.simple.night body .bline.paidx{background:#172456!important}
+html.simple.night body .tl .t,html.simple.night body .row .t,html.simple.night body .amt,html.simple.night body .stat .n,html.simple.night body .tstat .stat .n,html.simple.night body h2,html.simple.night body .tl h2,html.simple.night body .twx .wx .tmp,html.simple.night body .twx .wx .cond,html.simple.night body .tlab .tr,html.simple.night body .sheet h3,html.simple.night body .kv b,html.simple.night body .hist b,html.simple.night body .bline .t,html.simple.night body .ubody .t,html.simple.night body .bkh b,html.simple.night body .bk b,html.simple.night body .sgt b,html.simple.night body .hrow b,html.simple.night body .xhead b{color:#f3f6ff!important;-webkit-text-fill-color:#f3f6ff!important}
+html.simple.night body .tl .s,html.simple.night body .row .s,html.simple.night body .empty,html.simple.night body .stat .l,html.simple.night body .twx .wx .meta,html.simple.night body .tfc div,html.simple.night body .tsub,html.simple.night body .hsub,html.simple.night body .kv span,html.simple.night body .hist span,html.simple.night body .bk span,html.simple.night body label,html.simple.night body .dayh{color:#a9b8e0!important}
+html.simple.night body .tlab,html.simple.night body .tlink,html.simple.night body .act{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
+html.simple.night body .tl.tcy .stat .n{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
+html.simple.night body .tl.tamb .stat .n,html.simple.night body .tl.tbad .stat .n{color:#ff6b76!important;-webkit-text-fill-color:#ff6b76!important}
+html.simple.night body .tl.tbad{background:#3a1430!important;border-color:rgba(255,90,100,.35)!important}
+html.simple.night body .kv>div,html.simple.night body .hist>div{background:#172456!important;border-color:rgba(130,160,255,.16)!important}
+html.simple.night body .glist .ic,html.simple.night body .row .ic,html.simple.night body .ut,html.simple.night body .dicon,html.simple.night body .ic.big{background:#1c2b63!important;border-color:transparent!important}
+html.simple.night body .btn:not(.pri):not(.blue){background:#1a2858!important;border-color:rgba(130,160,255,.25)!important;color:#e6edff!important}
+html.simple.night body .chip:not(.on),html.simple.night body .seg button:not(.on){background:#121d45!important;border-color:rgba(130,160,255,.25)!important;color:#cfdcff!important}
+html.simple.night body input,html.simple.night body textarea,html.simple.night body select{background:#0e1838!important;border-color:rgba(130,160,255,.28)!important;color:#f3f6ff!important}
+html.simple.night body input::placeholder,html.simple.night body textarea::placeholder{color:#7d8bb5!important}
+html.simple.night body .pill:not(.bad):not(.warn):not(.ok){background:#1c2b63!important;color:#cfdcff!important;border-color:rgba(130,160,255,.25)!important}
+html.simple.night body .pill.bad{background:#4a1726!important;color:#ffb3b9!important;border-color:#7a2636!important}
+html.simple.night body .pill.warn{background:#46340f!important;color:#ffd98a!important;border-color:#6f5418!important}
+html.simple.night body .pill.ok{background:#123d2c!important;color:#9be3bd!important;border-color:#1f6045!important}
+html.simple.night body .pastdue{background:#3a1430!important;border-color:#ff5a66!important;color:#ffd6da!important}
+html.simple.night body .pdhead b,html.simple.night body .pdd,html.simple.night body .pda{color:#ff8a93!important}
+html.simple.night body .pdhead span{color:#ffc2c8!important}
+html.simple.night body .pdrow{background:#24102a!important;border-color:rgba(255,90,100,.3)!important;color:#fff!important}
+html.simple.night body .pdn{color:#fff!important}
+html.simple.night body .task,html.simple.night body .task .askbar{background:#121d45!important;color:#f3f6ff!important}
+html.simple.night body .task .askbar small{color:#a9b8e0!important}
+html.simple.night body .paynote{background:#123d2c!important;color:#9be3bd!important}
+html.simple.night body .bkb,html.simple.night body .prog,html.simple.night body .bar{background:#1c2b63!important}
+html.simple.night body .tbars i{background:#2c3f86!important}
+
+/* day/night button */
+#dnBtn{font-size:16px!important}
+html.simple body .dnFade *{transition:background-color .5s ease,color .5s ease,border-color .5s ease!important}
+html.simple.night body .tl.tclock{background:linear-gradient(140deg,#2a5cf0 0%,#1a3fc0 50%,#0c248f 100%)!important;border:0!important}
+html.simple.night body .tl.tclock .bigtime{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.simple body .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html.simple body .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.simple body .brand{min-width:0;flex:1}
+@media (max-width:430px){html.simple body #liveTxt{display:none}html.simple body .brand h1{font-size:16px!important}}

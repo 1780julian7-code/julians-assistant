@@ -1376,7 +1376,10 @@ html.simple .rv{opacity:1!important;transform:none!important;transition:none!imp
   html.simple .quickrow{grid-template-columns:repeat(5,1fr);gap:6px}html.simple .quickrow button{font-size:12px!important;padding:10px 2px}
 }
 </style>
-<link rel="stylesheet" href="/calm.css?v=7">
+<link rel="stylesheet" href="/calm.css?v=9">
+<script>(function(){function dn(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var h=new Date().getHours();var night=m==='night'||(m==='auto'&&(h>=19||h<7));document.documentElement.classList.toggle('night',night);var b=document.getElementById('dnBtn');if(b){b.textContent=m==='auto'?(night?'🌙':'☀️'):(m==='night'?'🌙':'☀️');b.title=m==='auto'?'Auto day/night':(m==='night'?'Night':'Day')}}window.jpaDayNight=dn;dn();setInterval(dn,60000);
+document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('chatBtn');if(!g||document.getElementById('dnBtn'))return;var b=document.createElement('button');b.className='gear';b.id='dnBtn';b.setAttribute('aria-label','Day or night');g.parentNode.insertBefore(b,g);
+b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var n={auto:'day',day:'night',night:'auto'}[m]||'auto';try{localStorage.setItem('jpa-dn',n)}catch(e){}document.body.classList.add('dnFade');dn();setTimeout(function(){document.body.classList.remove('dnFade')},700);if(window.toast)toast(n==='auto'?'🌗 Auto: day 7 AM, night 7 PM':n==='day'?'☀️ Day mode':'🌙 Night mode')};dn()})})()</script>
 
 <style id="plusCss">
 .wk7{border:2px solid #3b82f6;background:rgba(59,130,246,.08);border-radius:18px;padding:14px 16px;margin:0 0 12px}
