@@ -528,4 +528,11 @@
       const p = gPayload(r); b.gSeries = p.id || p.event?.id || null; save(); toast(`📅 ${b.name} added to your calendar`); mcp.invalidate(GCAL).catch(() => {});
     } catch (e) { toast('Couldn’t add it to your calendar — you can add it there yourself'); }
   };
+
+  /* ============ clear the app-icon number when the app is opened ============ */
+  function clearBadge() {
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
+    try { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.getNotifications()).then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {}
+  }
+  clearBadge(); document.addEventListener('visibilitychange', () => { if (!document.hidden) clearBadge(); });
 })();
