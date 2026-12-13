@@ -329,13 +329,19 @@
   };
 
   /* ============ Money page extras ============ */
+  function weekCard() {
+    const list = S.bills.filter(b => !b.done && b.due && canPay(b) && daysUntil(b.due) >= 0 && daysUntil(b.due) <= 7).sort((a, c) => a.due.localeCompare(c.due));
+    const tot = list.reduce((t, b) => t + (Number(b.amount) || 0), 0);
+    const when = b => { const n = daysUntil(b.due); return n === 0 ? 'Due today' : n === 1 ? 'Due tomorrow' : 'Due ' + parseYmd(b.due).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }); };
+    return `<div class="wk7"><div class="wkh"><b>📅 Due in the next 7 days</b><span>${list.length ? list.length + ' · ' + money(tot) : ''}</span></div>${list.length ? list.map(b => `<div class="wkr"><button class="wkb" data-bill="${b.id}"><div class="wkt">${esc(b.name)}</div><div class="wks${daysUntil(b.due) <= 1 ? ' soon' : ''}">${esc(when(b))}</div></button><div class="wka">${money(b.amount)}</div><button class="btn pri sm" data-paid="${b.id}">Paid</button></div>`).join('') : '<div class="wke">Nothing due this week 🎉</div>'}</div>`;
+  }
   function renderExtras() {
     const host = document.getElementById('v-bills'); if (!host) return;
     let box = document.getElementById('moneyPlus');
     if (!box) { box = document.createElement('div'); box.id = 'moneyPlus'; }
     const anchor = document.getElementById('pastDue_bills') || host.querySelector('.pagehead');
     if (anchor && box.previousElementSibling !== anchor) anchor.after(box);
-    box.innerHTML = `<div class="xtools"><button class="xt" data-xt="photo"><span>📷</span>Scan a bill</button><button class="xt" data-xt="email"><span>📬</span>${scanning ? 'Checking…' : 'Check email'}</button><button class="xt" data-xt="hist"><span>🕘</span>History</button><button class="xt" data-xt="brief"><span>☀️</span>Briefing</button></div>${scanCard()}${paydayCard()}`;
+    box.innerHTML = `${weekCard()}<div class="xtools"><button class="xt" data-xt="photo"><span>📷</span>Scan a bill</button><button class="xt" data-xt="email"><span>📬</span>${scanning ? 'Checking…' : 'Check email'}</button><button class="xt" data-xt="hist"><span>🕘</span>History</button><button class="xt" data-xt="brief"><span>☀️</span>Briefing</button></div>${scanCard()}${paydayCard()}`;
     bindScan();
     box.querySelectorAll('[data-xt]').forEach(b => b.onclick = () => { const k = b.dataset.xt; if (k === 'photo') scanBillPhoto(); else if (k === 'email') runScan(true); else if (k === 'hist') openBillHistory(); else openBriefing(); });
     box.querySelectorAll('[data-payset]').forEach(b => b.onclick = paydaySheet);
