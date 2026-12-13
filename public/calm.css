@@ -176,3 +176,35 @@ html.simple body #undoBar button{color:#e5c35a!important}
 html.simple body nav.tabs button.on .e,html.simple body nav.tabs button.on .e *,html.simple body nav.tabs button.on svg{color:#e5c35a!important;stroke:#e5c35a!important}
 html.simple body nav.tabs button .e svg{stroke:currentColor}
 html.simple body nav.tabs{background:#14213d!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ===== ELECTRIC BLUE & RED ===== */
+html.simple body .btn.pri,html.simple body .chip.on,html.simple body .seg button.on{background:linear-gradient(135deg,#ff4d5a,#e11d2e)!important;border-color:#e11d2e!important;color:#fff!important;box-shadow:0 4px 14px rgba(225,29,46,.35)!important}
+html.simple body .fab{background:linear-gradient(135deg,#ff4d5a,#e11d2e)!important;color:#fff!important;box-shadow:0 8px 22px rgba(225,29,46,.45)!important}
+html.simple body header.top{background:linear-gradient(90deg,#0a2bd6,#1d4ed8)!important}
+html.simple body .brand small{color:#bcd0ff!important}
+html.simple body .logo{background:linear-gradient(135deg,#ff4d5a,#e11d2e)!important;color:#fff!important}
+html.simple body .tl.tclock,html.simple body .wk7{background:linear-gradient(140deg,#2f6bff 0%,#1d4ed8 45%,#0a2bd6 100%)!important;border:0!important;box-shadow:0 12px 30px rgba(29,78,216,.35)!important}
+html.simple body .tclock .date{color:#cfdcff!important}
+html.simple body .tclock .bigtime>*{color:#bcd0ff!important;-webkit-text-fill-color:#bcd0ff!important}
+html.simple body .tclock .hi{background:linear-gradient(90deg,#fff,#ffc2c8,#fff)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+html.simple body .tclock .sum{color:#e6edff!important}
+html.simple body .tclock .brlink,html.simple body .tclock button{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
+html.simple body .wkh span{color:#fff!important;background:rgba(225,29,46,.9);padding:3px 10px;border-radius:99px}
+html.simple body .wks{color:#cfdcff}html.simple body .wks.soon{color:#ffd166!important}
+html.simple body .wkr{border-top-color:rgba(255,255,255,.18)!important}
+html.simple body .tl.tcy .stat .n,html.simple body .tlink,html.simple body .act{color:#1d4ed8!important;-webkit-text-fill-color:#1d4ed8!important}
+html.simple body .tl.tamb .stat .n{color:#e11d2e!important;-webkit-text-fill-color:#e11d2e!important}
+html.simple body .tlab{color:#1d4ed8!important;-webkit-text-fill-color:#1d4ed8!important}
+html.simple body .task{border:2px solid #1d4ed8!important}
+html.simple body .task .aorb{background:linear-gradient(135deg,#2f6bff,#0a2bd6)!important;color:#fff!important}
+html.simple body #bProg{background:linear-gradient(90deg,#1d4ed8,#2f6bff)!important}
+html.simple body .tbars i{background:#bcd0ff!important}html.simple body .tbars i.hi{background:#e11d2e!important}
+html.simple body nav.tabs{background:#0a2bd6!important}
+html.simple body nav.tabs button{color:#bcd0ff!important}
+html.simple body nav.tabs button.on,html.simple body nav.tabs button.on .e,html.simple body nav.tabs button.on .e *,html.simple body nav.tabs button.on svg{color:#fff!important;stroke:#fff!important}
+html.simple body nav.tabs button.on .e{background:#e11d2e!important;border-radius:12px!important}
+html.simple body .toast,html.simple body #undoBar{background:#0a2bd6!important}
+html.simple body #undoBar button{background:#e11d2e!important;color:#fff!important}
+html.simple body .glist .ic,html.simple body .row .ic,html.simple body .ut{background:#e8efff!important}
+html.simple,html.simple body{background:#eef3ff!important}
+html.simple body::before{background:radial-gradient(40% 35% at 15% 10%,rgba(47,107,255,.22),transparent 70%),radial-gradient(38% 32% at 88% 35%,rgba(255,77,90,.16),transparent 70%),radial-gradient(45% 40% at 50% 95%,rgba(29,78,216,.16),transparent 70%)!important}
