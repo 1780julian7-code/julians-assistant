@@ -2024,7 +2024,7 @@ const cc=c=>CATC[c]||'#8b95a7';
 const CATS={'Housing':'🏠','Utilities':'💡','Phone/Internet':'📶','Car':'🚗','Insurance':'🛡️','Credit card':'💳','Loan':'🏦','Subscriptions':'🎬','Medical':'🩺','Other':'🧾'};
 let billFilter='All';
 function eomYmd(){const n=new Date();return ymd(new Date(n.getFullYear(),n.getMonth()+1,0))}
-function paidAhead(b){return !!(b&&!b.done&&b.due&&b.due>eomYmd())}
+function paidAhead(b){return !!(b&&!b.done&&b.due&&fixYmd(b.due)>eomYmd())}
 function paidCycle(b){return paidAhead(b)&&!!b.lastPaid&&(Date.now()-parseYmd(b.lastPaid).getTime())<=45*864e5}
 function canPay(b){return !!b&&!b.done&&!paidAhead(b)}
 function payBlockMsg(b){const d=parseYmd(b.due);const first=new Date(d.getFullYear(),d.getMonth(),1);
