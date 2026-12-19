@@ -243,7 +243,7 @@
     sheet(`<h3>💵 Payday</h3><label>How often do you get paid?</label><select id="pyF">${Object.entries(PFREQ).map(([k, l]) => `<option value="${k}" ${p.freq === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <label>Next payday</label><input type="date" id="pyD" value="${esc(p.next || today())}">
       <label>Take-home pay per check (optional)</label><input type="number" inputmode="decimal" id="pyA" placeholder="e.g. 1800" value="${esc(p.amount || '')}">
-      <div class="hsub" style="margin-top:6px">Only used here to warn you when bills take too much of one paycheck. Never shared.</div>
+      <div class="hsub" style="margin-top:6px">Used for the payday planner and the “left until payday” line on Today. Never shared.</div>
       <div class="btns" style="margin-top:14px"><button class="btn pri" id="pySave">Save</button>${S.payday ? '<button class="btn ghost" id="pyOff">Turn off</button>' : ''}<button class="btn ghost" data-close>Cancel</button></div>`);
     $q('#pySave').onclick = () => { S.payday = { freq: $q('#pyF').value, next: $q('#pyD').value || today(), amount: Number($q('#pyA').value) || 0 }; save(); closeSheet(); renderExtras(); toast('💵 Payday planner set'); };
     const off = $q('#pyOff'); if (off) off.onclick = () => { delete S.payday; save(); closeSheet(); renderExtras(); };
@@ -376,6 +376,7 @@
     bindScan();
     host.querySelectorAll('[data-xt]').forEach(b => b.onclick = () => { const k = b.dataset.xt; if (k === 'photo') scanBillPhoto(); else if (k === 'email') runScan(true); else if (k === 'hist') openBillHistory(); else openBriefing(); });
     host.querySelectorAll('[data-payset]').forEach(b => b.onclick = paydaySheet);
+    try { renderPayLeft(); } catch (e) {}
     // Today: small banner when email found updates
     const tg = document.querySelector('#v-today .tgrid');
     if (tg) {
@@ -505,7 +506,57 @@
     el.innerHTML = `<div class="vtext">“${esc(t)}”</div><div class="vref">— ${esc(r)} <span>(KJV)</span></div><button class="btn sm" id="tVerseSay">🔊 Read it to me</button>`;
     const b = document.getElementById('tVerseSay'); if (b) b.onclick = () => { try { if (typeof jvSpeakNow === 'function') jvSpeakNow(`${t} ${r.replace(':', ' verse ')}`); else { const u = new SpeechSynthesisUtterance(`${t} ${r}`); speechSynthesis.speak(u); } } catch (e) {} };
   }
-  function renderTodayPage() { if (!todayTiles()) return; renderSchedule(); renderTodayMail(); renderVerse(); }
+  /* Money left until payday (Dec 19): one summary figure on Today, no bill list.
+     Left = take-home pay per check − bills paid since the last payday − bills still due before the next payday
+     (past due included, same as the payday planner) − spending logged since the last payday. */
+  function prevPay(d, f) { const x = parseYmd(d); if (f === 'weekly') x.setDate(x.getDate() - 7); else if (f === 'biweekly') x.setDate(x.getDate() - 14); else if (f === 'semimonthly') { if (x.getDate() > 15) x.setDate(15); else if (x.getDate() > 1) x.setDate(1); else { x.setDate(0); x.setDate(15); } } else x.setMonth(x.getMonth() - 1); return ymd(x); }
+  function payLeft() {
+    const p = S.payday; if (!p || !p.next) return null;
+    const t = today(), ps = paydays(2); if (!ps.length) return null;
+    const start = ps[0] === t ? t : prevPay(ps[0], p.freq), end = ps[0] === t ? ps[1] : ps[0];
+    const sum = (a, f) => a.reduce((n, x) => n + (Number(f(x)) || 0), 0);
+    const due = sum(occurrences(t, end), x => x.b.amount);
+    const paid = sum((S.bills || []).flatMap(b => (b.history || []).filter(h => h && h.date >= start && h.date <= t)), h => h.amount);
+    const spent = sum((S.spend || []).filter(x => x.date >= start && x.date <= t), x => x.amt);
+    const amt = Number(p.amount) || 0;
+    return { start, end, days: Math.max(0, daysUntil(end)), amt, due, paid, spent, left: amt - paid - due - spent };
+  }
+  window.payLeft = payLeft;
+  function renderPayLeft() {
+    const g = document.querySelector('#v-today .tgrid'); if (!g) return;
+    let el = g.querySelector(':scope>.tpay');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'tl tpay w4'; g.appendChild(el);
+      el.onclick = e => { if (e.target.closest('[data-payset]')) return paydaySheet(); const b = document.querySelector('nav.tabs [data-go=bills]'); if (b) b.click(); };
+    }
+    if (!document.getElementById('tpayCss')) {
+      const st = document.createElement('style'); st.id = 'tpayCss';
+      st.textContent = `html.simple body .tgrid>.tpay{order:1;grid-column:1/-1!important;cursor:pointer}
+        .tpay .tpm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+        .tpay .tpn{font:800 30px/1.05 Inter,sans-serif;letter-spacing:-.02em;color:var(--ptext,#0f172a);-webkit-text-fill-color:currentColor}
+        .tpay .tpn.short{color:var(--pr,#e11d2e)}
+        .tpay .tpw{font:600 14.5px Inter,sans-serif;color:var(--pmute,#56627e)}
+        .tpay .tps{margin-top:6px;font:500 13px/1.4 Inter,sans-serif;color:var(--pmute,#56627e)}
+        .tpay .tpb{margin-top:10px}`;
+      document.head.appendChild(st);
+    }
+    const r = payLeft();
+    if (!r) { el.innerHTML = `<div class="tlab">💵 LEFT UNTIL PAYDAY</div><div class="tps">Tell the app when you get paid and it shows what’s left to spend until your next paycheck.</div><button class="btn sm tpb" data-payset>Set up payday</button>`; return; }
+    const when = `${r.days === 0 ? 'today' : r.days === 1 ? 'tomorrow' : 'in ' + r.days + ' days'}`;
+    const endTxt = `${esc(fmtDay(parseYmd(r.end)))} payday`;
+    const bills = r.due + r.paid;
+    if (!r.amt) {
+      el.innerHTML = `<div class="tlab">💵 BEFORE PAYDAY <span class="tr">${endTxt} · ${when}</span></div>
+        <div class="tps"><b>${money(Math.round(r.due))}</b> in bills still due before then${r.spent ? ` · ${money(Math.round(r.spent))} spent since your last payday` : ''}.</div>
+        <div class="tps">Add your take-home pay to see what’s left to spend.</div><button class="btn sm tpb" data-payset>Add take-home pay</button>`;
+      return;
+    }
+    const left = Math.round(r.left), short = left < 0;
+    el.innerHTML = `<div class="tlab">💵 LEFT UNTIL PAYDAY</div>
+      <div class="tpm"><span class="tpn${short ? ' short' : ''}">${short ? money(-left) + ' short' : money(left)}</span><span class="tpw">until ${endTxt}, ${when}</span></div>
+      <div class="tps">${money(Math.round(r.amt))} paycheck − ${money(Math.round(bills))} bills − ${money(Math.round(r.spent))} spent</div>`;
+  }
+  function renderTodayPage() { if (!todayTiles()) return; renderSchedule(); renderTodayMail(); renderVerse(); try { renderPayLeft(); } catch (e) {} }
   wrapF('renderToday', renderTodayPage);
   wrapF('renderAll', renderTodayPage);
   setTimeout(() => { try { renderTodayPage(); } catch (e) {} }, 900);
