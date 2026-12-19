@@ -163,3 +163,7 @@ html.simple.simple.night body .todo{background:var(--pcard2)!important}
   html.simple.simple body .tl,html.simple.simple body .glist,html.simple.simple body .stat,html.simple.simple body .xt,html.simple.simple body .quickrow button,html.simple.simple body .srow,html.simple.simple body .mrow{transition:transform .18s ease,box-shadow .25s ease,background-color .4s ease,border-color .4s ease}
   html.simple.simple body .srow:active,html.simple.simple body .mrow:active,html.simple.simple body .xt:active,html.simple.simple body .quickrow button:active{transform:scale(.97)}
 }
+
+/* small fixes */
+html.simple.simple body .twx .tlab{justify-content:flex-start!important;gap:4px}
+html.simple.simple body header.top .live i{width:9px!important;height:9px!important;border-radius:50%!important;background:#4ade80!important;box-shadow:0 0 0 3px rgba(74,222,128,.25),0 0 10px rgba(74,222,128,.8)!important}
