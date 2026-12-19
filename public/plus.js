@@ -525,7 +525,7 @@
     if (!el || el.dataset.cu === el.textContent) return; const txt = el.textContent; const m = txt.match(/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/); if (!m) return;
     const end = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length; if (!isFinite(end) || end === 0) { el.dataset.cu = txt; return; }
     const t0 = performance.now(), dur = 900; el.dataset.cu = txt;
-    const step = now => { const k = Math.min(1, (now - t0) / dur), v = end * (1 - Math.pow(1 - k, 3)); el.textContent = m[1] + v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3]; if (k < 1) requestAnimationFrame(step); else { el.textContent = txt; } };
+    const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / dur)), v = end * (1 - Math.pow(1 - k, 3)); el.textContent = m[1] + v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3]; if (k < 1) requestAnimationFrame(step); else { el.textContent = txt; } };
     requestAnimationFrame(step);
   }
   function runCounts() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; document.querySelectorAll('#bMonth,#bDue,.wkh span,.pdhead b').forEach(el => { if (el.offsetParent) countUp(el); }); }
