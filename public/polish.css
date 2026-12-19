@@ -36,10 +36,15 @@ html.simple.simple body header.top .gear svg{width:17px;height:17px;stroke:#fff!
 html.simple.simple body header.top .live span{display:none!important}
 html.simple.simple body header.top .live i{margin:0!important}
 html.simple.simple body header.top .clock{display:none!important}
-@media (max-width:380px){html.simple.simple body .brand small{display:none!important}}
+@media (max-width:480px){
+  html.simple.simple body header.top{gap:4px}
+  html.simple.simple body header.top .gear,html.simple.simple body header.top .live{width:32px!important;height:32px!important;min-width:32px}
+  html.simple.simple body .brand small{display:none!important}
+  html.simple.simple body .brand h1{white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px!important;line-height:1.12!important}
+}
 
 /* one card style for every tile and box */
-html.simple.simple body .tl,html.simple.simple body .card,html.simple.simple body .glist,html.simple.simple body .note,html.simple.simple body .xcard,
+html.simple.simple body .tl:not(.tclock),html.simple.simple body .card,html.simple.simple body .glist,html.simple.simple body .note,html.simple.simple body .xcard,
 html.simple.simple body .stat,html.simple.simple body .xt,html.simple.simple body .quickrow button,html.simple.simple body .task{
   background:var(--pcard)!important;border:1px solid var(--pline)!important;border-radius:var(--pr-card)!important;box-shadow:var(--pshadow)!important;color:var(--ptext)!important}
 html.simple.simple body .tl{padding:16px!important}
