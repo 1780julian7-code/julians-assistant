@@ -1742,6 +1742,17 @@ function calInput(){const a=today(),b=new Date(a);b.setDate(b.getDate()+14);
   return{query:'*',afterDateTime:ymd(a)+'T00:00:00',beforeDateTime:ymd(b)+'T23:59:59',order:'oldest',limit:25}}
 function evDate(e){const s=e.start?.dateTime||'';return s.slice(0,10)}
 function evTime(e){if(e.isAllDay)return'All day';const s=e.start?.dateTime||'';const [h,m]=s.slice(11,16).split(':').map(Number);if(isNaN(h))return'';const d=new Date();d.setHours(h,m);return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+// greeting card: the event on now and/or the next one that hasn't started; times are the event's own wall clock
+function evMs(dt){const m=String(dt||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():NaN}
+function evEndMs(e){const t=evMs(e.end?.dateTime);return isNaN(t)?evMs(e.start?.dateTime)+36e5:t} // no end time: count it as one hour
+function heroEvLine(evs,now){now=now||Date.now();const n=evs.length,head=`<b>${n} event${n>1?'s':''}</b> today`;
+  const timed=evs.filter(e=>!e.isAllDay&&!isNaN(evMs(e.start?.dateTime))).sort((a,b)=>evMs(a.start.dateTime)-evMs(b.start.dateTime));
+  const cur=timed.filter(e=>evMs(e.start.dateTime)<=now&&evEndMs(e)>now).pop(),nx=timed.find(e=>evMs(e.start.dateTime)>now);
+  const nxt=nx?'next: '+esc(nx.subject)+' at '+esc(evTime(nx)):'';
+  if(cur){const until=cur.end?.dateTime?' until '+esc(evTime({start:{dateTime:cur.end.dateTime}})):'';return head+' — on now: '+esc(cur.subject)+(nx?' · '+nxt:until)}
+  if(nx)return head+' — '+nxt;
+  const ad=evs.filter(e=>e.isAllDay);if(ad.length)return head+' — all day: '+ad.map(e=>esc(e.subject)).join(' · ');
+  return 'nothing else on your calendar today'}
 const GCAL='Google Calendar';let gEvents=null,gErr=null,gUnsub=null;
 const localEvents=()=>(S.events||[]).map(e=>({...e,start:{dateTime:e.date+'T'+(e.time||'09:00')},subject:e.title,isAllDay:!e.time}));
 function mergeEvents(){events=[...(gEvents||[]),...localEvents()]}
@@ -2873,7 +2884,7 @@ function renderHero(){
   const act=S.bills.filter(b=>!b.done);const over=act.filter(b=>daysUntil(b.due)<0);const wk=act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7});
   const parts=[];
   const wxLine=wxNow?(()=>{const tm=(wxDays||[])[1];let s=`It's ${wxNow.current_temp_fahrenheit}° and ${String(wxNow.current_condition||'').toLowerCase()}`;if(tm)s+=`; tomorrow ${String(tm.condition||'').toLowerCase()}, high of ${tm.high_temp_fahrenheit}°`;if(tm&&/rain|storm|shower|thunder/i.test(tm.condition))s+=' — bring an umbrella ☔';return s+'. '})():'';
-  const evs=(events||[]).filter(e=>daysUntil(evDate(e))===0);if(events)parts.push(evs.length?`<b>${evs.length} event${evs.length>1?'s':''}</b> today${evs[0]?' — next: '+esc(evs[0].subject)+' at '+esc(evTime(evs[0])):''}`:'a clear calendar today');
+  const evs=(events||[]).filter(e=>daysUntil(evDate(e))===0);if(events)parts.push(evs.length?heroEvLine(evs):'a clear calendar today');
   if(mails){const u=mails.filter(m=>!m.isRead).length;parts.push(`<b>${u} unread</b> email${u===1?'':'s'}`)}
   const td=(S.todos||[]).filter(t=>!t.done).length;if(td)parts.push(`<b>${td} to-do${td>1?'s':''}</b>`);
   typeHero(wxLine+(parts.length?'You have '+parts.join(', ').replace(/, ([^,]*)$/,' and $1')+'.':'Add events and to-dos to get a daily rundown here.'));
@@ -3051,6 +3062,7 @@ function markSynced(){lastSync=Date.now();liveTick()}
 function liveTick(){const b=$('#liveBtn');if(!b)return;const t=Math.max(lastRefresh,lastSync);const s=(Date.now()-t)/1000;
   b.classList.toggle('off',!mcp&&!dbRef);$('#liveTxt').textContent=!mcp&&!dbRef?'Offline':s<60?'Live · now':s<3600?`Live · ${Math.floor(s/60)}m`:'Live'}
 setInterval(liveTick,20000);
+setInterval(()=>{if(!document.hidden&&events)renderHero()},60000); // keep the greeting's next event current
 async function refreshAll(){const b=$('#liveBtn');b.classList.add('busy');$('#liveTxt').textContent='Updating…';
   try{if(mcp){await mcp.invalidate().catch(()=>{});runMailSearch(mailQuery??FILTERS.gmail[0][1],true)}
     if(dbRef){const s=await dbRef.get();const v=s&&(typeof s.data==='function'?s.data():s.data);if(v&&v.bills&&isNewer(v)){applyState(v);lsSet()}}}catch(e){}
