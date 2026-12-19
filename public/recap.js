@@ -37,7 +37,7 @@ function summaryHtml(r) {
   else if (r.paid.length) lines.push('All paid on time ✓');
   if (r.unpaid.length) lines.push(`<span class="rcbad">⚠️ ${plural(r.unpaid.length, 'bill')} still not paid · ${esc(money(r.unpaidTotal))}</span>`);
   const s = r.spend;
-  if (s.budget) lines.push(`Spent ${esc(money(s.total))} of your ${esc(money(s.budget))} budget`);
+  if (s.budget) lines.push(`Spent ${esc(money(s.total))} of your ${esc(money(s.budget))} budget${s.total > s.budget ? ` · <span class="rcbad">${esc(money(Math.round((s.total - s.budget) * 100) / 100))} over</span>` : ''}`);
   else if (s.count) lines.push(`Spent ${esc(money(s.total))}`);
   return lines.map(l => `<div class="rcl">${l}</div>`).join('');
 }
