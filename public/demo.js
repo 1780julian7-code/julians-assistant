@@ -127,7 +127,7 @@
   if (q.get('still') === '1') { const mm = window.matchMedia.bind(window); window.matchMedia = m => /reduced-motion/.test(m) ? { matches: true, media: m, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(m); }
 
   // PREVIEW: night-text check (?audit=1). Lists text whose contrast with what's behind it is under 4.5:1 (3:1 for large text).
-  if (q.get('audit') === '1') setTimeout(async function () {
+  const runAudit = async function () {
     const P = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
     const L = ({ r, g, b }) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
     const mix = (t, b) => ({ r: t.r * t.a + b.r * (1 - t.a), g: t.g * t.a + b.g * (1 - t.a), b: t.b * t.a + b.b * (1 - t.a), a: 1 });
@@ -155,11 +155,13 @@
     }
     const pre = document.createElement('pre'); pre.id = 'auditOut'; pre.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#fff;color:#000;font:12px monospace;margin:0;padding:8px;white-space:pre-wrap';
     pre.textContent = `AUDIT ${out.length} below\n` + out.join('\n'); document.body.appendChild(pre); window.__audit = out;
-  }, 4500);
+  };
   // load the real app page with all of the above in place
   // works at the site root and in a sub-folder (a static copy of the repo), so file paths are made relative
   realFetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
     html = html.replace('<head>', '<head><meta name="robots" content="noindex">').replace(/(src|href)="\/(?!\/)/g, '$1="./');
     document.open(); document.write(html); document.close();
+    if (q.get('audit') === '1') setTimeout(runAudit, 4500);
+    if (tab) setTimeout(function go2() { const b = document.querySelector(`nav.tabs [data-go="${tab}"]`); if (b) b.click(); else setTimeout(go2, 300); }, 1800);
   });
 })();
