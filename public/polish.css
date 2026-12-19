@@ -240,5 +240,13 @@ html.simple.simple body .tw2 .twf .btn{flex:none}
 html.simple.simple body .tw2 .twe{padding:10px 0;font:500 13.5px Inter,sans-serif;color:var(--pmute)}
 html.simple.simple.night body .tw2 .twl.neg{color:#ff6b76!important}
 html.simple.simple.night body .tw2 .twr.pay .twa,html.simple.simple.night body .tw2 .twr.pay .twn{color:#8fb0ff}
-html.simple.simple.night body .tw2 .twr.pay .twd{background:#2f6bff}
 html.simple.simple.night body .tw2 .twr.late .twn small{color:#ff6b76}
+/* night text check (Dec 19): text that read under 4.5:1 against its background at night, brightened */
+html.simple.simple.night body .daygrp{color:#8fb0ff!important}
+html.simple.simple.night body .msrow small,html.simple.simple.night body .mrow small{color:#ff8a93!important}
+html.simple.simple.night body .note .nb{color:#c9d4f2!important}
+html.simple.simple.night body .srow.past{opacity:.82!important}
+html.simple.simple.night body .vref span{opacity:.9!important}
+html.simple.simple.night body .warnc{color:#ff8a93!important}
+html.simple.simple.night body .btn.pri,html.simple.simple.night body .chip.on,html.simple.simple.night body .seg button.on,html.simple.simple.night body header.top .logo{background:linear-gradient(135deg,#e8202f,#c41425)!important;border-color:#c41425!important}
+html.simple.simple.night body .tw2 .twr.pay .twd{background:#1d4ed8!important}
