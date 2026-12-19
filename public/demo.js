@@ -115,6 +115,7 @@
   };
   const tab = q.get('tab');
   if (tab) { const go = () => { const b = document.querySelector(`nav.tabs [data-go="${tab}"]`); if (b) b.click(); else setTimeout(go, 300); }; setTimeout(go, 1500); }
+  if (q.get('at')) setTimeout(function go() { const el = document.getElementById(q.get('at')); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo(0, y); } else setTimeout(go, 300); }, 3200);
   // load the real app page with all of the above in place
   // works at the site root and in a sub-folder (a static copy of the repo), so file paths are made relative
   realFetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
