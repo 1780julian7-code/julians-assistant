@@ -166,7 +166,8 @@
     const list = (scan?.suggestions || []).filter(relevant);
     if (!list.length && !scanning) return '';
     const label = { paid: '✅ Payment found', due: '📅 New statement', new_bill: '🆕 New bill' };
-    return `<div class="xcard scan"><div class="xhead"><b>📬 From your email</b>${scanning ? '<span class="hsub">Checking…</span>' : `<span class="hsub">${list.length} update${list.length > 1 ? 's' : ''}</span>`}</div>
+    const when = scan?.at ? (ymd(new Date(scan.at)) === today() ? '' : new Date(scan.at).toLocaleDateString(undefined, { weekday: 'short' }) + ' ') + new Date(scan.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+    return `<div class="xcard scan"><div class="xhead"><b>📬 From your email</b>${scanning ? '<span class="hsub">Checking…</span>' : `<span class="hsub">${list.length} update${list.length > 1 ? 's' : ''}${when ? ' · checked ' + when : ''}</span>`}</div>
       ${list.map((x, i) => { const b = x.bill_id && S.bills.find(y => y.id === x.bill_id); return `<div class="sg"><div class="sgt"><span class="sgk">${label[x.kind]}</span> <b>${esc(b ? b.name : x.name)}</b>${x.amount != null ? ' · ' + money(x.amount) : ''}${x.kind === 'due' && x.due ? ' · due ' + esc(fmtDay(parseYmd(x.due))) : ''}${x.kind === 'paid' && x.paid_on ? ' · paid ' + esc(fmtDay(parseYmd(x.paid_on))) : ''}</div><div class="hsub">${esc(x.why)}</div>
         <div class="btns"><button class="btn sm pri" data-sga="${i}">${x.kind === 'paid' ? 'Mark paid' : x.kind === 'due' ? 'Update bill' : 'Add as new bill'}</button>${x.email?.threadId ? `<button class="btn sm" data-sgo="${i}">See email</button>` : ''}<button class="btn sm ghost" data-sgx="${i}">Dismiss</button></div>${x.kind === 'new_bill' && S.bills.length ? `<select class="sgpick" data-sgl="${i}"><option value="">Already have it? This is my…</option>${S.bills.filter(y => !y.done).slice().sort((a, c) => a.name.localeCompare(c.name)).map(y => `<option value="${y.id}">${esc(y.name)}</option>`).join('')}</select>` : ''}</div>`; }).join('')}</div>`;
   }
@@ -280,7 +281,8 @@
     return `<div class="wrow"><div><b>☀️ Morning briefing</b><span>Past due, due soon and today’s calendar, sent to your phone</span></div><label class="sw2"><input type="checkbox" id="brOn" ${cfg.on === false ? '' : 'checked'}><span></span></label></div>
       <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="brTime" style="width:auto">${opts.join('')}</select><button class="btn" onclick="openBriefing()">Preview</button></div>
       <div class="wrow"><div><b>💳 Bill alert the night before</b><span>One alert per bill due tomorrow, with a Paid button</span></div><label class="sw2"><input type="checkbox" id="beOn" ${ev.on === false ? '' : 'checked'}><span></span></label></div>
-      <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="beTime" style="width:auto">${eopts.join('')}</select></div>`;
+      <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="beTime" style="width:auto">${eopts.join('')}</select></div>
+      <div class="wrow"><div><b>🗓️ Week ahead on Sunday</b><span>Sunday at 6 PM: the week’s bills, events and to-dos</span></div><label class="sw2"><input type="checkbox" id="waOn" ${(S.weekAhead || {}).on === false ? '' : 'checked'}><span></span></label></div>`;
   };
   window.jpaBindBriefSettings = function () {
     const on = $q('#brOn'), tm = $q('#brTime'); if (!on || !tm) return;
@@ -289,6 +291,7 @@
     const eo = $q('#beOn'), et = $q('#beTime'); if (!eo || !et) return;
     const upd2 = () => { S.billEve = { on: eo.checked, time: et.value }; save(); toast(eo.checked ? `💳 Bill alerts at ${fmtTime(et.value)} the night before` : 'Night-before bill alerts off'); };
     eo.onchange = upd2; et.onchange = upd2;
+    const wa = $q('#waOn'); if (wa) wa.onchange = () => { S.weekAhead = { on: wa.checked }; save(); toast(wa.checked ? '🗓️ Week ahead every Sunday at 6 PM' : 'Sunday week ahead off'); };
   };
   // Tapping a bill alert opens that bill
   const billQ = location.search.match(/[?&]bill=([^&]+)/);
@@ -426,7 +429,13 @@
   setTimeout(() => { try { renderExtras(); renderMailExtras(); todayBrief(); } catch (e) {} }, 1200);
   // automatic email check: when the app opens, at most every 6 hours
   setTimeout(async () => {
-    try { if (window.jpa) { await jpa.ready; const st = await jpa.getStatus(); if (st?.google?.connected && (!S.lastScan || Date.now() - S.lastScan > 6 * 3600e3)) runScan(false); } } catch (e) {}
+    try {
+      if (!window.jpa) return;
+      await jpa.ready; const st = await jpa.getStatus();
+      // The server checks email for bills every morning at 6:00; pick up that result instead of waiting on a new check
+      try { const last = await post('/api/bills/last'); if (last && last.at && (!scan || (scan.at || 0) < last.at)) { scan = last; (scan.suggestions || []).forEach(fixSug); if (!S.lastScan || S.lastScan < last.at) S.lastScan = last.at; renderExtras(); } } catch (e) {}
+      if (st?.google?.connected && !scanning && (!S.lastScan || Date.now() - S.lastScan > 6 * 3600e3)) runScan(false);
+    } catch (e) {}
   }, 4000);
 
   /* ============ TODAY PAGE: schedule, important emails, to-dos, weather, daily verse (no bills) ============ */

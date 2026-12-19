@@ -250,3 +250,8 @@ html.simple.simple.night body .vref span{opacity:.9!important}
 html.simple.simple.night body .warnc{color:#ff8a93!important}
 html.simple.simple.night body .btn.pri,html.simple.simple.night body .chip.on,html.simple.simple.night body .seg button.on,html.simple.simple.night body header.top .logo{background:linear-gradient(135deg,#e8202f,#c41425)!important;border-color:#c41425!important}
 html.simple.simple.night body .tw2 .twr.pay .twd{background:#1d4ed8!important}
+/* Price change on a bill (vs. its last payment) */
+.bline .amt .pchg,.pchgrow .pchg{display:block;font:600 11.5px/1.3 Inter,system-ui,sans-serif!important;margin-top:2px;white-space:nowrap}
+.pchgrow{margin:10px 0 2px}.pchgrow .pchg{font-size:13px!important;white-space:normal}
+.pchg.up{color:var(--bad,#c2453d)!important}.pchg.down{color:var(--good,#2f855a)!important}
+html.night .pchg.up{color:#ff8a93!important}html.night .pchg.down{color:#6ee7a8!important}

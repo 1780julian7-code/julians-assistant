@@ -13,12 +13,31 @@ export default async (req: Request, context: Context) => {
     const what = context.params.what;
     const body: any = await req.json().catch(() => ({}));
     if (what === "scan") return json(await scan(body));
+    if (what === "last") return json(((await store().get("bill-scan", { type: "json" })) as any) || { at: 0, suggestions: [] });
     if (what === "photo") return json(await photo(body));
     throw new AppError("not_found", "", 404);
   } catch (e) { return fail(e); }
 };
 
-async function scan(body: any) {
+// Saved bills -> the shape the email check reads (same fields the app sends)
+export const billsForScan = (bills: any[]) => (Array.isArray(bills) ? bills : []).map((b: any) => ({ id: b.id, name: b.name, aliases: b.aliases || [], amount: b.amount, due: b.due, lastPaid: b.lastPaid, freq: b.freq, done: b.done }));
+
+// Rough count of email finds the app would show (the app's own check is the final word).
+export function newFinds(res: any, st: any) {
+  const dismissed = new Set(Array.isArray(st?.scanDismissed) ? st.scanDismissed : []);
+  const key = (x: any) => [x.kind, (x.name || "").toLowerCase(), x.due || "", x.paid_on || "", x.email?.threadId || ""].join("|");
+  const bills = Array.isArray(st?.bills) ? st.bills : [];
+  return (res?.suggestions || []).filter((x: any) => {
+    if (dismissed.has(key(x))) return false;
+    const b = x.bill_id && bills.find((y: any) => y.id === x.bill_id);
+    if (x.kind === "paid") return !!b && !b.done && !(b.lastPaid && x.paid_on && b.lastPaid >= x.paid_on);
+    if (x.kind === "due") return !!b && !b.done && !(x.due && b.due && x.due > b.due && b.due < todayCT()) && ((x.due && x.due !== b.due) || (x.amount != null && Number(x.amount) !== Number(b.amount)));
+    if (x.kind === "new_bill") return !bills.some((y: any) => String(y.name || "").toLowerCase() === String(x.name || "").toLowerCase());
+    return false;
+  }).length;
+}
+
+export async function scan(body: any) {
   const bills = (Array.isArray(body.bills) ? body.bills : []).slice(0, 80).map((b: any) => ({
     id: String(b.id), name: String(b.name || "").slice(0, 60), also_called: (Array.isArray(b.aliases) ? b.aliases : []).slice(0, 8).map((x: any) => String(x).slice(0, 60)), amount: Number(b.amount) || 0, due: b.due || null, lastPaid: b.lastPaid || null, repeats: b.freq || "monthly", paidOff: !!b.done }));
   const mails = await recentMail(BILL_Q, 30);
