@@ -255,3 +255,16 @@ html.simple.simple.night body .tw2 .twr.pay .twd{background:#1d4ed8!important}
 .pchgrow{margin:10px 0 2px}.pchgrow .pchg{font-size:13px!important;white-space:normal}
 .pchg.up{color:var(--bad,#c2453d)!important}.pchg.down{color:var(--good,#2f855a)!important}
 html.night .pchg.up{color:#ff8a93!important}html.night .pchg.down{color:#6ee7a8!important}
+/* This month's bills bar (top of Money) */
+.mbar{background:var(--panel,#fff);border:1px solid var(--line,#dfe5ee);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.mbar .mbh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.mbar .mbh span{font-size:12.5px;color:var(--mute,#5a6580)}
+.mbar .mbn{font:700 22px/1.2 Inter,system-ui,sans-serif;margin:6px 0 10px}
+.mbar .mbn small{font-size:14px;font-weight:500;color:var(--mute,#5a6580)}
+.mbar .mbt{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(127,140,160,.22)}
+.mbar .mbt i{display:block;height:100%;transition:width .6s ease}
+.mbar i.p{background:#2f6bff}.mbar i.l{background:#e11d2e}.mbar i.r{background:rgba(127,140,160,.45)}
+.mbar .mbk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--mute,#5a6580)}
+.mbar .mbk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.mbar .mbk .bad{color:var(--bad,#c2453d)}
+html.night .mbar .mbk .bad{color:#ff8a93}

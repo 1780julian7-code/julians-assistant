@@ -28,7 +28,7 @@
 document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('chatBtn');if(!g||document.getElementById('dnBtn'))return;var b=document.createElement('button');b.className='gear';b.id='dnBtn';b.setAttribute('aria-label','Day or night');g.parentNode.insertBefore(b,g);
 b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var n={auto:'day',day:'night',night:'auto'}[m]||'auto';try{localStorage.setItem('jpa-dn',n)}catch(e){}document.body.classList.add('dnFade');dn();setTimeout(function(){document.body.classList.remove('dnFade')},700);if(window.toast)toast(n==='auto'?'🌗 Auto: day 7 AM, night 7 PM':n==='day'?'☀️ Day mode':'🌙 Night mode')};dn()})})()</script>
 
-<link rel="stylesheet" href="/polish.css?v=5">
+<link rel="stylesheet" href="/polish.css?v=6">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -129,6 +129,7 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
   <!-- BILLS -->
   <section class="view" id="v-bills">
     <div class="pagehead"><h1>Money</h1><p>Bills, spending and what’s due</p></div>
+    <div id="monthBar"></div>
     <h2>Bills <button class="act" id="addBill">+ Add bill</button></h2>
     <div style="font-size:12.5px;color:var(--mute);margin:0 2px 8px">Tap any bill to pay, edit or delete it.</div>
     <div class="chips" id="billChips"></div>
@@ -648,7 +649,22 @@ function billStatus(b){if(b.done)return{c:'ok',t:'Paid off'};if(paidCycle(b)){co
 function billRow(b,compact){const st=billStatus(b);
   return `<div class="row" style="flex-wrap:wrap"><div class="ic">${CATS[b.cat]||'🧾'}</div><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span> ${b.autopay?'<span class="pill ok">Autopay</span>':''} ${b.lastPaid?'· last paid '+fmtDay(parseYmd(b.lastPaid)):''}</div></div><div class="amt">${money(b.amount)}</div>
   ${compact?(!canPay(b)?'':`<button class="btn pri" data-paid="${b.id}" style="margin-left:4px;padding:8px 10px">✓ Paid</button>`):`<div class="btns" style="width:100%;margin-top:6px">${b.url?`<a class="btn blue" href="${esc(b.url)}" target="_blank" rel="noopener">Pay ↗</a>`:''}${!canPay(b)?'':`<button class="btn pri" data-paid="${b.id}">Mark paid</button><button class="btn" data-remind="${b.id}">${b.reminded===b.due?'Reminder set ✓':'Remind me'}</button>`}<button class="btn ghost" data-edit="${b.id}">Edit</button></div>`}</div>`}
+/* This month's bills bar: paid so far (blue), past due (red), still due this month (gray). Read-only: it changes no bill. */
+function monthBills(){const now=new Date(),mk=ymd(now).slice(0,7),t=ymd(now),eom=eomYmd();
+  const paid=(S.bills||[]).reduce((s,b)=>s+(b.history||[]).filter(x=>x&&String(x.date||'').slice(0,7)===mk).reduce((a,x)=>a+(Number(x.amount)||0),0),0);
+  const open=(S.bills||[]).filter(b=>b&&!b.done&&b.due&&fixYmd(b.due)<=eom);
+  const late=open.filter(b=>fixYmd(b.due)<t).reduce((s,b)=>s+(Number(b.amount)||0),0);
+  const left=open.filter(b=>fixYmd(b.due)>=t).reduce((s,b)=>s+(Number(b.amount)||0),0);
+  return {month:now.toLocaleDateString(undefined,{month:'long'}),paid,late,left,total:paid+late+left}}
+function renderMonthBar(){const el=document.getElementById('monthBar');if(!el)return;const m=monthBills();
+  if(!m.total){el.innerHTML='';return}
+  const pc=v=>Math.max(0,Math.min(100,v/m.total*100)),pp=pc(m.paid),lp=pc(m.late);
+  el.innerHTML=`<div class="mbar" role="group" aria-label="${esc(m.month)} bills: ${esc(money(m.paid))} of ${esc(money(m.total))} paid"><div class="mbh"><b>${esc(m.month)} bills</b><span>${Math.round(pp)}% paid</span></div>
+    <div class="mbn">${money(m.paid)} <small>of ${money(m.total)} paid</small></div>
+    <div class="mbt"><i class="p" style="width:${pp.toFixed(1)}%"></i><i class="l" style="width:${lp.toFixed(1)}%"></i></div>
+    <div class="mbk"><span><i class="p"></i>Paid ${money(m.paid)}</span>${m.late?`<span class="bad"><i class="l"></i>Past due ${money(m.late)}</span>`:''}<span><i class="r"></i>Still due ${money(m.left)}</span></div></div>`}
 function renderBills(){
+  try{renderMonthBar()}catch(e){}
   const cats=['All',...new Set(S.bills.map(b=>b.cat))];
   $('#billChips').innerHTML=cats.length>2?cats.map(c=>`<button class="chip ${c===billFilter?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
   const list=S.bills.filter(b=>billFilter==='All'||b.cat===billFilter).sort((a,b)=>(a.done-b.done)||(a.due||'').localeCompare(b.due||''));
