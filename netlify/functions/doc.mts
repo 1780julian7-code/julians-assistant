@@ -31,7 +31,7 @@ export default async (req: Request, context: Context) => {
 
 // Safety net: any bill that disappears from the list is kept in "deleted-bills" (restorable),
 // and a snapshot of the whole state is kept at most every 15 minutes (last 60 kept).
-async function keepSafe(s: any, next: any) {
+export async function keepSafe(s: any, next: any) {
   try {
     const prev: any = await s.get("doc:state", { type: "json" });
     if (prev && Array.isArray(prev.bills)) {
