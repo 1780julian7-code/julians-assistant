@@ -395,8 +395,9 @@
       d.addEventListener('toggle', () => { try { localStorage.setItem('jpaMoneyMore', d.open ? '1' : '0'); } catch (e) {} });
     }
     const sub = document.getElementById('moneyMoreSub'); if (!sub) return;
-    const due = document.getElementById('bDue'), parts = [];
-    if (due && due.textContent) parts.push(`${due.textContent} still due this month`);
+    const n = new Date(), eom = new Date(n.getFullYear(), n.getMonth() + 1, 0), parts = [];
+    const still = (S.bills || []).filter(b => !b.done && b.due && parseYmd(b.due) <= eom).reduce((t, b) => t + (Number(b.amount) || 0), 0);
+    parts.push(`${money(Math.round(still))} still due this month`);
     if (S.payday?.next) { const p = paydays(1)[0]; if (p) parts.push(`next payday ${fmtDay(parseYmd(p))}`); }
     sub.textContent = parts.length ? parts.join(' · ') + ' · planner, watch, chart' : 'Totals, payday planner, watch reminders and spending by category';
   }
