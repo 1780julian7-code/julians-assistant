@@ -5,10 +5,10 @@
   'use strict';
   const q0 = new URLSearchParams(location.search);
   if (q0.get('frame')) { // phone-sized frame: 412 x 915, like an Android phone
-    q0.delete('frame');
+    q0.delete('frame'); const fh = +q0.get('h') || 915; q0.delete('h');
     document.addEventListener('DOMContentLoaded', () => {
       document.body.style.cssText = 'margin:0;background:#888;display:grid;place-items:start center';
-      const f = document.createElement('iframe'); f.src = 'demo.html?' + q0; f.style.cssText = 'width:412px;height:915px;border:0;background:#fff';
+      const f = document.createElement('iframe'); f.src = 'demo.html?' + q0; f.style.cssText = 'width:412px;height:' + fh + 'px;border:0;background:#fff';
       document.body.appendChild(f);
     });
     return;
