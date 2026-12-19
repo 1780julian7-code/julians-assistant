@@ -1,6 +1,6 @@
 /* PREVIEW ONLY (not for the live app): shows the app with made-up sample data, so its look can be checked
    without the passcode. Nothing here reaches the server: every /api call is answered on this page,
-   and this page's saved data is kept apart from the real app's. Open /demo.html (add ?mode=night or ?mode=day). */
+   and this page's saved data is kept apart from the real app's. Open demo.html (add ?mode=night or ?mode=day). */
 (function () {
   'use strict';
   // keep this page's storage apart from the real app's
@@ -97,8 +97,9 @@
     return realFetch(input, opt);
   };
   // load the real app page with all of the above in place
-  realFetch('/index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
-    html = html.replace('<head>', '<head><meta name="robots" content="noindex">');
+  // works at the site root and in a sub-folder (a static copy of the repo), so file paths are made relative
+  realFetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
+    html = html.replace('<head>', '<head><meta name="robots" content="noindex">').replace(/(src|href)="\/(?!\/)/g, '$1="./');
     document.open(); document.write(html); document.close();
   });
 })();
