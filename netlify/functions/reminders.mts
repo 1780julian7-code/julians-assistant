@@ -2,6 +2,7 @@ import type { Config } from "@netlify/functions";
 import { store } from "../lib/common.mts";
 import { pushAll, subs } from "../lib/push.mts";
 import { gcal } from "../lib/google.mts";
+import { monthlyRecap } from "../lib/recap.mts";
 
 // Every 5 minutes: send a phone notification for reminders and to-dos that come due.
 // (Ones already on Google Calendar alert through Calendar instead, so they're skipped.)
@@ -43,6 +44,7 @@ export default async () => {
     try { await pushAll({ title: d.title, body: d.body, url: "/", tag: d.key }); sent[d.key] = now; changed = true; } catch (e: any) { console.log("push failed", e?.message); }
   }
   try { if (await briefing(st, s)) changed = changed || false; } catch (e: any) { console.log("briefing failed", e?.message); }
+  try { await monthlyRecap(st, s); } catch (e: any) { console.log("monthly recap failed", e?.message); }
   for (const k of Object.keys(sent)) if (now - sent[k] > 3 * 86400_000) { delete sent[k]; changed = true; }
   if (changed) await s.setJSON("push-sent", sent);
 };
