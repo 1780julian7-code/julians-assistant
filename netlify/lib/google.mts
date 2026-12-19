@@ -1,4 +1,5 @@
 import { store, AppError, TZ, withOffset } from "./common.mts";
+import { pushAll } from "./push.mts";
 
 export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/gmail.modify",
@@ -21,7 +22,12 @@ export async function googleToken(): Promise<string> {
   });
   const t: any = await r.json().catch(() => ({}));
   if (!r.ok || !t.access_token) {
-    if (t.error === "invalid_grant") { await s.setJSON("google", { ...g, refresh_token: null, access_token: null }); throw new AppError("needs_reauth", "Google sign-in expired — reconnect Google", 401); }
+    if (t.error === "invalid_grant") {
+      await s.setJSON("google", { ...g, refresh_token: null, access_token: null, dropped_at: Date.now() });
+      // Tell Julian right away instead of letting email and calendar go quietly blank.
+      try { await pushAll({ title: "📧 Google disconnected", body: "Gmail and Calendar stopped working in your assistant. Open the app and tap Reconnect Google.", url: "/#setup", tag: "google-dropped" }); } catch {}
+      throw new AppError("needs_reauth", "Google sign-in expired — reconnect Google", 401);
+    }
     throw new AppError("server_unavailable", "Google didn't answer: " + (t.error || r.status), 502);
   }
   const next = { ...g, access_token: t.access_token, expires_at: Date.now() + (t.expires_in || 3600) * 1000 };

@@ -1,30 +1,36 @@
 # Julian's Personal Assistant — website version
 
-Bills, reminders, to-dos, notes, lists, spending, weather, Gmail, Google Calendar,
-SmartThings and an AI assistant with voice. Installable on iPhone, iPad and Android.
+Bills, reminders, to-dos, notes, lists, spending, weather, Gmail, Google Calendar
+and an AI assistant with voice. Installable on iPhone, iPad and Android.
 
 ## How it runs
+- Runs on **Cloudflare** (Worker `julians-assistant`, data in the D1 database `julians-assistant`; see `wrangler.toml`).
+  Every push to `main` builds and deploys through Cloudflare Workers Builds.
+- `julians-assistant.netlify.app` is only the address: Netlify passes every request straight through to Cloudflare
+  (`netlify.toml`, `netlify-proxy/`). Only changes to those two need a Netlify deploy.
 - `public/` — the app page, `web.js` (website adapter), install manifest, icons, offline support.
-- `netlify/functions/` — the private server:
+- `netlify/functions/` — the private server code (the same handlers run on the Cloudflare Worker, see `cloudflare/worker.mjs`):
   - `/api/status` — what's connected; turns on notifications for a device
   - `/api/doc/:key` — saved app data (syncs between devices; daily backup copy)
-  - `/api/mcp` — Gmail, Google Calendar, SmartThings and phone notifications
-  - `/api/ai` — the assistant (Netlify AI Gateway, no API key needed)
-  - `/api/oauth/:provider/:step` — Sign in with Google / SmartThings
-  - `reminders` — runs every 5 minutes and sends due reminders to your phone
+  - `/api/mcp` — Gmail, Google Calendar and phone notifications
+  - `/api/ai` — the assistant (Julian's own Anthropic key)
+  - `/api/bills/*`, `/api/mail/*` — bills from email and photos, inbox summary
+  - `/api/oauth/google/:step` — Sign in with Google
+  - `reminders` — runs every 5 minutes: due reminders and the morning briefing to your phone
 - Everything needs the passcode (`APP_CODE`).
 
-## Settings (Netlify → Project configuration → Environment variables)
+## If Gmail and Calendar go blank
+The app shows a red "Gmail and Calendar are disconnected" bar and sends a phone alert.
+Tap **Reconnect Google**. If it keeps happening about once a week, the Google Cloud sign-in app
+is still in "Testing": in Google Cloud → Google Auth Platform → Audience, choose **Publish app**
+(In production). Google then stops expiring the sign-in every 7 days.
+
+## Settings (Cloudflare → Worker `julians-assistant` → Settings → Variables and secrets)
 | Name | What |
 |---|---|
-| `APP_CODE` | Your passcode (already set) |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_CONTACT` | Phone notifications (already set) |
+| `APP_CODE` | Your passcode |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_CONTACT` | Phone notifications |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From Google Cloud → Credentials (Gmail + Calendar) |
-| `ST_CLIENT_ID`, `ST_CLIENT_SECRET` | From SmartThings Developer Workspace (lights/TVs) |
-| `SMARTTHINGS_TOKEN` | Optional instead of the two above: a SmartThings personal access token |
+| `ANTHROPIC_API_KEY` | Your Anthropic key for the assistant |
 
 Google redirect URI: `https://julians-assistant.netlify.app/api/oauth/google/callback`
-SmartThings redirect URI: `https://julians-assistant.netlify.app/api/oauth/smartthings/callback`
-
-## Deploys
-Every push to `main` deploys automatically once this repo is linked to the Netlify project `julians-assistant`.

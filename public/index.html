@@ -1376,7 +1376,7 @@ html.simple .rv{opacity:1!important;transform:none!important;transition:none!imp
   html.simple .quickrow{grid-template-columns:repeat(5,1fr);gap:6px}html.simple .quickrow button{font-size:12px!important;padding:10px 2px}
 }
 </style>
-<link rel="stylesheet" href="/calm.css?v=14">
+<link rel="stylesheet" href="/calm.css?v=15">
 <script>(function(){function dn(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var h=new Date().getHours();var night=m==='night'||(m==='auto'&&(h>=19||h<7));document.documentElement.classList.toggle('night',night);var b=document.getElementById('dnBtn');if(b){b.textContent=m==='auto'?(night?'🌙':'☀️'):(m==='night'?'🌙':'☀️');b.title=m==='auto'?'Auto day/night':(m==='night'?'Night':'Day')}}window.jpaDayNight=dn;dn();setInterval(dn,60000);
 document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('chatBtn');if(!g||document.getElementById('dnBtn'))return;var b=document.createElement('button');b.className='gear';b.id='dnBtn';b.setAttribute('aria-label','Day or night');g.parentNode.insertBefore(b,g);
 b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var n={auto:'day',day:'night',night:'auto'}[m]||'auto';try{localStorage.setItem('jpa-dn',n)}catch(e){}document.body.classList.add('dnFade');dn();setTimeout(function(){document.body.classList.remove('dnFade')},700);if(window.toast)toast(n==='auto'?'🌗 Auto: day 7 AM, night 7 PM':n==='day'?'☀️ Day mode':'🌙 Night mode')};dn()})})()</script>
@@ -2347,8 +2347,11 @@ function renderUpcoming(){const el=$('#tUp');if(!el)return;const items=[];
     else{const t=it.todo;html+=`<div class="uline"><button class="ubody" data-tdone="${t.id}"><span class="ut td" style="--c:#2ecc8f">☐</span><div class="body"><div class="t">${esc(t.text)}</div><div class="s">To-do</div></div></button></div>`}}
   el.innerHTML=html+'</div>'}
 
+function billOwed(b){return !!(b&&!b.done&&b.due&&b.lastPaid!==ymd(new Date())&&daysUntil(b.due)<=31)}
 function deleteBill(id,btn){const b=S.bills.find(x=>x.id===id);if(!b)return;
-  if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent=(!b.done&&b.lastPaid!==ymd(new Date())&&daysUntil(b.due)<=31)?'Not paid yet — tap again to delete':'Tap again to delete';btn.style.background='rgba(248,81,73,.12)';return}
+  /* Julian's rule: an unpaid bill is never deleted until it's paid (past-due ones stay listed). */
+  if(billOwed(b)){btn.textContent='Not paid yet — mark it Paid first, then you can delete it';btn.style.background='rgba(248,81,73,.12)';try{toast(`🔒 ${b.name} isn’t paid yet, so it stays until you mark it Paid`)}catch(e){}return}
+  if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Tap again to delete';btn.style.background='rgba(248,81,73,.12)';return}
   if(b.gReminder&&mcp)mcp.callTool(GCAL,'delete_event',{eventId:b.gReminder,notificationLevel:'NONE'}).catch(()=>{});
   const _copy=JSON.parse(JSON.stringify(b));S.bills=S.bills.filter(x=>x.id!==id);save();closeSheet();try{renderAll()}catch(e){showErr(e)}undoBar(`${b.name} deleted`,()=>restoreBill(_copy,'Delete undone'))}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-bdel]');if(d)deleteBill(d.dataset.bdel,d)});
@@ -2469,7 +2472,7 @@ function stateForAI(){const t=new Date();
   const unread=mails?mails.filter(m=>!m.isRead).slice(0,8).map(m=>({from:m.senderName,subject:m.subject})):null;
   const _act=S.bills.filter(b=>!b.done&&b.due);const _bs={past_due_not_paid:_act.filter(b=>daysUntil(b.due)<0).map(b=>({name:b.name,amount:b.amount,due:b.due,days_late:-daysUntil(b.due)})),due_in_next_7_days:_act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7}).map(b=>({name:b.name,amount:b.amount,due:b.due,days_away:daysUntil(b.due)})),already_paid_this_cycle:_act.filter(b=>typeof paidCycle==='function'&&paidCycle(b)).map(b=>({name:b.name,paid_on:b.lastPaid,next_due:b.due}))};
   return {bills_summary_USE_THIS:_bs,now:t.toLocaleString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}),today:ymd(t),timezone:'America/Chicago',bills,todos,...extra,calendar_next_14_days:evs,notes,weather:wx,unread_email:unread,
-    smart_home:{smartthings_devices:(stDevs||[]).map(d=>d.label),lockly:'Lockly keypad — controlled only in the Lockly app (no Google Home hub yet)',kasa:(S.kasa||[]).map(k=>k.name),how_to_control:'Say "Hey Google, ..." on phone or Galaxy Watch'}}}
+    smart_home:{lockly:'Lockly keypad — controlled only in the Lockly app (no Google Home hub yet)',kasa:(S.kasa||[]).map(k=>k.name),how_to_control:'Say "Hey Google, ..." on phone or Galaxy Watch'}}}
 const AI_RULES=`You are Julian's personal assistant inside his personal app. Be warm, brief and practical (1-3 short sentences). Use the app data provided. For anything about which bills are due, past due or paid, use bills_summary_USE_THIS exactly as given — never work out due dates yourself. Today's date and time are given; resolve "tomorrow", "Friday", "next week" to real dates (YYYY-MM-DD) and 24h times (HH:MM).
 You can take these actions — include them only when Julian clearly asks:
 - {"type":"add_bill","name":str,"amount":number,"due":"YYYY-MM-DD","repeats":"monthly|weekly|biweekly|quarterly|yearly|once","autopay":bool}
@@ -2902,7 +2905,7 @@ function watchWx(){
   wxUnsubs.push(mcp.watchTool(IFTTT,'run_query',{service_slug:'weather',slug:'two_day_forecast',account_id:WX_ACCT,fields},h('days'),opt));
 }
 function renderWx(){const el=$('#wx');const L=wxLoc();
-  if(!wxNow){const msg=wxErr==='app'?'Finish 🔌 Setup to see weather':wxErr==='approval_required'?'Tap to allow weather':wxErr==='needs_reauth'?'Reconnect IFTTT in Settings → Connectors':wxErr==='server_not_connected'?'Add IFTTT in Settings → Connectors':wxErr?'Weather unavailable — tap to retry':'Loading…';
+  if(!wxNow){const msg=wxErr==='app'?'Finish 🔌 Setup to see weather':wxErr==='approval_required'?'Tap to allow weather':wxErr==='needs_reauth'||wxErr==='server_not_connected'?'Weather unavailable — tap to retry':wxErr?'Weather unavailable — tap to retry':'Loading…';
     el.innerHTML=`<div class="ico">🌤️</div><div><div class="cond">Weather</div><div class="meta">${esc(msg)}</div><div class="loc">📍 ${esc(L.name)}</div></div>`;return}
   const w=wxNow,now=new Date(),night=w.sunset_at&&(now>new Date(w.sunset_at)||now<new Date(w.sunrise_at));
   const cc=String(w.current_condition||'').toLowerCase();const kind=/snow|flurr|sleet/.test(cc)?'rain snowy':/rain|storm|shower|drizzle|thunder/.test(cc)?'rain':/cloud|overcast|fog|haze/.test(cc)?'cloud':night?'night':'sun';el.className='wx '+kind;

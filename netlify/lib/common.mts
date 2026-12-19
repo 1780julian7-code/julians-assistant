@@ -17,6 +17,7 @@ export const fail = (e: any) => {
   const code = e?.code || "failed";
   const status = e?.status || (code === "bad_code" ? 401 : 500);
   if (status >= 500) console.error("error", code, e?.message);
+  else if (code !== "bad_code" && code !== "server_not_connected") console.log("request failed", code, status, String(e?.message || "").slice(0, 200));
   return json({ error: { code, message: String(e?.message || code).slice(0, 300) } }, status);
 };
 

@@ -2,10 +2,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Config } from "@netlify/functions";
 import { requireCode, json, fail, AppError } from "../lib/common.mts";
 
-// The assistant's brain. Uses Netlify AI Gateway (no API key needed), like Daily Bread.
+// The assistant's brain. Uses Julian's own Anthropic key (set on Cloudflare).
 const MODELS: Record<string, { model: string; max_tokens: number }> = {
-  quick: { model: "claude-haiku-5-5", max_tokens: 1500 },
-  default: { model: "claude-sonnet-5-5", max_tokens: 3000 },
+  // Thinking counts toward max_tokens on these models, so give replies plenty of room (they rarely use it).
+  quick: { model: "claude-haiku-5-5", max_tokens: 16000 },
+  default: { model: "claude-sonnet-5-5", max_tokens: 16000 },
 };
 
 export default async (req: Request) => {

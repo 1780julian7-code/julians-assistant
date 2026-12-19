@@ -408,3 +408,12 @@ html.simple:not(.night) body::after{content:"";display:block!important;position:
   background-size:260px 300px,200px 240px,340px 380px;background-position:20px 40px,120px 160px,60px 220px;animation:fxBubbles 40s linear infinite!important}
 @keyframes fxBubbles{to{background-position:20px -260px,120px -80px,60px -160px}}
 @media (prefers-reduced-motion:reduce){.fxWx,.fxRing .fg,.fxTab{animation:none!important;transition:none!important}}
+/* "Google disconnected" banner (Today + Email) */
+.gdrop{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;
+  border:1.5px solid var(--bad,#c2453d);background:rgba(194,69,61,.08)}
+.gdrop div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 220px}
+.gdrop b{color:var(--bad,#c2453d);font-size:15px}
+.gdrop span{color:var(--mute,#5a6580);font-size:13px;line-height:1.35}
+.gdrop .btn{flex:0 0 auto;white-space:nowrap}
+html.night .gdrop{background:rgba(255,138,147,.10);border-color:#ff8a93}
+html.night .gdrop b{color:#ff8a93}

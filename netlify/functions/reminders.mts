@@ -56,7 +56,7 @@ const money = (n: number) => "$" + (Math.round((Number(n) || 0) * 100) / 100).to
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 86400_000);
 const wk = (ymd: string) => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 
-export function briefingText(st: any, today: string, events: any[] = []) {
+export function briefingText(st: any, today: string, events: any[] = [], googleOff = false) {
   const bills = (st.bills || []).filter((b: any) => !b.done && b.due);
   const late = bills.filter((b: any) => b.due < today).sort((a: any, b: any) => a.due.localeCompare(b.due));
   const soon = bills.filter((b: any) => b.due >= today && dayDiff(b.due, today) <= 3).sort((a: any, b: any) => a.due.localeCompare(b.due));
@@ -65,6 +65,7 @@ export function briefingText(st: any, today: string, events: any[] = []) {
   if (soon.length) parts.push(`📅 Due soon: ${soon.map((b: any) => `${b.name} ${money(b.amount)} ${b.due === today ? "today" : wk(b.due)}`).join(", ")}`);
   const ev = events.slice(0, 3).map((e: any) => { const t = e.start?.dateTime ? new Date(e.start.dateTime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) : "all day"; return `${e.summary || "Event"} ${t}`; });
   if (ev.length) parts.push(`🗓️ Today: ${ev.join(", ")}`);
+  if (googleOff) parts.push("📧 Gmail and Calendar are disconnected. Open the app and tap Reconnect Google");
   if (!parts.length) parts.push("✅ Nothing due and nothing past due. Have a good day!");
   return parts.join(" · ");
 }
@@ -78,9 +79,10 @@ async function briefing(st: any, s: any) {
   if (now.mins < at || now.mins > at + 30) return false;
   const last: any = await s.get("brief-last", { type: "json" });
   if (last?.ymd === now.ymd) return false;
-  let events: any[] = [];
-  try { const r: any = await gcal("list_events", { startTime: now.ymd + "T00:00:00", endTime: now.ymd + "T23:59:59", pageSize: 10 }); events = r.events || []; } catch {}
-  const body = briefingText(st, now.ymd, events);
+  let events: any[] = [], googleOff = false;
+  try { const r: any = await gcal("list_events", { startTime: now.ymd + "T00:00:00", endTime: now.ymd + "T23:59:59", pageSize: 10 }); events = r.events || []; }
+  catch (e: any) { googleOff = e?.code === "server_not_connected" || e?.code === "needs_reauth"; }
+  const body = briefingText(st, now.ymd, events, googleOff);
   await pushAll({ title: "☀️ Good morning, Julian", body: body.slice(0, 900), url: "/?brief=1", tag: "brief-" + now.ymd });
   await s.setJSON("brief-last", { ymd: now.ymd, body, at: Date.now() });
   return true;
