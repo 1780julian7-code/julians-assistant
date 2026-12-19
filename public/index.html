@@ -1434,6 +1434,7 @@ html.simple .tgrid>.todayscan{order:3;grid-column:span 4}
 html.hud .xcard,html.hud .xt{background:rgba(6,18,40,.85);border-color:rgba(74,168,255,.35);color:#eef4ff}
 html.hud .pbig,html.hud .bl{background:rgba(31,107,255,.12);border-color:rgba(74,168,255,.4)}html.hud .pbig span,html.hud .pbig b{color:#9cc9ff}
 </style>
+<link rel="stylesheet" href="/polish.css?v=1">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -1744,7 +1745,7 @@ function evTime(e){if(e.isAllDay)return'All day';const s=e.start?.dateTime||'';c
 const GCAL='Google Calendar';let gEvents=null,gErr=null,gUnsub=null;
 const localEvents=()=>(S.events||[]).map(e=>({...e,start:{dateTime:e.date+'T'+(e.time||'09:00')},subject:e.title,isAllDay:!e.time}));
 function mergeEvents(){events=[...(gEvents||[]),...localEvents()]}
-function mapG(ev){const s=ev.start||{};return{id:ev.id,g:true,subject:ev.summary||'(no title)',isAllDay:!!s.date,start:{dateTime:s.dateTime?s.dateTime.slice(0,16):(s.date+'T00:00')},webLink:ev.htmlLink,location:ev.location,notes:ev.description?String(ev.description).replace(/<[^>]+>/g,' ').trim():''}}
+function mapG(ev){const s=ev.start||{};return{id:ev.id,g:true,subject:ev.summary||'(no title)',isAllDay:!!s.date,start:{dateTime:s.dateTime?s.dateTime.slice(0,16):(s.date+'T00:00')},end:ev.end&&ev.end.dateTime?{dateTime:ev.end.dateTime.slice(0,16)}:undefined,webLink:ev.htmlLink,location:ev.location,notes:ev.description?String(ev.description).replace(/<[^>]+>/g,' ').trim():''}}
 function gcalInput(){const a=today(),b=new Date(a);b.setDate(b.getDate()+14);return{startTime:ymd(a)+'T00:00:00',endTime:ymd(b)+'T23:59:00',orderBy:'startTime',pageSize:100}}
 function watchCal(){mergeEvents();renderCal();renderToday();
   if(!mcp||gUnsub)return;

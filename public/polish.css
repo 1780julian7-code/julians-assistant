@@ -1,0 +1,169 @@
+/* ===== POLISH (Dec 2026): one clean layer on top of the Simple theme =====
+   Same electric blue & red, day and night. Clearer type and spacing, one card style everywhere,
+   a tidy header and tab bar, better contrast at night, light animations. Look only: no data or features change.
+   Selectors are doubled (html.simple.simple) so this layer wins over the older ones without touching them. */
+
+html.simple.simple{
+  --pb:#1d4ed8;--pb2:#2f6bff;--pbd:#0a2bd6;--pr:#e11d2e;--pr2:#ff4d5a;
+  --pbg:#eef3ff;--pcard:#ffffff;--pcard2:#f4f7ff;--pline:#dde5f5;--ptext:#0f1a3a;--pmute:#56627e;--plab:#1d4ed8;
+  --pshadow:0 1px 2px rgba(15,26,58,.05),0 8px 24px rgba(15,26,58,.07);
+  --pr-card:20px;--pr-row:14px;
+}
+html.simple.simple.night{
+  --pbg:#060b1c;--pcard:#0f1834;--pcard2:#16224a;--pline:rgba(140,170,255,.14);--ptext:#eef2ff;--pmute:#a6b3d9;--plab:#8fb0ff;
+  --pshadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 28px rgba(0,0,0,.38);
+}
+
+/* page */
+html.simple.simple,html.simple.simple body{background:var(--pbg)!important;color:var(--ptext)!important}
+html.simple.simple body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;font-size:15.5px;line-height:1.45;letter-spacing:-.005em}
+html.simple.simple.night body::before{background:radial-gradient(45% 30% at 10% 4%,rgba(47,107,255,.28),transparent 70%),radial-gradient(40% 28% at 95% 40%,rgba(225,29,46,.12),transparent 70%),radial-gradient(55% 35% at 50% 105%,rgba(29,78,216,.22),transparent 70%)!important}
+html.simple.simple body .wrap{padding:10px 14px 96px!important}
+
+/* header: one rounded app bar that stays at the top */
+html.simple.simple body header.top{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:30;
+  display:flex!important;align-items:center;gap:6px;margin:4px 0 14px!important;padding:8px 8px 8px 10px!important;border-radius:20px!important;border:0!important;
+  box-shadow:0 10px 26px rgba(10,43,214,.28),0 1px 0 rgba(255,255,255,.18) inset!important}
+html.simple.simple.night body header.top{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(140,170,255,.18) inset!important}
+html.simple.simple body .brand{gap:9px!important;min-width:0;flex:1}
+html.simple.simple body .brand>div:last-child{min-width:0}
+html.simple.simple body .logo{width:36px!important;height:36px!important;border-radius:12px!important;flex:none;font:800 17px Inter,sans-serif!important;box-shadow:0 4px 12px rgba(225,29,46,.45)!important}
+html.simple.simple body .brand h1{font:700 16px/1.15 Inter,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff!important;letter-spacing:-.01em!important}
+html.simple.simple body .brand small{font:500 11.5px/1.3 Inter,sans-serif!important;color:#c9d7ff!important;margin-top:1px}
+html.simple.simple body header.top .gear,html.simple.simple body header.top .live{width:34px!important;height:34px!important;min-width:34px;margin:0!important;padding:0!important;border-radius:12px!important;
+  display:grid!important;place-items:center;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;box-shadow:none!important;font-size:15px}
+html.simple.simple body header.top .gear svg{width:17px;height:17px;stroke:#fff!important;fill:none}
+html.simple.simple body header.top .live span{display:none!important}
+html.simple.simple body header.top .live i{margin:0!important}
+html.simple.simple body header.top .clock{display:none!important}
+@media (max-width:480px){
+  html.simple.simple body header.top{gap:4px}
+  html.simple.simple body header.top .gear,html.simple.simple body header.top .live{width:32px!important;height:32px!important;min-width:32px}
+  html.simple.simple body .brand small{display:none!important}
+  html.simple.simple body .brand h1{white-space:normal!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px!important;line-height:1.12!important}
+}
+
+/* one card style for every tile and box */
+html.simple.simple body .tl:not(.tclock),html.simple.simple body .card,html.simple.simple body .glist,html.simple.simple body .note,html.simple.simple body .xcard,
+html.simple.simple body .stat,html.simple.simple body .xt,html.simple.simple body .quickrow button,html.simple.simple body .task{
+  background:var(--pcard)!important;border:1px solid var(--pline)!important;border-radius:var(--pr-card)!important;box-shadow:var(--pshadow)!important;color:var(--ptext)!important}
+html.simple.simple body .tl{padding:16px!important}
+html.simple.simple body .tgrid{gap:14px!important}
+html.simple.simple body .glist .row,html.simple.simple body .glist .bline,html.simple.simple body .glist .uline{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html.simple.simple body .glist>*+*{border-top:1px solid var(--pline)!important}
+/* the moving color border stays on the schedule only, thinner and softer; the verse gets the plain card */
+html.simple.simple body .tl.tverse{border:1px solid var(--pline)!important;animation:none!important}
+html.simple.simple body .tl.tsched{border:1.5px solid transparent!important;background:linear-gradient(var(--pcard),var(--pcard)) padding-box,linear-gradient(120deg,rgba(47,107,255,.6),rgba(225,29,46,.45),rgba(47,107,255,.6)) border-box!important;background-size:100% 100%,300% 300%!important}
+/* the blue hero cards stay blue, with a cleaner edge */
+html.simple.simple body .tl.tclock,html.simple.simple body .wk7{border:0!important;border-radius:24px!important;box-shadow:0 14px 34px rgba(29,78,216,.32)!important}
+html.simple.simple.night body .tl.tclock,html.simple.simple.night body .wk7{box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(140,170,255,.22) inset!important}
+
+/* labels and headings: same size and color everywhere */
+html.simple.simple body .tlab,html.simple.simple body .ghead,html.simple.simple body .ghead span{font:800 12px/1.2 Inter,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase;color:var(--plab)!important;-webkit-text-fill-color:var(--plab)!important}
+html.simple.simple body .tlab{margin-bottom:12px!important;display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.simple.simple body .tlab .tlink,html.simple.simple body .tlink{font:700 13px Inter,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--plab)!important;-webkit-text-fill-color:var(--plab)!important;margin-left:auto}
+html.simple.simple body .ghead{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 8px!important}
+html.simple.simple body .ghead span:last-child{color:var(--pmute)!important;-webkit-text-fill-color:var(--pmute)!important;letter-spacing:.02em!important;text-transform:none;font-weight:700!important}
+html.simple.simple body .pagehead{margin:6px 2px 14px!important}
+html.simple.simple body .pagehead h1{font:800 30px/1.1 Inter,sans-serif!important;letter-spacing:-.025em!important;color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important}
+html.simple.simple body .pagehead p{font-size:14.5px!important;color:var(--pmute)!important;margin-top:4px}
+html.simple.simple body .view>h2{font:800 18px Inter,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important;margin:26px 2px 10px!important}
+html.simple.simple body .view>h2 .act,html.simple.simple body .act{font:700 13.5px Inter,sans-serif!important;color:var(--plab)!important;-webkit-text-fill-color:var(--plab)!important}
+html.simple.simple body .ttoday h2{font:700 15px Inter,sans-serif!important;color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important;margin:14px 0 8px!important;padding:0!important;display:flex;justify-content:space-between;align-items:center}
+html.simple.simple body .ttoday h2:first-child{margin-top:0!important}
+
+/* text inside cards */
+html.simple.simple body .row .t,html.simple.simple body .tl .t,html.simple.simple body .amt{color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important}
+html.simple.simple body .row .t,html.simple.simple body .tl .t{font-weight:650!important;font-size:15.5px!important}
+html.simple.simple body .row .s,html.simple.simple body .tl .s,html.simple.simple body .empty,html.simple.simple body .stat .l,html.simple.simple body .hsub,html.simple.simple body .sempty,html.simple.simple body .snext{color:var(--pmute)!important;-webkit-text-fill-color:var(--pmute)!important}
+html.simple.simple body .amt{font:750 16px Inter,sans-serif!important;font-variant-numeric:tabular-nums}
+html.simple.simple body .stat .n{font:800 24px/1.1 Inter,sans-serif!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums}
+html.simple.simple body .stat .l{font-size:12.5px!important;margin-top:4px!important;line-height:1.3}
+html.simple.simple body .stats{gap:10px!important}
+html.simple.simple body .stat{padding:14px 12px!important}
+
+/* schedule */
+html.simple.simple body .sday{font:800 12px Inter,sans-serif!important;letter-spacing:.08em;color:var(--pmute)!important;margin:12px 2px 6px!important}
+html.simple.simple body .sday:first-child{margin-top:0!important}
+html.simple.simple body .srow{background:var(--pcard2)!important;border:0!important;border-left:4px solid var(--pb)!important;border-radius:var(--pr-row)!important;padding:11px 12px!important;margin:0 0 8px!important;gap:12px}
+html.simple.simple body .srow .stime{min-width:70px;font:750 13.5px Inter,sans-serif!important;color:var(--pb)!important;font-variant-numeric:tabular-nums}
+html.simple.simple body .srow .sbody b{font-size:15.5px;font-weight:650}
+html.simple.simple body .srow.past{opacity:.55}
+html.simple.simple body .srow.now{border-left-color:var(--pr)!important;background:rgba(225,29,46,.08)!important}
+html.simple.simple body .srow.now .stime{color:var(--pr)!important}
+html.simple.simple.night body .srow .stime{color:#8fb0ff!important}
+html.simple.simple.night body .srow.now{background:rgba(255,77,90,.14)!important}
+html.simple.simple.night body .srow.now .stime{color:#ff8a93!important}
+
+/* important emails */
+html.simple.simple body .mrow{background:var(--pcard2)!important;border-radius:var(--pr-row)!important;padding:11px 13px!important;gap:2px}
+html.simple.simple body .mrow b{font-size:15px;font-weight:700}
+html.simple.simple body .mrow span{font-size:14.5px;color:var(--ptext)}
+html.simple.simple body .mrow small{font-size:13px;font-weight:600;color:var(--pr)!important}
+html.simple.simple.night body .mrow small{color:#ff8a93!important}
+html.simple.simple body .mtext{font-size:15px;line-height:1.5;color:var(--ptext)}
+
+/* verse: same card, soft warm tint */
+html.simple.simple body .tl.tverse{background:linear-gradient(150deg,#fff8f1,#fff 60%)!important}
+html.simple.simple.night body .tl.tverse{background:linear-gradient(150deg,#22183a,var(--pcard) 65%)!important}
+html.simple.simple body .vtext{font:italic 500 19px/1.55 Georgia,'Times New Roman',serif!important;color:var(--ptext)}
+html.simple.simple body .vref{color:var(--pr)!important}
+html.simple.simple.night body .vref{color:#ff8a93!important}
+
+/* to-dos and reminders */
+html.simple.simple body .todo{border-radius:var(--pr-row)!important;border:1px solid var(--pline)!important;background:var(--pcard2)!important;box-shadow:none!important;padding:10px 12px!important}
+html.simple.simple body .todo .box{border-radius:8px!important;border:2px solid var(--pb)!important}
+html.simple.simple body .todo.done .box{background:var(--pb)!important;color:#fff!important}
+html.simple.simple body .todo.done .t{color:var(--pmute)!important}
+html.simple.simple body .ut{border-radius:12px!important}
+
+/* ask bar and quick add */
+html.simple.simple body .task{border:1.5px solid rgba(29,78,216,.35)!important}
+html.simple.simple.night body .task{border-color:rgba(140,170,255,.32)!important}
+html.simple.simple body .quickrow{gap:8px!important}
+html.simple.simple body .quickrow button{border-radius:16px!important;padding:12px 2px!important;font:600 12.5px Inter,sans-serif!important}
+
+/* buttons, inputs, pills */
+html.simple.simple body .btn{border-radius:12px!important;font-weight:650!important}
+html.simple.simple body input,html.simple.simple body select,html.simple.simple body textarea{border-radius:12px!important}
+html.simple.simple body .pill{border-radius:99px!important;font-weight:650!important;font-size:12px!important;padding:3px 9px!important}
+
+/* money */
+html.simple.simple body .wkh{align-items:flex-start!important;gap:10px!important}
+html.simple.simple body .wkh span{white-space:nowrap;flex:none;font-size:13px!important;padding:4px 10px!important;border-radius:99px}
+html.simple.simple body .pastdue{border-radius:var(--pr-card)!important}
+html.simple.simple body .chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-bottom:2px!important}
+html.simple.simple body .chips::-webkit-scrollbar{display:none}
+html.simple.simple body .chip{border-radius:99px!important;font-weight:650!important;padding:7px 14px!important;white-space:nowrap}
+html.simple.simple body .bline{padding:12px 14px!important}
+html.simple.simple body .bar{height:8px!important;border-radius:99px!important}
+html.simple.simple body .bar i{border-radius:99px!important}
+html.simple.simple body #v-bills .note{font-size:13px!important;color:var(--pmute)!important;line-height:1.5}
+
+/* tab bar: a floating rounded bar */
+html.simple.simple body nav.tabs{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:24px!important;padding:6px 4px!important;border:0!important;
+  background:linear-gradient(90deg,#0a2bd6,#1d4ed8)!important;box-shadow:0 14px 34px rgba(10,43,214,.38)!important}
+html.simple.simple.night body nav.tabs{background:rgba(16,26,66,.94)!important;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(140,170,255,.18) inset!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html.simple.simple body nav.tabs button{font:600 11.5px Inter,sans-serif!important;color:#c3d3ff!important}
+html.simple.simple body nav.tabs button.on{color:#fff!important}
+html.simple.simple body .fab{bottom:calc(84px + env(safe-area-inset-bottom))!important;right:16px!important;width:54px!important;height:54px!important;border-radius:18px!important}
+html.simple.simple body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+
+/* night: keep everything readable */
+html.simple.simple.night body .tl .t,html.simple.simple.night body .row .t,html.simple.simple.night body .amt,html.simple.simple.night body .stat .n{color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important}
+html.simple.simple.night body .tl.tcy .stat .n{color:#8fb0ff!important;-webkit-text-fill-color:#8fb0ff!important}
+html.simple.simple.night body .tl.tbad .stat .n,html.simple.simple.night body .tl.tamb .stat .n{color:#ff6b76!important;-webkit-text-fill-color:#ff6b76!important}
+html.simple.simple.night body .btn:not(.pri):not(.blue){background:var(--pcard2)!important;border-color:var(--pline)!important;color:var(--ptext)!important}
+html.simple.simple.night body .chip:not(.on){background:var(--pcard)!important;border-color:var(--pline)!important;color:#cfdcff!important}
+html.simple.simple.night body input,html.simple.simple.night body textarea,html.simple.simple.night body select{background:#0a1229!important;border-color:rgba(140,170,255,.24)!important}
+html.simple.simple.night body .todo{background:var(--pcard2)!important}
+
+/* light motion: cards lift a little when pressed; respects Reduce motion */
+@media (prefers-reduced-motion:no-preference){
+  html.simple.simple body .tl,html.simple.simple body .glist,html.simple.simple body .stat,html.simple.simple body .xt,html.simple.simple body .quickrow button,html.simple.simple body .srow,html.simple.simple body .mrow{transition:transform .18s ease,box-shadow .25s ease,background-color .4s ease,border-color .4s ease}
+  html.simple.simple body .srow:active,html.simple.simple body .mrow:active,html.simple.simple body .xt:active,html.simple.simple body .quickrow button:active{transform:scale(.97)}
+}
+
+/* small fixes */
+html.simple.simple body .twx .tlab{justify-content:flex-start!important;gap:4px}
+html.simple.simple body header.top .live i{width:9px!important;height:9px!important;border-radius:50%!important;background:#4ade80!important;box-shadow:0 0 0 3px rgba(74,222,128,.25),0 0 10px rgba(74,222,128,.8)!important}
