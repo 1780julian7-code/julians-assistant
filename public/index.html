@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- The Simple look uses only Inter. The other fonts belong to the older looks (Jarvis, Light, Dark): load them up front only
-     when one of those is picked, otherwise quietly after the app has opened. -->
-<script>(function(){var u='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap',t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}if(t!=='simple'){document.write('<link rel="stylesheet" href="'+u+'">');return}addEventListener('load',function(){var l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l)})})()</script>
+<!-- The Simple look uses only Inter. The other fonts belong to the passcode screen and the older looks (Jarvis, Light, Dark):
+     load them up front when one of those shows, otherwise quietly after the app has opened. -->
+<script>(function(){var u='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap',t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}if(t!=='simple'||document.documentElement.classList.contains('locked')){document.write('<link rel="stylesheet" href="'+u+'">');return}addEventListener('load',function(){var l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l)})})()</script>
 <link rel="stylesheet" href="/app.css?v=1">
 
 <script>window.addEventListener('DOMContentLoaded',()=>{try{openPhoneSettings=function(){jpaSetup()}}catch(e){}});</script>
