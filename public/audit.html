@@ -16,7 +16,7 @@ function next() {
   if (A) { A.remove(); B.remove(); }
   const c = cases.shift();
   if (!c) { out.textContent = 'ALLDONE\n' + report.join('\n\n'); document.title = 'done'; return; }
-  args = 'mode=' + c[0] + '&tab=' + c[1] + '&t=' + T.getTime();
+  args = 'mode=' + c[0] + '&tab=' + c[1] + (q.get('live') ? '' : '&t=' + T.getTime());
   A = document.createElement('iframe'); B = document.createElement('iframe');
   A.src = 'before/demo.html?' + args; B.src = 'demo.html?' + args;
   document.getElementById('frames').append(A, B);
