@@ -275,14 +275,26 @@
   window.jpaBriefSettingsHTML = function () {
     const cfg = S.brief || { on: true, time: '07:00' };
     const opts = []; for (let h = 5; h <= 10; h++) for (const m of [0, 30]) { const v = String(h).padStart(2, '0') + ':' + (m ? '30' : '00'); opts.push(`<option value="${v}" ${v === (cfg.time || '07:00') ? 'selected' : ''}>${fmtTime(v)}</option>`); }
+    const ev = S.billEve || { on: true, time: '19:00' };
+    const eopts = []; for (let h = 17; h <= 21; h++) for (const m of [0, 30]) { if (h === 21 && m) continue; const v = String(h).padStart(2, '0') + ':' + (m ? '30' : '00'); eopts.push(`<option value="${v}" ${v === (ev.time || '19:00') ? 'selected' : ''}>${fmtTime(v)}</option>`); }
     return `<div class="wrow"><div><b>☀️ Morning briefing</b><span>Past due, due soon and today’s calendar, sent to your phone</span></div><label class="sw2"><input type="checkbox" id="brOn" ${cfg.on === false ? '' : 'checked'}><span></span></label></div>
-      <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="brTime" style="width:auto">${opts.join('')}</select><button class="btn" onclick="openBriefing()">Preview</button></div>`;
+      <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="brTime" style="width:auto">${opts.join('')}</select><button class="btn" onclick="openBriefing()">Preview</button></div>
+      <div class="wrow"><div><b>💳 Bill alert the night before</b><span>One alert per bill due tomorrow, with a Paid button</span></div><label class="sw2"><input type="checkbox" id="beOn" ${ev.on === false ? '' : 'checked'}><span></span></label></div>
+      <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="beTime" style="width:auto">${eopts.join('')}</select></div>`;
   };
   window.jpaBindBriefSettings = function () {
     const on = $q('#brOn'), tm = $q('#brTime'); if (!on || !tm) return;
     const upd = () => { S.brief = { on: on.checked, time: tm.value }; save(); toast(on.checked ? `☀️ Briefing at ${fmtTime(tm.value)}` : 'Morning briefing off'); };
     on.onchange = upd; tm.onchange = upd;
+    const eo = $q('#beOn'), et = $q('#beTime'); if (!eo || !et) return;
+    const upd2 = () => { S.billEve = { on: eo.checked, time: et.value }; save(); toast(eo.checked ? `💳 Bill alerts at ${fmtTime(et.value)} the night before` : 'Night-before bill alerts off'); };
+    eo.onchange = upd2; et.onchange = upd2;
   };
+  // Tapping a bill alert opens that bill
+  const billQ = location.search.match(/[?&]bill=([^&]+)/);
+  if (billQ) setTimeout(() => { try { const b = (S.bills || []).find(x => x.id === decodeURIComponent(billQ[1])); if (b) { go('bills'); billSheet(b); } } catch (e) {} history.replaceState(null, '', location.pathname); }, 2500);
+  // "Paid" tapped on a bill alert while the app is open: pull in the change right away
+  try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'jpa-paid' && typeof refreshAll === 'function') refreshAll(); }); } catch (e) {}
   if (/[?&]brief=1/.test(location.search)) setTimeout(() => { try { openBriefing(); } catch (e) {} history.replaceState(null, '', location.pathname); }, 2500);
 
   /* ============ 4. SMARTER EMAIL ============ */

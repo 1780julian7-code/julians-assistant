@@ -2,6 +2,8 @@ import type { Config } from "@netlify/functions";
 import { store } from "../lib/common.mts";
 import { pushAll, subs } from "../lib/push.mts";
 import { gcal } from "../lib/google.mts";
+import { dueTomorrow, billAlert } from "../lib/billpay.mts";
+import { newPayToken } from "./alert.mts";
 
 // Every 5 minutes: send a phone notification for reminders and to-dos that come due.
 // (Ones already on Google Calendar alert through Calendar instead, so they're skipped.)
@@ -43,6 +45,7 @@ export default async () => {
     try { await pushAll({ title: d.title, body: d.body, url: "/", tag: d.key }); sent[d.key] = now; changed = true; } catch (e: any) { console.log("push failed", e?.message); }
   }
   try { if (await briefing(st, s)) changed = changed || false; } catch (e: any) { console.log("briefing failed", e?.message); }
+  try { await billEve(st, s); } catch (e: any) { console.log("bill alert failed", e?.message); }
   for (const k of Object.keys(sent)) if (now - sent[k] > 3 * 86400_000) { delete sent[k]; changed = true; }
   if (changed) await s.setJSON("push-sent", sent);
 };
@@ -85,6 +88,29 @@ async function briefing(st: any, s: any) {
   const body = briefingText(st, now.ymd, events, googleOff);
   await pushAll({ title: "☀️ Good morning, Julian", body: body.slice(0, 900), url: "/?brief=1", tag: "brief-" + now.ymd });
   await s.setJSON("brief-last", { ymd: now.ymd, body, at: Date.now() });
+  return true;
+}
+
+// ---- Evening bill alert: the evening before a bill is due (default 7:00 PM Central), one alert per bill ----
+// Each alert has a "Paid" button when the app itself would let you mark it paid (not autopay, not next month's bill).
+async function billEve(st: any, s: any) {
+  const cfg = st.billEve || {};
+  if (cfg.on === false) return false;
+  const [h, m] = String(cfg.time || "19:00").split(":").map(Number);
+  const at = (Number.isFinite(h) ? h : 19) * 60 + (m || 0);
+  const now = CT();
+  if (now.mins < at || now.mins > at + 30) return false;
+  const last: any = await s.get("bill-eve-last", { type: "json" });
+  if (last?.ymd === now.ymd) return false;
+  await s.setJSON("bill-eve-last", { ymd: now.ymd, at: Date.now() }); // once per evening, even if one alert fails
+  for (const b of dueTomorrow(st, now.ymd)) {
+    const a = billAlert(b, now.ymd);
+    const pay = a.payable ? await newPayToken(b.id, b.due) : undefined;
+    try {
+      await pushAll({ title: a.title, body: a.body, url: "/?bill=" + encodeURIComponent(b.id), tag: "bill:" + b.id + ":" + b.due,
+        ...(pay ? { pay, actions: [{ action: "paid", title: "✓ Paid" }] } : {}) });
+    } catch (e: any) { console.log("bill alert push failed", e?.message); }
+  }
   return true;
 }
 

@@ -14,7 +14,8 @@ export async function addSub(sub: any, device: string) {
   return list.length;
 }
 
-export async function pushAll(payload: { title?: string; body: string; url?: string; tag?: string }) {
+// actions: buttons on the alert (Android); pay: the one-time key behind a bill alert's "Paid" button
+export async function pushAll(payload: { title?: string; body: string; url?: string; tag?: string; actions?: { action: string; title: string }[]; pay?: string }) {
   const pub = Netlify.env.get("VAPID_PUBLIC_KEY"), priv = Netlify.env.get("VAPID_PRIVATE_KEY");
   if (!pub || !priv) throw new AppError("server_not_connected", "Notifications aren't set up", 409);
   webpush.setVapidDetails("mailto:" + (Netlify.env.get("VAPID_CONTACT") || "owner@example.com"), pub, priv);

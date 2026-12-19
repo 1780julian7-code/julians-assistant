@@ -16,7 +16,8 @@ and an AI assistant with voice. Installable on iPhone, iPad and Android.
   - `/api/ai` — the assistant (Julian's own Anthropic key)
   - `/api/bills/*`, `/api/mail/*` — bills from email and photos, inbox summary
   - `/api/oauth/google/:step` — Sign in with Google
-  - `reminders` — runs every 5 minutes: due reminders and the morning briefing to your phone
+  - `reminders` — runs every 5 minutes: due reminders, the morning briefing, and the bill alert the evening before a bill is due (7 PM by default, set in Setup)
+  - `/api/alert/paid` — the **Paid** button on a bill alert (Android). Each alert carries a one-time key for that one bill and due date (3 days), so it works without the passcode and can't pay any other bill or next month's bill
 - Everything needs the passcode (`APP_CODE`).
 
 ## If Gmail and Calendar go blank
