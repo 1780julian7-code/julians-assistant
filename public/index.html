@@ -28,7 +28,7 @@
 document.addEventListener('DOMContentLoaded',function(){var g=document.getElementById('chatBtn');if(!g||document.getElementById('dnBtn'))return;var b=document.createElement('button');b.className='gear';b.id='dnBtn';b.setAttribute('aria-label','Day or night');g.parentNode.insertBefore(b,g);
 b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var n={auto:'day',day:'night',night:'auto'}[m]||'auto';try{localStorage.setItem('jpa-dn',n)}catch(e){}document.body.classList.add('dnFade');dn();setTimeout(function(){document.body.classList.remove('dnFade')},700);if(window.toast)toast(n==='auto'?'🌗 Auto: day 7 AM, night 7 PM':n==='day'?'☀️ Day mode':'🌙 Night mode')};dn()})})()</script>
 
-<link rel="stylesheet" href="/polish.css?v=1">
+<link rel="stylesheet" href="/polish.css?v=2">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -130,19 +130,26 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
   <section class="view" id="v-bills">
     <div class="pagehead"><h1>Money</h1><p>Bills, spending and what’s due</p></div>
     <h2>Bills <button class="act" id="addBill">+ Add bill</button></h2>
-    <div class="stats" style="margin-bottom:10px">
-      <div class="stat"><div class="n" id="bMonth">$0</div><div class="l">Monthly total</div></div>
-      <div class="stat warn"><div class="n" id="bDue">$0</div><div class="l">Still due this month</div></div>
-      <div class="stat ok"><div class="n" id="bAuto">0</div><div class="l">On autopay</div></div>
-    </div>
-    <div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>Paid this month</span><span id="bProgT" style="color:var(--mute)"></span></div><div class="bar"><i id="bProg" style="width:0"></i></div></div>
-    <div class="card watchc" style="margin-bottom:10px;display:flex;align-items:center;gap:12px">
-      <div style="font-size:24px">⌚</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">Watch reminders</div><div id="watchTxt" style="font-size:12.5px;color:var(--mute);margin-top:2px">Buzz your Galaxy Watch before each bill is due</div><button class="act" id="watchMore" style="font-size:12.5px;margin-top:4px;color:#7aa2ff">All watch notifications ›</button></div>
-      <button class="sw" id="watchSw" role="switch" aria-checked="false"><i></i></button></div>
-    <div id="bBreak" style="margin-bottom:10px"></div>
     <div style="font-size:12.5px;color:var(--mute);margin:0 2px 8px">Tap any bill to pay, edit or delete it.</div>
     <div class="chips" id="billChips"></div>
     <div class="list" id="billList" style="margin-top:10px"></div>
+    <div id="moneyTools"></div>
+    <details class="mmore" id="moneyMore">
+      <summary><span class="mmt">More</span><small id="moneyMoreSub">Totals, payday planner, watch reminders and spending by category</small><span class="mmc" aria-hidden="true">›</span></summary>
+      <div class="mmbody">
+      <div class="stats" style="margin-bottom:10px">
+        <div class="stat"><div class="n" id="bMonth">$0</div><div class="l">Monthly total</div></div>
+        <div class="stat warn"><div class="n" id="bDue">$0</div><div class="l">Still due this month</div></div>
+        <div class="stat ok"><div class="n" id="bAuto">0</div><div class="l">On autopay</div></div>
+      </div>
+      <div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>Paid this month</span><span id="bProgT" style="color:var(--mute)"></span></div><div class="bar"><i id="bProg" style="width:0"></i></div></div>
+      <div id="moneyPay"></div>
+      <div class="card watchc" style="margin-bottom:10px;display:flex;align-items:center;gap:12px">
+        <div style="font-size:24px">⌚</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">Watch reminders</div><div id="watchTxt" style="font-size:12.5px;color:var(--mute);margin-top:2px">Buzz your Galaxy Watch before each bill is due</div><button class="act" id="watchMore" style="font-size:12.5px;margin-top:4px;color:#7aa2ff">All watch notifications ›</button></div>
+        <button class="sw" id="watchSw" role="switch" aria-checked="false"><i></i></button></div>
+      <div id="bBreak" style="margin-bottom:10px"></div>
+      </div>
+    </details>
     <div class="note">"Pay" opens the biller's own website or app so you pay there safely — your assistant never stores card or bank numbers. "Remind me" adds it to your Google Calendar so your phone alerts you.</div>
       <h2>Everyday spending <span class="fresh" id="spMonth"></span><button class="act" id="spBudget">Budget</button></h2>
     <div class="card" id="spCard"></div>

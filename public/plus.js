@@ -365,10 +365,17 @@
     if (!box) { box = document.createElement('div'); box.id = 'moneyPlus'; }
     const anchor = document.getElementById('pastDue_bills') || host.querySelector('.pagehead');
     if (anchor && box.previousElementSibling !== anchor) anchor.after(box);
-    box.innerHTML = `${weekCard()}<div class="xtools"><button class="xt" data-xt="photo"><span>📷</span>Scan a bill</button><button class="xt" data-xt="email"><span>📬</span>${scanning ? 'Checking…' : 'Check email'}</button><button class="xt" data-xt="hist"><span>🕘</span>History</button><button class="xt" data-xt="brief"><span>☀️</span>Briefing</button></div>${scanCard()}${paydayCard()}`;
+    // Order (Dec 19): past due, next 7 days, email updates, then the bill list. Tools sit under the list;
+    // totals, payday planner, watch reminders and the category chart are in the "More" section.
+    const tools = `<div class="xtools"><button class="xt" data-xt="photo"><span>📷</span>Scan a bill</button><button class="xt" data-xt="email"><span>📬</span>${scanning ? 'Checking…' : 'Check email'}</button><button class="xt" data-xt="hist"><span>🕘</span>History</button><button class="xt" data-xt="brief"><span>☀️</span>Briefing</button></div>`;
+    const toolHost = document.getElementById('moneyTools'), payHost = document.getElementById('moneyPay');
+    box.innerHTML = `${weekCard()}${toolHost ? '' : tools}${scanCard()}${payHost ? '' : paydayCard()}`;
+    if (toolHost) toolHost.innerHTML = tools;
+    if (payHost) payHost.innerHTML = paydayCard();
+    moneyMore();
     bindScan();
-    box.querySelectorAll('[data-xt]').forEach(b => b.onclick = () => { const k = b.dataset.xt; if (k === 'photo') scanBillPhoto(); else if (k === 'email') runScan(true); else if (k === 'hist') openBillHistory(); else openBriefing(); });
-    box.querySelectorAll('[data-payset]').forEach(b => b.onclick = paydaySheet);
+    host.querySelectorAll('[data-xt]').forEach(b => b.onclick = () => { const k = b.dataset.xt; if (k === 'photo') scanBillPhoto(); else if (k === 'email') runScan(true); else if (k === 'hist') openBillHistory(); else openBriefing(); });
+    host.querySelectorAll('[data-payset]').forEach(b => b.onclick = paydaySheet);
     // Today: small banner when email found updates
     const tg = document.querySelector('#v-today .tgrid');
     if (tg) {
@@ -379,6 +386,20 @@
     }
   }
   window.renderMoneyExtras = renderExtras;
+  // "More" on the Money page: closed by default, remembers if Julian leaves it open (this device only).
+  function moneyMore() {
+    const d = document.getElementById('moneyMore'); if (!d) return;
+    if (!d.dataset.b) {
+      d.dataset.b = 1;
+      try { if (localStorage.getItem('jpaMoneyMore') === '1') d.open = true; } catch (e) {}
+      d.addEventListener('toggle', () => { try { localStorage.setItem('jpaMoneyMore', d.open ? '1' : '0'); } catch (e) {} });
+    }
+    const sub = document.getElementById('moneyMoreSub'); if (!sub) return;
+    const due = document.getElementById('bDue'), parts = [];
+    if (due && due.textContent) parts.push(`${due.textContent} still due this month`);
+    if (S.payday?.next) { const p = paydays(1)[0]; if (p) parts.push(`next payday ${fmtDay(parseYmd(p))}`); }
+    sub.textContent = parts.length ? parts.join(' · ') + ' · planner, watch, chart' : 'Totals, payday planner, watch reminders and spending by category';
+  }
   // briefing link on the Today greeting
   function todayBrief() {
     const ck = document.querySelector('#v-today .tclock .tckb'); if (!ck || ck.querySelector('.brlink')) return;
