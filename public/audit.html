@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Style check</title>
+<style>body{font:13px/1.4 monospace;margin:8px}iframe{width:412px;height:915px;border:1px solid #999;display:inline-block}#out{white-space:pre-wrap}</style>
+</head><body>
+<div id="out">running…</div>
+<div id="frames"></div>
+<script>
+// PREVIEW ONLY: loads the old page (before/) and the new page side by side with the same sample data and clock,
+// then compares every computed style of every element (and ::before / ::after). Use ?mode=day|night&tab=today|bills|...
+const q = new URLSearchParams(location.search), out = document.getElementById('out');
+const T = new Date(); T.setHours(+(q.get('h') || 10), 30, 0, 0);
+const cases = q.get('all') ? ['day', 'night'].flatMap(m => ['today', 'bills', 'cal', 'life', 'home', 'mail'].map(t => [m, t])) : [[q.get('mode') || 'day', q.get('tab') || 'today']];
+const wait = +(q.get('wait') || 7000), report = [];
+let A, B, args;
+function next() {
+  if (A) { A.remove(); B.remove(); }
+  const c = cases.shift();
+  if (!c) { out.textContent = 'ALLDONE\n' + report.join('\n\n'); document.title = 'done'; return; }
+  args = 'mode=' + c[0] + '&tab=' + c[1] + '&t=' + T.getTime();
+  A = document.createElement('iframe'); B = document.createElement('iframe');
+  A.src = 'before/demo.html?' + args; B.src = 'demo.html?' + args;
+  document.getElementById('frames').append(A, B);
+  out.textContent = 'running ' + args;
+  setTimeout(() => { try { run(); } catch (e) { report.push('ERROR ' + args + ' ' + e); } if (!q.get('keep')) next(); else { out.textContent = report.join('\n'); document.title = 'done'; } }, wait);
+}
+next();
+function freeze(d) { try { d.getAnimations().forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e) {} }); } catch (e) {} }
+function run() {
+  const da = A.contentDocument, db = B.contentDocument;
+  freeze(da); freeze(db);
+  const ea = [da.documentElement, ...da.body.querySelectorAll('*')], eb = [db.documentElement, ...db.body.querySelectorAll('*')];
+  const lines = [];
+  lines.push('elements before ' + ea.length + ', after ' + eb.length);
+  const props = Array.from(B.contentWindow.getComputedStyle(db.documentElement));
+  let diffs = 0, shown = 0; const byProp = {};
+  const n = Math.min(ea.length, eb.length);
+  for (let i = 0; i < n; i++) {
+    const a = ea[i], b = eb[i];
+    if (a.tagName !== b.tagName || a.id !== b.id) { lines.push('STRUCTURE differs at #' + i + ' ' + a.tagName + '#' + a.id + ' vs ' + b.tagName + '#' + b.id); break; }
+    for (const ps of [null, '::before', '::after']) {
+      const ca = A.contentWindow.getComputedStyle(a, ps), cb = B.contentWindow.getComputedStyle(b, ps);
+      for (const p of props) {
+        const va = ca.getPropertyValue(p), vb = cb.getPropertyValue(p);
+        if (va !== vb) { diffs++; byProp[p] = (byProp[p] || 0) + 1; if (shown++ < 25) lines.push('DIFF ' + b.tagName.toLowerCase() + (b.id ? '#' + b.id : '') + (b.className && b.className.baseVal === undefined ? '.' + String(b.className).trim().split(/\s+/).join('.') : '') + (ps || '') + ' ' + p + ': ' + va.slice(0, 80) + '  ->  ' + vb.slice(0, 80)); }
+      }
+    }
+  }
+  lines.push('style differences: ' + diffs + (diffs ? '  by property: ' + JSON.stringify(byProp) : ''));
+  // which fonts the new page actually uses for visible text
+  const fam = {};
+  for (const el of eb) {
+    const hasText = Array.from(el.childNodes).some(c => c.nodeType === 3 && c.textContent.trim());
+    if (!hasText || !el.getClientRects().length) continue;
+    const cs = B.contentWindow.getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
+    const f = cs.fontFamily.split(',')[0].trim().replace(/["']/g, '') + ' ' + cs.fontWeight;
+    if (!fam[f]) fam[f] = [];
+    if (fam[f].length < 3) fam[f].push((el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : el.tagName.toLowerCase()) + ' "' + el.textContent.trim().slice(0, 20) + '"');
+  }
+  const allf = {};
+  for (const el of ea) { const f = A.contentWindow.getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/["']/g, ''); if (f !== 'Inter') { allf[f] = allf[f] || []; if (allf[f].length < 4) allf[f].push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : '') + (el.getClientRects().length ? '' : '(hidden)')); } }
+  lines.push('non-Inter first fonts on any element (old page): ' + JSON.stringify(allf));
+  lines.push('visible text fonts (new page): ' + JSON.stringify(fam));
+  const loaded = []; db.fonts.forEach(f => { if (f.status === 'loaded') loaded.push(f.family.replace(/["']/g, '') + ' ' + f.weight); });
+  lines.push('font files loaded (new page): ' + [...new Set(loaded)].join(', '));
+  const la = []; da.fonts.forEach(f => { if (f.status === 'loaded') la.push(f.family.replace(/["']/g, '') + ' ' + f.weight); });
+  lines.push('font files loaded (old page): ' + [...new Set(la)].join(', '));
+  report.push('RESULT ' + args + '\n' + lines.join('\n'));
+}
+</script>
+</body></html>
