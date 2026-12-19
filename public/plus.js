@@ -620,4 +620,92 @@
     try { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.getNotifications()).then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {}
   }
   clearBadge(); document.addEventListener('visibilitychange', () => { if (!document.hidden) clearBadge(); });
+
+  /* ============ Look and layout ideas (Dec 19) ============
+     1. Red count on the Money tab   2. Home screen shortcuts (manifest ?go= / ?add=)
+     4. "Next 2 weeks" on Money      5. Small glance tiles on Today (weather, to-dos, email, reminders)
+     Reads only: nothing here changes a bill, a payment or any saved data. */
+  // 1. Money tab: how many bills are past due or due within 3 days (same rule as the Paid buttons)
+  function billsNeedYou() { const t = today(); return (S.bills || []).filter(b => b && !b.done && b.due && canPay(b) && b.lastPaid !== t && daysUntil(fixYmd(b.due)) <= 3); }
+  function renderTabCount() {
+    const btn = document.querySelector('nav.tabs [data-go="bills"]'); if (!btn) return;
+    const list = billsNeedYou(), n = list.length, late = list.filter(b => fixYmd(b.due) < today()).length;
+    let el = btn.querySelector('.tcount');
+    if (!n) { if (el) el.remove(); btn.removeAttribute('aria-label'); return; }
+    if (!el) { el = document.createElement('span'); el.className = 'tcount'; el.setAttribute('aria-hidden', 'true'); (btn.querySelector('.e') || btn).appendChild(el); }
+    el.textContent = n > 9 ? '9+' : String(n);
+    btn.setAttribute('aria-label', `Money, ${n} bill${n > 1 ? 's' : ''} ${late ? 'past due or due soon' : 'due soon'}`);
+  }
+  // 2. Home screen shortcuts: long-press the app icon → Money, Add a bill, Calendar, Add a to-do
+  (function shortcuts() {
+    const m = location.search.match(/[?&](go|add)=([a-z]+)/); if (!m) return;
+    const run = () => {
+      try {
+        if (m[1] === 'go') { if (ORDER.includes(m[2])) go(m[2]); }
+        else if (m[2] === 'bill') { go('bills'); const b = document.getElementById('addBill'); if (b) b.click(); }
+        else if (m[2] === 'todo') { go('today'); const i = document.getElementById('todoIn'); if (i) { i.scrollIntoView({ block: 'center' }); setTimeout(() => i.focus(), 300); } }
+      } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+    };
+    let n = 0; const wait = () => { if (document.documentElement.classList.contains('locked') && n++ < 600) return setTimeout(wait, 300); setTimeout(run, 500); };
+    setTimeout(wait, 1200);
+  })();
+  // 4. Next 2 weeks on Money: paydays and bills in date order, with what's left after each one
+  function twoWeeks() {
+    const t = today(), e = parseYmd(t); e.setDate(e.getDate() + 15); const end = ymd(e);
+    const items = occurrences(t, end).map(x => ({ d: x.d, kind: 'bill', b: x.b, amt: Number(x.b.amount) || 0, late: x.d < t }));
+    const p = S.payday && S.payday.next ? S.payday : null, pamt = p ? Number(p.amount) || 0 : 0;
+    const r = p ? payLeft() : null, paidToday = !!(r && r.start === t);
+    if (p) paydays(3).filter(d => d < end && !(paidToday && d === t)).forEach(d => items.push({ d, kind: 'pay', amt: pamt }));
+    items.sort((a, c) => a.d.localeCompare(c.d) || (a.kind === 'pay' ? -1 : 1));
+    const bal = !!(r && pamt);
+    let left = bal ? r.amt - r.paid - r.spent : 0;
+    items.forEach(x => { if (bal) { left += x.kind === 'pay' ? x.amt : -x.amt; x.left = left; } });
+    return { items, end, bal, start: bal ? r.amt - r.paid - r.spent : null, p, pamt, paidToday };
+  }
+  function renderTwoWeeks() {
+    const host = document.getElementById('moneyTwo'); if (!host) return;
+    const w = twoWeeks(), last = parseYmd(w.end); last.setDate(last.getDate() - 1);
+    const dd = d => { const x = parseYmd(d); return `<span class="twd"><small>${esc(x.toLocaleDateString(undefined, { weekday: 'short' }))}</small><b>${x.getDate()}</b></span>`; };
+    const lf = v => { const n = Math.round(v); return `<span class="twl${n < 0 ? ' neg' : ''}">${n < 0 ? money(-n) + ' short' : money(n) + ' left'}</span>`; };
+    const rows = w.items.map(x => x.kind === 'pay'
+      ? `<div class="twr pay">${dd(x.d)}<span class="twn">Payday<small>${x.d === today() ? 'today' : 'paycheck'}</small></span><span class="twa">${x.amt ? '+' + money(Math.round(x.amt)) : ''}</span>${w.bal ? lf(x.left) : ''}</div>`
+      : `<button class="twr bill${x.late ? ' late' : ''}" data-bill="${esc(x.b.id)}">${dd(x.d)}<span class="twn">${esc(x.b.name)}<small>${x.late ? 'past due' : x.b.autopay ? 'autopay' : x.d === today() ? 'due today' : 'bill'}</small></span><span class="twa">−${money(x.amt)}</span>${w.bal ? lf(x.left) : ''}</button>`).join('');
+    const foot = !w.p ? `<div class="twf">Set up payday to see your paychecks here too.<button class="btn sm" data-payset>Set up payday</button></div>`
+      : !w.pamt ? `<div class="twf">Add your take-home pay to see what’s left after each one.<button class="btn sm" data-payset>Add take-home pay</button></div>` : '';
+    host.innerHTML = `<div class="xcard tw2"><div class="xhead"><b>📈 Next 2 weeks</b><span class="twh">through ${esc(fmtDay(last))}</span></div>
+      ${w.bal ? `<div class="twnow"><span>${w.paidToday ? 'Left from today’s paycheck' : 'Left from this paycheck'}</span>${lf(w.start)}</div>` : ''}
+      ${rows || '<div class="twe">No bills or paydays in the next 2 weeks.</div>'}${foot}</div>`;
+    host.querySelectorAll('[data-payset]').forEach(b => b.onclick = paydaySheet);
+  }
+  // 5. Glance tiles on Today: four small boxes, two to a row; weather opens its details
+  function renderGlance() {
+    const g = document.querySelector('#v-today .tgrid'); if (!g) return;
+    let el = g.querySelector(':scope>.tglance');
+    if (!el) {
+      el = document.createElement('div'); el.className = 'tl tglance w4';
+      const pay = g.querySelector(':scope>.tpay'); if (pay) pay.after(el); else g.appendChild(el);
+      el.addEventListener('click', e => {
+        const k = e.target.closest('[data-gl]'); if (!k) return; const v = k.dataset.gl;
+        if (v === 'wx') { const w = document.getElementById('wx'); if (w) w.click(); }
+        else if (v === 'mail') { const u = document.getElementById('unreadStat'); if (u) u.click(); }
+        else { const t = document.getElementById(v === 'todo' ? 'todoForm' : 'remList'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      });
+    }
+    const wn = (typeof wxNow !== 'undefined' && wxNow) || null;
+    const night = wn && wn.sunset_at && (new Date() > new Date(wn.sunset_at) || new Date() < new Date(wn.sunrise_at));
+    const todos = (S.todos || []).filter(x => !x.done).length;
+    const unread = ((document.getElementById('sUnread') || {}).textContent || '').trim();
+    const rem = ((document.getElementById('sRem') || {}).textContent || '0').trim();
+    const box = (k, ic, n, l) => `<button class="gbox" data-gl="${k}"><span class="gic">${ic}</span><span class="gn">${esc(n)}</span><span class="gl">${esc(l)}</span></button>`;
+    el.innerHTML = box('wx', wn ? wxIcon(wn.current_condition, night) : '🌤️', wn ? `${wn.current_temp_fahrenheit ?? '–'}°` : '–', wn ? (wn.current_condition || 'Weather') : 'Weather')
+      + box('todo', '✅', String(todos), todos === 1 ? 'to-do left' : 'to-dos left')
+      + box('mail', '✉️', /^\d+$/.test(unread) ? unread : '–', unread === '1' ? 'unread email' : 'unread emails')
+      + box('rem', '⏰', rem, rem === '1' ? 'reminder today' : 'reminders today');
+    document.documentElement.classList.add('glance');
+  }
+  function renderLook() { try { renderTabCount(); } catch (e) {} try { renderGlance(); } catch (e) {} try { renderTwoWeeks(); } catch (e) {} }
+  wrapF('renderAll', renderLook); wrapF('renderToday', renderLook); wrapF('renderBills', renderLook); wrapF('renderWx', renderLook);
+  setTimeout(renderLook, 1000); setInterval(renderLook, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderLook(); });
 })();

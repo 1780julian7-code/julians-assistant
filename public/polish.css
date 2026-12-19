@@ -193,3 +193,52 @@ html.night .bl.bad{background:rgba(255,77,90,.14)!important;border-color:rgba(25
 html.night .bl.warn{background:rgba(255,196,77,.12)!important;border-color:rgba(255,206,110,.5)!important}html.night .bl.warn b{color:#ffd37a!important}
 html.night .bl.ok{background:rgba(46,204,143,.12)!important;border-color:rgba(110,231,183,.45)!important}html.night .bl.ok b{color:#6ee7b7!important}
 html:not(.night) .bl{color:#0f172a}html:not(.night) .bl div{color:#475569}
+
+/* ===== Look and layout ideas (Dec 19): Money tab count, glance tiles on Today, next 2 weeks on Money ===== */
+/* red count on the Money tab */
+html.simple.simple body nav.tabs button .e{position:relative;overflow:visible!important}
+html.simple.simple body nav.tabs .tcount{position:absolute;top:-7px;right:-12px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#e11d2e;color:#fff;-webkit-text-fill-color:#fff;
+  font:800 11px/18px Inter,sans-serif;letter-spacing:0;text-align:center;box-shadow:0 0 0 2px #1d4ed8;pointer-events:none;animation:tcPop .45s cubic-bezier(.2,1.4,.4,1) both}
+html.simple.simple.night body nav.tabs .tcount{box-shadow:0 0 0 2px #101a42}
+@keyframes tcPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){html.simple.simple body nav.tabs .tcount{animation:none!important}}
+/* glance tiles: weather, to-dos, email, reminders, two to a row (the big weather card folds into its box) */
+html.simple.simple body .tgrid>.tglance{order:1;grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important}
+html.simple.simple body .tgrid>.tglance::before,html.simple.simple body .tgrid>.tglance::after{display:none!important}
+html.simple.simple.glance body .tgrid>.twx{display:none!important}
+html.simple.simple body .tglance .gbox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:12px;border-radius:18px;
+  background:var(--pcard);border:1px solid var(--pline);box-shadow:var(--pshadow);color:var(--ptext);font:inherit;cursor:pointer;min-width:0;margin:0}
+html.simple.simple body .tglance .gic{grid-row:1/3;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--pcard2);font-size:21px;line-height:1}
+html.simple.simple body .tglance .gn{font:800 22px/1.1 Inter,sans-serif;letter-spacing:-.01em;color:var(--ptext);-webkit-text-fill-color:var(--ptext);align-self:end}
+html.simple.simple body .tglance .gl{font:600 12.5px/1.3 Inter,sans-serif;color:var(--pmute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}
+html.simple.simple body .tglance .gbox:active{transform:scale(.97)}
+/* next 2 weeks on Money */
+html.simple.simple body #moneyTwo:empty{display:none}
+html.simple.simple body #moneyTwo .tw2{margin:14px 0 12px}
+html.simple.simple body .tw2 .xhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+html.simple.simple body .tw2 .twh{font:500 12.5px Inter,sans-serif;color:var(--pmute)}
+html.simple.simple body .tw2 .twnow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:10px 0 4px;border-radius:14px;background:var(--pcard2);font:600 14px Inter,sans-serif;color:var(--ptext)}
+html.simple.simple body .tw2 .twnow .twl{font:800 16px Inter,sans-serif;color:var(--ptext)}
+html.simple.simple body .tw2 .twr{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"d n a" "d n l";column-gap:12px;row-gap:1px;align-items:center;width:100%;box-sizing:border-box;
+  text-align:left;padding:10px 2px;margin:0;border:0;border-top:1px solid var(--pline);border-radius:0;background:none;box-shadow:none;color:var(--ptext);font:inherit}
+html.simple.simple body .tw2 .twnow+.twr,html.simple.simple body .tw2 .xhead+.twr{border-top:0}
+html.simple.simple body .tw2 button.twr{cursor:pointer}
+html.simple.simple body .tw2 .twd{grid-area:d;display:flex;flex-direction:column;align-items:center;padding:5px 0;border-radius:11px;background:var(--pcard2);line-height:1.1}
+html.simple.simple body .tw2 .twd small{font:700 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--plab)}
+html.simple.simple body .tw2 .twd b{font:800 17px Inter,sans-serif;color:var(--ptext)}
+html.simple.simple body .tw2 .twn{grid-area:n;font:600 15px/1.25 Inter,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.simple.simple body .tw2 .twn small{display:block;font:500 12.5px Inter,sans-serif;color:var(--pmute)}
+html.simple.simple body .tw2 .twa{grid-area:a;text-align:right;font:700 15px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ptext)}
+html.simple.simple body .tw2 .twr .twl{grid-area:l;text-align:right;font:600 12.5px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--pmute)}
+html.simple.simple body .tw2 .twl.neg{color:var(--pr)!important}
+html.simple.simple body .tw2 .twr.pay .twd{background:var(--pb)}
+html.simple.simple body .tw2 .twr.pay .twd small,html.simple.simple body .tw2 .twr.pay .twd b{color:#fff}
+html.simple.simple body .tw2 .twr.pay .twa,html.simple.simple body .tw2 .twr.pay .twn{color:var(--pb)}
+html.simple.simple body .tw2 .twr.late .twn small{color:var(--pr);font-weight:700}
+html.simple.simple body .tw2 .twf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:10px;border-top:1px solid var(--pline);font:500 13px/1.4 Inter,sans-serif;color:var(--pmute)}
+html.simple.simple body .tw2 .twf .btn{flex:none}
+html.simple.simple body .tw2 .twe{padding:10px 0;font:500 13.5px Inter,sans-serif;color:var(--pmute)}
+html.simple.simple.night body .tw2 .twl.neg{color:#ff6b76!important}
+html.simple.simple.night body .tw2 .twr.pay .twa,html.simple.simple.night body .tw2 .twr.pay .twn{color:#8fb0ff}
+html.simple.simple.night body .tw2 .twr.pay .twd{background:#2f6bff}
+html.simple.simple.night body .tw2 .twr.late .twn small{color:#ff6b76}

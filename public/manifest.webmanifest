@@ -8,10 +8,83 @@
   "orientation": "any",
   "background_color": "#02050d",
   "theme_color": "#02050d",
-  "categories": ["productivity", "lifestyle", "finance"],
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "finance"
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Money",
+      "short_name": "Money",
+      "description": "Open your bills",
+      "url": "/?go=bills",
+      "icons": [
+        {
+          "src": "/icons/sc-money.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Add a bill",
+      "short_name": "Add bill",
+      "description": "Add a new bill",
+      "url": "/?add=bill",
+      "icons": [
+        {
+          "src": "/icons/sc-addbill.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Calendar",
+      "short_name": "Calendar",
+      "description": "Open your calendar",
+      "url": "/?go=cal",
+      "icons": [
+        {
+          "src": "/icons/sc-cal.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Add a to-do",
+      "short_name": "To-do",
+      "description": "Add a to-do",
+      "url": "/?add=todo",
+      "icons": [
+        {
+          "src": "/icons/sc-todo.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
