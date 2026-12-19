@@ -4,9 +4,9 @@
 import { buildRecap, prevMonth, nextMonth, monthKeyOf } from './recap-core.js';
 
 const CSS = `
-.trecap .rcl{font-size:14px;line-height:1.45;margin-top:4px}
-.trecap .rcl b{font-weight:700}
-.trecap .rcbad{color:var(--bad,#ff6a6f);font-weight:600}
+.rcl{font-size:14px;line-height:1.45;margin-top:4px}
+.rcl b{font-weight:700}
+.rcbad{color:var(--bad,#ff6a6f);font-weight:600}
 .trecap .rcbtns{display:flex;gap:8px;margin-top:10px}
 .rcbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border-radius:16px;border:1px solid var(--pline,var(--line,rgba(127,127,127,.25)));background:var(--pcard,var(--panel,rgba(127,127,127,.08)));box-shadow:var(--pshadow,none);color:inherit;font:inherit;cursor:pointer}
 .rcbtn .rci{font-size:22px}.rcbtn b{display:block;font-size:14px}.rcbtn small{display:block;font-size:12.5px;color:var(--mute)}.rcbtn .chev{margin-left:auto;color:var(--mute)}
