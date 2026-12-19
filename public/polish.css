@@ -184,3 +184,12 @@ html.simple.simple body .mmore .mmt{color:var(--ptext)!important;font:800 16px I
 html.simple.simple body .mmore>summary small,html.simple.simple body .mmore .mmc{color:var(--pmute)!important}
 html.simple.simple body .mmore .mmc{color:var(--plab)!important}
 html.simple.simple body .mmore .mmbody .card,html.simple.simple body .mmore .mmbody .xcard,html.simple.simple body .mmore .mmbody .stat{box-shadow:none!important;background:var(--pcard2)!important}
+
+/* Briefing box at night: the line boxes had light backgrounds with light text, so the words couldn't be seen */
+html.night .bl{background:rgba(140,170,255,.10)!important;border-color:rgba(140,170,255,.28)!important;color:var(--ptext,#e8eeff)!important}
+html.night .bl b{color:var(--ptext,#fff)!important}
+html.night .bl div{color:var(--pmute,#b8c4e6)!important}
+html.night .bl.bad{background:rgba(255,77,90,.14)!important;border-color:rgba(255,138,147,.55)!important}html.night .bl.bad b{color:#ff8a93!important}
+html.night .bl.warn{background:rgba(255,196,77,.12)!important;border-color:rgba(255,206,110,.5)!important}html.night .bl.warn b{color:#ffd37a!important}
+html.night .bl.ok{background:rgba(46,204,143,.12)!important;border-color:rgba(110,231,183,.45)!important}html.night .bl.ok b{color:#6ee7b7!important}
+html:not(.night) .bl{color:#0f172a}html:not(.night) .bl div{color:#475569}
