@@ -1,0 +1,126 @@
+/* PREVIEW ONLY (not for the live app): shows the app with made-up sample data, so its look can be checked
+   without the passcode. Nothing here reaches the server: every /api call is answered on this page,
+   and this page's saved data is kept apart from the real app's. Open demo.html (add ?mode=night or ?mode=day). */
+(function () {
+  'use strict';
+  const q0 = new URLSearchParams(location.search);
+  if (q0.get('frame')) { // phone-sized frame: 412 x 915, like an Android phone
+    q0.delete('frame'); const fh = +q0.get('h') || 915; q0.delete('h');
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.style.cssText = 'margin:0;display:grid;place-items:start center;background:' + (q0.get('mode') === 'night' ? '#060b1c' : '#eef3ff');
+      const f = document.createElement('iframe'); f.src = 'demo.html?' + q0; f.style.cssText = 'width:412px;height:' + fh + 'px;border:0;background:#fff';
+      document.body.appendChild(f);
+    });
+    return;
+  }
+  // keep this page's storage apart from the real app's
+  const P = 'demo:';
+  const S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+  S.getItem = function (k) { return g.call(this, P + k); };
+  S.setItem = function (k, v) { return s.call(this, P + k, v); };
+  S.removeItem = function (k) { return r.call(this, P + k); };
+  const q = new URLSearchParams(location.search);
+  localStorage.setItem('jpa-code', 'DEMO');
+  localStorage.setItem('jpa-dn', q.get('mode') === 'night' ? 'night' : q.get('mode') === 'day' ? 'day' : 'auto');
+  localStorage.removeItem('homebase');
+  try { sessionStorage.setItem('hudBooted', '1'); } catch (e) {}
+  localStorage.setItem('jpaMoneyMore', q.get('more') === '1' ? '1' : '0');
+  if (navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.resolve({});
+  try { window.Notification && Object.defineProperty(Notification, 'permission', { get: () => 'default' }); } catch (e) {}
+
+  const pad = n => String(n).padStart(2, '0');
+  const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const at = (n, h, m = 0) => `${day(n)}T${pad(h)}:${pad(m)}:00`;
+  const iso = (n, h, m = 0) => new Date(at(n, h, m)).toISOString();
+  const state = {
+    bills: [
+      { id: 'b1', name: 'Car insurance', amount: 142, due: day(-2), freq: 'monthly', cat: 'Insurance', autopay: false, history: [] },
+      { id: 'b2', name: 'Rent', amount: 1450, due: day(3), freq: 'monthly', cat: 'Housing', autopay: false, history: [] },
+      { id: 'b3', name: 'Electric', amount: 128.4, due: day(6), freq: 'monthly', cat: 'Utilities', autopay: true, history: [] },
+      { id: 'b4', name: 'Phone', amount: 85, due: day(12), freq: 'monthly', cat: 'Phone/Internet', autopay: true, history: [] },
+      { id: 'b5', name: 'Car payment', amount: 389, due: day(18), freq: 'monthly', cat: 'Car', autopay: false, history: [] },
+      { id: 'b6', name: 'Streaming', amount: 15.49, due: day(21), freq: 'monthly', cat: 'Subscriptions', autopay: true, history: [] },
+      { id: 'b7', name: 'Internet', amount: 70, due: day(33), lastPaid: day(-4), freq: 'monthly', cat: 'Phone/Internet', autopay: false, history: [{ date: day(-4), amount: 70 }] },
+    ],
+    todos: [
+      { id: 't1', text: 'Pick up dry cleaning', done: false },
+      { id: 't2', text: 'Call about the car insurance', done: false },
+      { id: 't3', text: 'Buy printer ink', done: true },
+    ],
+    reminders: [
+      { id: 'r1', text: 'Take out the trash', at: iso(0, 19, 0), repeat: 'weekly' },
+      { id: 'r2', text: 'Oil change', at: iso(3, 10, 0), repeat: 'none' },
+    ],
+    notes: [{ id: 'n1', title: 'Grocery ideas', body: 'Chicken, rice, salad', at: Date.now() }],
+    spend: [
+      { id: 's1', amt: 42.1, cat: 'Groceries', note: 'Groceries', date: day(-1) },
+      { id: 's2', amt: 38, cat: 'Gas', note: 'Gas', date: day(-2) },
+      { id: 's3', amt: 16.5, cat: 'Food', note: 'Lunch', date: day(0) },
+      { id: 's4', amt: 24, cat: 'Fun', note: 'Movie', date: day(-4) },
+    ],
+    budget: 600, payday: { freq: 'biweekly', next: day(5), amount: 2200 }, events: [], devices: [], routines: [], shop: [], dates: [], habits: [], meals: {},
+    wxLoc: { name: 'Dallas, TX', latitude: 32.78, longitude: -96.8 }, lastScan: Date.now(), rev: Date.now(), dev: 'demo',
+  };
+  const ev = (id, n, h, m, len, summary, location) => ({ id, summary, location, status: 'confirmed', start: { dateTime: at(n, h, m) }, end: { dateTime: at(n, h + len, m) } });
+  const events = [
+    ev('e1', 0, 8, 30, 1, 'Morning walk'),
+    ev('e2', 0, 12, 0, 1, 'Lunch with Mom', 'Main Street Cafe'),
+    ev('e3', 0, 16, 30, 1, 'Dentist appointment', 'Smile Dental'),
+    ev('e4', 1, 10, 0, 2, 'Church'),
+    ev('e5', 1, 15, 0, 1, 'Grocery run'),
+    ev('e6', 4, 18, 0, 2, 'Birthday dinner'),
+  ];
+  const threads = [
+    { id: 'm1', subject: 'Your electric bill is ready', snippet: 'Your statement for this month is available. Amount due $128.40.', from: 'City Power <bills@example.com>', date: iso(0, 7, 12), labelIds: ['INBOX', 'UNREAD'] },
+    { id: 'm2', subject: 'Your package arrives today', snippet: 'Your order is out for delivery and should arrive by 8 PM.', from: 'Shop Orders <orders@example.com>', date: iso(0, 6, 40), labelIds: ['INBOX', 'UNREAD'] },
+    { id: 'm3', subject: 'Dinner Saturday?', snippet: 'Are we still on for the birthday dinner this weekend?', from: 'Sam Rivera <sam@example.com>', date: iso(-1, 19, 5), labelIds: ['INBOX'] },
+  ];
+  const summary = { at: Date.now(), summary: 'Your electric bill is ready and due next week. A package arrives today, and Sam asked about Saturday’s dinner.',
+    important: [
+      { threadId: 'm1', subject: 'Your electric bill is ready', from: 'City Power <bills@example.com>', why: 'Bill of $128.40 due next week' },
+      { threadId: 'm2', subject: 'Your package arrives today', from: 'Shop Orders <orders@example.com>', why: 'Delivery expected by 8 PM' },
+      { threadId: 'm3', subject: 'Dinner Saturday?', from: 'Sam Rivera <sam@example.com>', why: 'Waiting on your answer' },
+    ], skip: 9 };
+  const out = p => ({ content: [{ type: 'text', text: JSON.stringify(p) }], payload: p });
+  function answer(path, opt) {
+    const m = (opt && opt.method) || 'GET';
+    let body = {}; try { body = opt && opt.body ? JSON.parse(opt.body) : {}; } catch (e) {}
+    if (path === '/api/status') return { google: { ready: true, connected: true, email: 'sample@example.com' }, push: { ready: true, devices: ['Android phone'], key: '' }, ai: true };
+    if (path.startsWith('/api/doc/')) return m === 'GET' ? { data: path.endsWith('/state') ? state : null } : { ok: true };
+    if (path === '/api/mcp') {
+      const t = body.tool;
+      if (t === 'list_events') return out({ events });
+      if (t === 'search_threads') return out({ threads, resultCountEstimate: 2 });
+      if (t === 'get_thread') return out({ id: body.args && body.args.threadId, messages: [threads[0]] });
+      return out({ ok: true });
+    }
+    if (path === '/api/mail/summary') return summary;
+    if (path === '/api/bills/scan') return { found: [], checked: 0 };
+    if (path === '/api/ai') return { text: '{"reply":"This is the preview with sample data.","actions":[]}' };
+    return { ok: true };
+  }
+  const realFetch = window.fetch.bind(window);
+  window.fetch = function (input, opt) {
+    const u = new URL(typeof input === 'string' ? input : input.url, location.href);
+    if (u.origin === location.origin && u.pathname.startsWith('/api/')) {
+      return new Promise(res => setTimeout(() => res(new Response(JSON.stringify(answer(u.pathname, opt)), { status: 200, headers: { 'content-type': 'application/json' } })), 120));
+    }
+    if (u.hostname === 'api.open-meteo.com') { // sample weather
+      const d = [0, 1, 2].map(day);
+      const wx = { current: { temperature_2m: 58, relative_humidity_2m: 52, weather_code: 2, wind_speed_10m: 9, wind_direction_10m: 200, is_day: 1, uv_index: 3 },
+        daily: { time: d, weather_code: [2, 1, 61], temperature_2m_max: [64, 68, 59], temperature_2m_min: [44, 47, 50], sunrise: d.map(x => x + 'T07:24'), sunset: d.map(x => x + 'T17:26'), wind_speed_10m_max: [12, 10, 15], uv_index_max: [3, 4, 2] } };
+      return Promise.resolve(new Response(JSON.stringify(wx), { status: 200, headers: { 'content-type': 'application/json' } }));
+    }
+    return realFetch(input, opt);
+  };
+  const tab = q.get('tab');
+  if (tab) { const go = () => { const b = document.querySelector(`nav.tabs [data-go="${tab}"]`); if (b) b.click(); else setTimeout(go, 300); }; setTimeout(go, 1500); }
+  if (q.get('at')) setTimeout(function go() { const el = document.getElementById(q.get('at')); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo(0, y); } else setTimeout(go, 300); }, 3200);
+  if (q.get('still') === '1') { const mm = window.matchMedia.bind(window); window.matchMedia = m => /reduced-motion/.test(m) ? { matches: true, media: m, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(m); }
+  // load the real app page with all of the above in place
+  // works at the site root and in a sub-folder (a static copy of the repo), so file paths are made relative
+  realFetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
+    html = html.replace('<head>', '<head><meta name="robots" content="noindex">').replace(/(src|href)="\/(?!\/)/g, '$1="./');
+    document.open(); document.write(html); document.close();
+  });
+})();
