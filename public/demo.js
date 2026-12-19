@@ -104,8 +104,16 @@
     if (u.origin === location.origin && u.pathname.startsWith('/api/')) {
       return new Promise(res => setTimeout(() => res(new Response(JSON.stringify(answer(u.pathname, opt)), { status: 200, headers: { 'content-type': 'application/json' } })), 120));
     }
+    if (u.hostname === 'api.open-meteo.com') { // sample weather
+      const d = [0, 1, 2].map(day);
+      const wx = { current: { temperature_2m: 58, relative_humidity_2m: 52, weather_code: 2, wind_speed_10m: 9, wind_direction_10m: 200, is_day: 1, uv_index: 3 },
+        daily: { time: d, weather_code: [2, 1, 61], temperature_2m_max: [64, 68, 59], temperature_2m_min: [44, 47, 50], sunrise: d.map(x => x + 'T07:24'), sunset: d.map(x => x + 'T17:26'), wind_speed_10m_max: [12, 10, 15], uv_index_max: [3, 4, 2] } };
+      return Promise.resolve(new Response(JSON.stringify(wx), { status: 200, headers: { 'content-type': 'application/json' } }));
+    }
     return realFetch(input, opt);
   };
+  const tab = q.get('tab');
+  if (tab) { const go = () => { const b = document.querySelector(`nav.tabs [data-go="${tab}"]`); if (b) b.click(); else setTimeout(go, 300); }; setTimeout(go, 1500); }
   // load the real app page with all of the above in place
   // works at the site root and in a sub-folder (a static copy of the repo), so file paths are made relative
   realFetch('index.html', { cache: 'no-store' }).then(r => r.text()).then(html => {
