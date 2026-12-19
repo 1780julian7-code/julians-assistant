@@ -167,3 +167,20 @@ html.simple.simple.night body .todo{background:var(--pcard2)!important}
 /* small fixes */
 html.simple.simple body .twx .tlab{justify-content:flex-start!important;gap:4px}
 html.simple.simple body header.top .live i{width:9px!important;height:9px!important;border-radius:50%!important;background:#4ade80!important;box-shadow:0 0 0 3px rgba(74,222,128,.25),0 0 10px rgba(74,222,128,.8)!important}
+
+/* Money page "More" section (Dec 19): bills come first; totals, payday planner, watch reminders and chart open from here */
+.mmore{margin:14px 0 12px;border:1px solid var(--line,#e3e8ef);border-radius:16px;background:var(--panel,#fff)}
+.mmore>summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:14px 16px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.mmore>summary::-webkit-details-marker{display:none}
+.mmore .mmt{font-weight:700;font-size:15px}
+.mmore .mmc{grid-row:1/3;grid-column:2;font-size:22px;line-height:1;transition:transform .2s ease;color:var(--mute,#64748b)}
+.mmore[open] .mmc{transform:rotate(90deg)}
+.mmore>summary small{grid-column:1;font-size:12.5px;color:var(--mute,#64748b);line-height:1.35}
+.mmore .mmbody{padding:0 12px 4px}
+.mmore .mmbody>.stats{margin-top:2px}
+#moneyTools .xtools{margin:14px 0 0}
+html.simple.simple body .mmore{background:var(--pcard)!important;border:1px solid var(--pline)!important;border-radius:var(--pr-card)!important;box-shadow:var(--pshadow)!important;color:var(--ptext)!important}
+html.simple.simple body .mmore .mmt{color:var(--ptext)!important;font:800 16px Inter,sans-serif!important;letter-spacing:-.01em}
+html.simple.simple body .mmore>summary small,html.simple.simple body .mmore .mmc{color:var(--pmute)!important}
+html.simple.simple body .mmore .mmc{color:var(--plab)!important}
+html.simple.simple body .mmore .mmbody .card,html.simple.simple body .mmore .mmbody .xcard,html.simple.simple body .mmore .mmbody .stat{box-shadow:none!important;background:var(--pcard2)!important}
