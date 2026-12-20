@@ -50,6 +50,8 @@ export default async () => {
   try { if (await briefing(st, s)) changed = changed || false; } catch (e: any) { console.log("briefing failed", e?.message); }
   try { await weekAhead(st, s); } catch (e: any) { console.log("week ahead failed", e?.message); }
   try { await billEve(st, s); } catch (e: any) { console.log("bill alert failed", e?.message); }
+  try { await dateHeadsUp(st, s); } catch (e: any) { console.log("date heads-up failed", e?.message); }
+  try { await habitNudge(st, s); } catch (e: any) { console.log("habit nudge failed", e?.message); }
   try { await monthlyRecap(st, s); } catch (e: any) { console.log("monthly recap failed", e?.message); }
   for (const k of Object.keys(sent)) if (now - sent[k] > 3 * 86400_000) { delete sent[k]; changed = true; }
   if (changed) await s.setJSON("push-sent", sent);
@@ -64,7 +66,7 @@ const money = (n: number) => "$" + (Math.round((Number(n) || 0) * 100) / 100).to
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 86400_000);
 const wk = (ymd: string) => new Date(ymd + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 
-export function briefingText(st: any, today: string, events: any[] = [], googleOff = false, finds = 0) {
+export function briefingText(st: any, today: string, events: any[] = [], googleOff = false, finds = 0, wx: any = null) {
   const bills = (st.bills || []).filter((b: any) => !b.done && b.due);
   const late = bills.filter((b: any) => b.due < today).sort((a: any, b: any) => a.due.localeCompare(b.due));
   const soon = bills.filter((b: any) => b.due >= today && dayDiff(b.due, today) <= 3).sort((a: any, b: any) => a.due.localeCompare(b.due));
@@ -75,8 +77,42 @@ export function briefingText(st: any, today: string, events: any[] = [], googleO
   if (ev.length) parts.push(`🗓️ Today: ${ev.join(", ")}`);
   if (finds > 0) parts.push(`📬 ${finds} bill update${finds > 1 ? "s" : ""} found in your email, waiting on Money`);
   if (googleOff) parts.push("📧 Gmail and Calendar are disconnected. Open the app and tap Reconnect Google");
-  if (!parts.length) parts.push("✅ Nothing due and nothing past due. Have a good day!");
+  if (!parts.length) parts.push("✅ Nothing due and nothing past due");
+  // Your own day: to-dos, tonight's dinner, weather
+  const td = todoLine(st, today); if (td) parts.push(td);
+  const meal = (st.meals || {})[today];
+  if (meal && meal.name) parts.push(`🍽️ Dinner tonight: ${meal.name}`);
+  if (wx) parts.unshift(`${wx.icon} ${wx.text}`);
   return parts.join(" · ");
+}
+
+// Open to-dos for the morning alert: ones with a reminder today first, then the newest, up to 3 by name
+export function todoLine(st: any, today: string) {
+  const open = (st.todos || []).filter((t: any) => t && !t.done && t.text);
+  if (!open.length) return "";
+  const todayDue = open.filter((t: any) => t.remindAt && ymdCT(new Date(t.remindAt)) <= today);
+  const pick = [...todayDue, ...open.filter((t: any) => !todayDue.includes(t))].slice(0, 3).map((t: any) => String(t.text).slice(0, 40));
+  const more = open.length - pick.length;
+  return `✅ To-do: ${pick.join(", ")}${more > 0 ? ` +${more} more` : ""}`;
+}
+const ymdCT = (d: Date) => isNaN(+d) ? "9999-12-31" : new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(d);
+
+// Today's weather from the free Open-Meteo service, at the place set in the app (Royse City by default)
+const WMO: Record<number, [string, string]> = { 0: ["☀️", "clear"], 1: ["🌤️", "mostly sunny"], 2: ["⛅", "partly cloudy"], 3: ["☁️", "cloudy"], 45: ["🌫️", "foggy"], 48: ["🌫️", "foggy"],
+  51: ["🌦️", "light drizzle"], 53: ["🌦️", "drizzle"], 55: ["🌧️", "heavy drizzle"], 56: ["🌧️", "freezing drizzle"], 57: ["🌧️", "freezing drizzle"], 61: ["🌦️", "light rain"], 63: ["🌧️", "rain"], 65: ["🌧️", "heavy rain"],
+  66: ["🌧️", "freezing rain"], 67: ["🌧️", "freezing rain"], 71: ["🌨️", "light snow"], 73: ["🌨️", "snow"], 75: ["❄️", "heavy snow"], 77: ["🌨️", "snow"], 80: ["🌦️", "showers"], 81: ["🌧️", "showers"], 82: ["⛈️", "heavy showers"],
+  85: ["🌨️", "snow showers"], 86: ["🌨️", "snow showers"], 95: ["⛈️", "storms"], 96: ["⛈️", "storms with hail"], 99: ["⛈️", "storms with hail"] };
+export async function todayWeather(st: any) {
+  const L = st.wxLoc && Number.isFinite(+st.wxLoc.latitude) ? st.wxLoc : { latitude: 32.98, longitude: -96.297 };
+  const q = new URLSearchParams({ latitude: String(L.latitude), longitude: String(L.longitude), temperature_unit: "fahrenheit", timezone: "America/Chicago", forecast_days: "1",
+    current: "temperature_2m", daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" });
+  const r = await fetch("https://api.open-meteo.com/v1/forecast?" + q);
+  if (!r.ok) return null;
+  const j: any = await r.json(); const d = j.daily || {};
+  const [icon, cond] = WMO[d.weather_code?.[0]] || ["🌤️", "fair"];
+  const now = Math.round(j.current?.temperature_2m), hi = Math.round(d.temperature_2m_max?.[0]), lo = Math.round(d.temperature_2m_min?.[0]), rain = d.precipitation_probability_max?.[0];
+  if (!Number.isFinite(hi)) return null;
+  return { icon, text: `${Number.isFinite(now) ? now + "° now, " : ""}${cond}, high ${hi}° low ${lo}°${rain >= 40 ? `, ${rain}% chance of rain` : ""}` };
 }
 
 async function briefing(st: any, s: any) {
@@ -93,7 +129,9 @@ async function briefing(st: any, s: any) {
   catch (e: any) { googleOff = e?.code === "server_not_connected" || e?.code === "needs_reauth"; }
   let finds = 0;
   try { const r: any = await s.get("bill-scan", { type: "json" }); if (r?.at && Date.now() - r.at < 6 * 3600_000) finds = newFinds(r, st); } catch {}
-  const body = briefingText(st, now.ymd, events, googleOff, finds);
+  let wx: any = null;
+  try { wx = await todayWeather(st); } catch (e: any) { console.log("briefing weather failed", e?.message); }
+  const body = briefingText(st, now.ymd, events, googleOff, finds, wx);
   await pushAll({ title: "☀️ Good morning, Julian", body: body.slice(0, 900), url: "/?brief=1", tag: "brief-" + now.ymd });
   await s.setJSON("brief-last", { ymd: now.ymd, body, at: Date.now() });
   return true;
@@ -175,6 +213,56 @@ async function weekAhead(st: any, s: any) {
   try { const r: any = await gcal("list_events", { startTime: from + "T00:00:00", endTime: to + "T23:59:59", pageSize: 50 }); events = (r.events || []).filter((e: any) => !isBillEv(e)); }
   catch (e: any) { googleOff = e?.code === "server_not_connected" || e?.code === "needs_reauth"; }
   await pushAll({ title: "🗓️ Your week ahead", body: weekAheadText(st, now.ymd, events, googleOff).slice(0, 900), url: "/", tag: "week-" + now.ymd });
+  return true;
+}
+
+// ---- Birthday & date heads-up: 9:00 AM Central, a few days before (3 by default, set in Setup) ----
+const DICON: Record<string, string> = { birthday: "🎂", anniversary: "💍", other: "📌" };
+export function datesInDays(st: any, today: string, days: number) {
+  const target = addDaysYmd(today, days), [, tm, td] = target.split("-");
+  return (st.dates || []).filter((x: any) => x && x.md === `${tm}-${td}`).map((x: any) => {
+    const age = x.year && x.type !== "other" ? Number(target.slice(0, 4)) - Number(x.year) : 0;
+    const what = x.type === "birthday" ? `${x.name}'s birthday${age > 0 ? ` (turns ${age})` : ""}` : x.type === "anniversary" ? `${x.name}${age > 0 ? ` (${age} years)` : ""}` : x.name;
+    return { icon: DICON[x.type] || "📌", what };
+  });
+}
+async function dateHeadsUp(st: any, s: any) {
+  const cfg = st.dateAlert || {};
+  if (cfg.on === false) return false;
+  const now = CT();
+  if (now.mins < 9 * 60 || now.mins > 9 * 60 + 30) return false;
+  const last: any = await s.get("date-alert-last", { type: "json" });
+  if (last?.ymd === now.ymd) return false;
+  await s.setJSON("date-alert-last", { ymd: now.ymd, at: Date.now() });
+  const days = [1, 3, 7].includes(Number(cfg.days)) ? Number(cfg.days) : 3;
+  const list = datesInDays(st, now.ymd, days);
+  if (!list.length) return false;
+  const when = days === 1 ? "tomorrow" : `${wk(addDaysYmd(now.ymd, days))} (in ${days} days)`;
+  await pushAll({ title: `${list[0].icon} Coming up ${when}`, body: list.map((x: any) => `${x.icon} ${x.what}`).join(" · ").slice(0, 900), url: "/", tag: "dates-" + now.ymd });
+  return true;
+}
+
+// ---- Evening habit nudge: 8:00 PM Central by default, only if a daily habit isn't checked off yet ----
+export function habitsLeft(st: any, today: string) {
+  const left = (st.habits || []).filter((h: any) => h && h.name && !h.log?.[today]);
+  const yest = addDaysYmd(today, -1);
+  return left.map((h: any) => { let n = 0, d = yest; while (h.log?.[d] && n < 999) { n++; d = addDaysYmd(d, -1); } return { name: String(h.name), icon: h.icon || "•", streak: n }; });
+}
+async function habitNudge(st: any, s: any) {
+  const cfg = st.habitNudge || {};
+  if (cfg.on === false || !(st.habits || []).length) return false;
+  const [h, m] = String(cfg.time || "20:00").split(":").map(Number);
+  const at = (Number.isFinite(h) ? h : 20) * 60 + (m || 0);
+  const now = CT();
+  if (now.mins < at || now.mins > at + 30) return false;
+  const last: any = await s.get("habit-nudge-last", { type: "json" });
+  if (last?.ymd === now.ymd) return false;
+  await s.setJSON("habit-nudge-last", { ymd: now.ymd, at: Date.now() });
+  const left = habitsLeft(st, now.ymd);
+  if (!left.length) return false;
+  const best = left.reduce((a: any, b: any) => (b.streak > a.streak ? b : a));
+  const body = `Still to do today: ${left.map((x: any) => `${x.icon} ${x.name}`).join(", ")}` + (best.streak >= 2 ? `. Keep your ${best.streak}-day ${best.name} streak going` : "");
+  await pushAll({ title: "🔥 Daily habits", body: body.slice(0, 900), url: "/", tag: "habits-" + now.ymd });
   return true;
 }
 

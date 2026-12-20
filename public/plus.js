@@ -261,6 +261,12 @@
     if (evs.length) lines.push({ c: '', t: 'On your calendar today', s: evs.map(e => (e.subject || e.summary || 'Event') + (e.start?.dateTime ? ' at ' + new Date(e.start.dateTime).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '')).join(', ') });
     if (S.payday?.next) { const p = paydays(1)[0]; if (p) lines.push({ c: '', t: `Next payday ${fmtDay(parseYmd(p))}`, s: '' }); }
     if (!lines.length) lines.push({ c: 'ok', t: 'Nothing due and nothing past due', s: 'Have a good day!' });
+    // Your own day: to-dos, tonight's dinner, weather (same as the morning alert)
+    const open = (S.todos || []).filter(x => x && !x.done && x.text);
+    if (open.length) { const tdy = open.filter(x => x.remindAt && ymd(new Date(x.remindAt)) <= t); const pick = [...tdy, ...open.filter(x => !tdy.includes(x))].slice(0, 3);
+      lines.push({ c: '', t: `${open.length} open to-do${open.length > 1 ? 's' : ''}`, s: pick.map(x => x.text).join(', ') + (open.length > 3 ? ` +${open.length - 3} more` : '') }); }
+    const meal = (S.meals || {})[t]; if (meal && meal.name) lines.push({ c: '', t: 'Dinner tonight', s: meal.name });
+    try { if (typeof wxNow !== 'undefined' && wxNow) { const w = wxNow; lines.unshift({ c: '', t: `${w.current_temp_fahrenheit}° and ${String(w.current_condition || '').toLowerCase()}`, s: w.high_temp_fahrenheit != null ? `High ${w.high_temp_fahrenheit}°, low ${w.low_temp_fahrenheit}°` : '' }); } } catch (e) {}
     const h = new Date().getHours();
     const speech = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}, Julian. ` + lines.map(l => l.t + (l.s ? ': ' + l.s : '') + '.').join(' ');
     return { lines, speech };
@@ -278,11 +284,17 @@
     const opts = []; for (let h = 5; h <= 10; h++) for (const m of [0, 30]) { const v = String(h).padStart(2, '0') + ':' + (m ? '30' : '00'); opts.push(`<option value="${v}" ${v === (cfg.time || '07:00') ? 'selected' : ''}>${fmtTime(v)}</option>`); }
     const ev = S.billEve || { on: true, time: '19:00' };
     const eopts = []; for (let h = 17; h <= 21; h++) for (const m of [0, 30]) { if (h === 21 && m) continue; const v = String(h).padStart(2, '0') + ':' + (m ? '30' : '00'); eopts.push(`<option value="${v}" ${v === (ev.time || '19:00') ? 'selected' : ''}>${fmtTime(v)}</option>`); }
-    return `<div class="wrow"><div><b>☀️ Morning briefing</b><span>Past due, due soon and today’s calendar, sent to your phone</span></div><label class="sw2"><input type="checkbox" id="brOn" ${cfg.on === false ? '' : 'checked'}><span></span></label></div>
+    const da = S.dateAlert || { on: true, days: 3 }, hn = S.habitNudge || { on: true, time: '20:00' };
+    const hopts = []; for (let h = 18; h <= 22; h++) for (const m of [0, 30]) { if (h === 22 && m) continue; const v = String(h).padStart(2, '0') + ':' + (m ? '30' : '00'); hopts.push(`<option value="${v}" ${v === (hn.time || '20:00') ? 'selected' : ''}>${fmtTime(v)}</option>`); }
+    return `<div class="wrow"><div><b>☀️ Morning briefing</b><span>Weather, bills due, today’s calendar, to-dos and dinner, sent to your phone</span></div><label class="sw2"><input type="checkbox" id="brOn" ${cfg.on === false ? '' : 'checked'}><span></span></label></div>
       <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="brTime" style="width:auto">${opts.join('')}</select><button class="btn" onclick="openBriefing()">Preview</button></div>
       <div class="wrow"><div><b>💳 Bill alert the night before</b><span>One alert per bill due tomorrow, with a Paid button</span></div><label class="sw2"><input type="checkbox" id="beOn" ${ev.on === false ? '' : 'checked'}><span></span></label></div>
       <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="beTime" style="width:auto">${eopts.join('')}</select></div>
-      <div class="wrow"><div><b>🗓️ Week ahead on Sunday</b><span>Sunday at 6 PM: the week’s bills, events and to-dos</span></div><label class="sw2"><input type="checkbox" id="waOn" ${(S.weekAhead || {}).on === false ? '' : 'checked'}><span></span></label></div>`;
+      <div class="wrow"><div><b>🗓️ Week ahead on Sunday</b><span>Sunday at 6 PM: the week’s bills, events and to-dos</span></div><label class="sw2"><input type="checkbox" id="waOn" ${(S.weekAhead || {}).on === false ? '' : 'checked'}><span></span></label></div>
+      <div class="wrow"><div><b>🎂 Birthday &amp; date heads-up</b><span>At 9 AM, a few days before a birthday or date you saved</span></div><label class="sw2"><input type="checkbox" id="daOn" ${da.on === false ? '' : 'checked'}><span></span></label></div>
+      <div class="btns" style="align-items:center"><span class="hsub">How early</span><select id="daDays" style="width:auto">${[[1, 'The day before'], [3, '3 days before'], [7, 'A week before']].map(([v, l]) => `<option value="${v}" ${v === (Number(da.days) || 3) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="wrow"><div><b>🔥 Evening habit nudge</b><span>Only if a daily habit isn’t checked off yet</span></div><label class="sw2"><input type="checkbox" id="hnOn" ${hn.on === false ? '' : 'checked'}><span></span></label></div>
+      <div class="btns" style="align-items:center"><span class="hsub">Time</span><select id="hnTime" style="width:auto">${hopts.join('')}</select></div>`;
   };
   window.jpaBindBriefSettings = function () {
     const on = $q('#brOn'), tm = $q('#brTime'); if (!on || !tm) return;
@@ -292,6 +304,10 @@
     const upd2 = () => { S.billEve = { on: eo.checked, time: et.value }; save(); toast(eo.checked ? `💳 Bill alerts at ${fmtTime(et.value)} the night before` : 'Night-before bill alerts off'); };
     eo.onchange = upd2; et.onchange = upd2;
     const wa = $q('#waOn'); if (wa) wa.onchange = () => { S.weekAhead = { on: wa.checked }; save(); toast(wa.checked ? '🗓️ Week ahead every Sunday at 6 PM' : 'Sunday week ahead off'); };
+    const dao = $q('#daOn'), dad = $q('#daDays');
+    if (dao && dad) { const upd3 = () => { const n = Number(dad.value) || 3; S.dateAlert = { on: dao.checked, days: n }; save(); toast(dao.checked ? `🎂 Heads-up ${n === 1 ? 'the day before' : n === 7 ? 'a week before' : n + ' days before'}, at 9 AM` : 'Birthday heads-up off'); }; dao.onchange = upd3; dad.onchange = upd3; }
+    const hno = $q('#hnOn'), hnt = $q('#hnTime');
+    if (hno && hnt) { const upd4 = () => { S.habitNudge = { on: hno.checked, time: hnt.value }; save(); toast(hno.checked ? `🔥 Habit nudge at ${fmtTime(hnt.value)}` : 'Habit nudge off'); }; hno.onchange = upd4; hnt.onchange = upd4; }
   };
   // Tapping a bill alert opens that bill
   const billQ = location.search.match(/[?&]bill=([^&]+)/);

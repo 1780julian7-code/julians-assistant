@@ -1,5 +1,5 @@
 // Julian's Personal Assistant service worker: opens offline, shows phone notifications.
-const CACHE = "jpa-v32";
+const CACHE = "jpa-v33";
 const SHELL = ["/", "/index.html", "/web.js", "/plus.js", "/fx.js", "/app.css?v=1", "/polish.css?v=6", "/manifest.webmanifest", "/icons/sc-money.png", "/icons/sc-addbill.png", "/icons/sc-cal.png", "/icons/sc-todo.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
