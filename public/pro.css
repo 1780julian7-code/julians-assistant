@@ -1,0 +1,203 @@
+/* ===== PROFESSIONAL (Dec 20, 2026): business look and layout on top of the Simple theme =====
+   Slate and navy, flat white cards with thin borders, one accent color, quiet motion.
+   Layout: flat header, summary header instead of the big blue card, KPI tiles, list-style sections,
+   full-width tab bar, and a two-column dashboard on tablets and computers.
+   Selectors are tripled (html.simple.simple.simple) so this layer wins over polish.css and app.css. Look only. */
+
+html.simple.simple.simple{
+  --pb:#1f3b63;--pb2:#2b5288;--pbd:#152a48;--pr:#b42318;--pr2:#d92d20;
+  --pbg:#f3f4f6;--pcard:#ffffff;--pcard2:#f8f9fb;--pline:#e3e6eb;--ptext:#111827;--pmute:#6b7280;--plab:#4b5563;
+  --pshadow:0 1px 2px rgba(16,24,40,.05);
+  --pr-card:12px;--pr-row:8px;
+  --pok:#067647;--pwarn:#b54708;--paccent:#1f3b63;--ptint:#eef2f8;
+}
+html.simple.simple.simple.night{
+  --pb:#6f9bd8;--pb2:#8fb3e6;--pbd:#4f7dbd;--pr:#f97066;--pr2:#f97066;
+  --pbg:#0d1117;--pcard:#161b22;--pcard2:#1c232c;--pline:#2d333b;--ptext:#e6edf3;--pmute:#9aa4af;--plab:#adbac7;
+  --pshadow:0 1px 2px rgba(0,0,0,.4);
+  --pok:#47cd89;--pwarn:#fdb022;--paccent:#6f9bd8;--ptint:#1b2533;
+}
+
+/* ---------- page ---------- */
+html.simple.simple.simple,html.simple.simple.simple body{background:var(--pbg)!important;color:var(--ptext)!important}
+html.simple.simple.simple body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;font-size:15px;letter-spacing:0}
+html.simple.simple.simple body::before,html.simple.simple.simple body::after,html.simple.simple.simple #nStars{display:none!important;animation:none!important}
+html.simple.simple.simple body .wrap{padding:0 16px 96px!important;max-width:1180px;margin:0 auto}
+@media (min-width:900px){html.simple.simple.simple body .wrap{padding:0 32px 40px 120px!important;max-width:1280px}html.simple.simple.simple body header.top{margin:0 -32px 22px -120px!important;padding-left:24px!important;padding-right:32px!important}}
+
+/* ---------- header: flat full-width bar ---------- */
+html.simple.simple.simple body header.top{position:sticky!important;top:0!important;z-index:30;margin:0 -16px 18px!important;padding:10px 16px!important;padding-top:calc(10px + env(safe-area-inset-top))!important;
+  border-radius:0!important;background:var(--pcard)!important;border:0!important;border-bottom:1px solid var(--pline)!important;box-shadow:none!important;animation:none!important}
+html.simple.simple.simple body .logo{width:32px!important;height:32px!important;border-radius:8px!important;background:var(--paccent)!important;color:#fff!important;font:700 15px Inter,sans-serif!important;box-shadow:none!important;animation:none!important}
+html.simple.simple.simple.night body .logo{color:#0d1117!important}
+html.simple.simple.simple body .brand h1{color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important;font:650 15.5px/1.2 Inter,sans-serif!important}
+html.simple.simple.simple body .brand small{color:var(--pmute)!important}
+html.simple.simple.simple body header.top .gear,html.simple.simple.simple body header.top .live{background:transparent!important;border:1px solid var(--pline)!important;color:var(--plab)!important;border-radius:8px!important}
+html.simple.simple.simple body header.top .gear svg{stroke:var(--plab)!important}
+html.simple.simple.simple body header.top .live i{background:#12b76a!important;box-shadow:none!important}
+
+/* ---------- cards: flat, thin border, small radius ---------- */
+html.simple.simple.simple body .tl:not(.tclock),html.simple.simple.simple body .card,html.simple.simple.simple body .glist,html.simple.simple.simple body .note,html.simple.simple.simple body .xcard,
+html.simple.simple.simple body .stat,html.simple.simple.simple body .xt,html.simple.simple.simple body .quickrow button,html.simple.simple.simple body .task,html.simple.simple.simple body .mmore,html.simple.simple.simple body .mbar,
+html.simple.simple.simple body .tglance .gbox,html.simple.simple.simple body .wk7,html.simple.simple.simple body .pastdue{
+  background:var(--pcard)!important;border:1px solid var(--pline)!important;border-radius:var(--pr-card)!important;box-shadow:var(--pshadow)!important;color:var(--ptext)!important;
+  animation:none!important;filter:none!important}
+html.simple.simple.simple body .tl::after,html.simple.simple.simple body .wk7::after,html.simple.simple.simple body .tl::before{display:none!important}
+html.simple.simple.simple body .tgrid{gap:16px!important}
+
+/* section labels: small gray caps */
+html.simple.simple.simple body .tlab,html.simple.simple.simple body .ghead,html.simple.simple.simple body .ghead span{font:650 11.5px/1.2 Inter,sans-serif!important;letter-spacing:.07em!important;color:var(--pmute)!important;-webkit-text-fill-color:var(--pmute)!important;animation:none!important}
+html.simple.simple.simple body .tlab{padding-bottom:10px;margin-bottom:12px!important;border-bottom:1px solid var(--pline)}
+html.simple.simple.simple body .tlab .tlink,html.simple.simple.simple body .tlink,html.simple.simple.simple body .act,html.simple.simple.simple body .view>h2 .act{color:var(--pb)!important;-webkit-text-fill-color:var(--pb)!important;font:600 13px Inter,sans-serif!important}
+html.simple.simple.simple body .pagehead h1{font:700 26px/1.15 Inter,sans-serif!important;letter-spacing:-.02em!important}
+html.simple.simple.simple body .view>h2{font:650 16px Inter,sans-serif!important;color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important}
+
+/* emoji icons go neutral gray for a calmer, business look */
+html.simple.simple.simple body .tglance .gic,html.simple.simple.simple body .quickrow button span,html.simple.simple.simple body .xt .xi,html.simple.simple.simple body .glist .ic,html.simple.simple.simple body .ut,html.simple.simple.simple body .tlab,html.simple.simple.simple body .wkh b,html.simple.simple.simple body .pdhead b{filter:grayscale(1)}
+html.simple.simple.simple body .tglance .gic,html.simple.simple.simple body .glist .ic,html.simple.simple.simple body .ut{background:var(--ptint)!important;border-radius:8px!important}
+
+/* ---------- Today: summary header replaces the big blue card ---------- */
+html.simple.simple.simple body .tl.tclock{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px 2px!important;color:var(--ptext)!important;overflow:visible}
+html.simple.simple.simple body .tclock .date{color:var(--pmute)!important;font:600 12px Inter,sans-serif!important;letter-spacing:.07em;text-transform:uppercase}
+html.simple.simple.simple body .tclock .hi{background:none!important;-webkit-text-fill-color:var(--ptext)!important;color:var(--ptext)!important;font:700 26px/1.2 Inter,sans-serif!important;letter-spacing:-.02em!important;animation:none!important}
+html.simple.simple.simple body .tclock .bigtime{display:none!important}
+html.simple.simple.simple body .tclock .sum{color:var(--plab)!important;font-size:15px!important;max-width:720px}
+html.simple.simple.simple body .tclock .sum b{color:var(--ptext)!important}
+html.simple.simple.simple body .tclock .brlink,html.simple.simple.simple body .tclock button{background:var(--pcard)!important;color:var(--pb)!important;border:1px solid var(--pline)!important;border-radius:8px!important;box-shadow:none!important;font:600 13px Inter,sans-serif!important}
+html.simple.simple.simple body .fxRing,html.simple.simple.simple body .fxSun,html.simple.simple.simple body .fxWx,.fxSpark{display:none!important}
+
+/* KPI tiles (glance): number first, label under, gray icon */
+html.simple.simple.simple body .tgrid>.tglance{gap:12px!important}
+html.simple.simple.simple body .tglance .gbox{padding:14px!important;border-radius:var(--pr-card)!important}
+html.simple.simple.simple body .tglance .gn{font:700 22px/1.1 Inter,sans-serif!important;font-variant-numeric:tabular-nums;color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important}
+html.simple.simple.simple body .tglance .gl{font:500 12.5px Inter,sans-serif!important;color:var(--pmute)!important}
+html.simple.simple.simple body .tglance .gic{width:36px!important;height:36px!important;font-size:18px!important}
+
+/* schedule and email: clean divided lists */
+html.simple.simple.simple body .tl.tsched{background:var(--pcard)!important;border:1px solid var(--pline)!important;animation:none!important}
+html.simple.simple.simple body .sday{color:var(--pmute)!important;font:650 11.5px Inter,sans-serif!important;letter-spacing:.07em}
+html.simple.simple.simple body .srow,html.simple.simple.simple body .mrow{background:transparent!important;border:0!important;border-radius:0!important;border-top:1px solid var(--pline)!important;padding:11px 2px!important;margin:0!important;animation:none!important}
+html.simple.simple.simple body .sday+.srow,html.simple.simple.simple body .mtext+.mrow{border-top:0!important}
+html.simple.simple.simple body .srow .stime{color:var(--pb)!important;font:600 13px Inter,sans-serif!important;min-width:76px}
+html.simple.simple.simple body .srow.now{background:var(--ptint)!important;border-radius:8px!important;padding-left:10px!important;border-top-color:transparent!important}
+html.simple.simple.simple body .srow.now .stime{color:var(--pb)!important}
+html.simple.simple.simple body .snow{background:var(--pb)!important;color:#fff!important;animation:none!important;border-radius:4px!important;font:700 10.5px Inter,sans-serif!important}
+html.simple.simple.simple.night body .snow{color:#0d1117!important}
+html.simple.simple.simple body .mrow small{color:var(--pwarn)!important;font-weight:600}
+html.simple.simple.simple body .mtext{color:var(--plab)!important}
+
+/* verse: plain card, serif quote, gray reference */
+html.simple.simple.simple body .tl.tverse{background:var(--pcard)!important}
+html.simple.simple.simple body .vtext{font:italic 400 17px/1.6 Georgia,'Times New Roman',serif!important;color:var(--ptext)!important;animation:none!important;filter:none!important;letter-spacing:normal!important}
+html.simple.simple.simple body .vref{color:var(--pmute)!important;font:600 12.5px Inter,sans-serif!important}
+
+/* to-dos */
+html.simple.simple.simple body .todo{background:transparent!important;border:0!important;border-top:1px solid var(--pline)!important;border-radius:0!important;padding:10px 2px!important;animation:none!important}
+html.simple.simple.simple body .todo .box{border:1.5px solid var(--pmute)!important;border-radius:4px!important}
+html.simple.simple.simple body .todo.done .box{background:var(--pb)!important;border-color:var(--pb)!important}
+
+/* ask bar + quick add */
+html.simple.simple.simple body .task{background:var(--pcard)!important;border:1px solid var(--pline)!important}
+html.simple.simple.simple body .task .aorb{background:var(--paccent)!important;color:#fff!important;animation:none!important;box-shadow:none!important}
+html.simple.simple.simple body .quickrow button{border-radius:var(--pr-card)!important;font:500 12px Inter,sans-serif!important;color:var(--plab)!important}
+html.simple.simple.simple body .quickrow button span{animation:none!important}
+
+/* ---------- buttons, inputs, pills ---------- */
+html.simple.simple.simple body .btn{border-radius:8px!important;font:600 14px Inter,sans-serif!important;box-shadow:none!important}
+html.simple.simple.simple body .btn.pri,html.simple.simple.simple body .chip.on,html.simple.simple.simple body .seg button.on{background:var(--paccent)!important;border:1px solid var(--paccent)!important;color:#fff!important}
+html.simple.simple.simple.night body .btn.pri,html.simple.simple.simple.night body .chip.on,html.simple.simple.simple.night body .seg button.on{color:#0d1117!important;background:var(--paccent)!important}
+html.simple.simple.simple body .btn:not(.pri):not(.blue){background:var(--pcard)!important;border:1px solid var(--pline)!important;color:var(--ptext)!important}
+html.simple.simple.simple body .chip:not(.on),html.simple.simple.simple body .seg button:not(.on){background:var(--pcard)!important;border:1px solid var(--pline)!important;color:var(--plab)!important}
+html.simple.simple.simple body .chip{border-radius:8px!important}
+html.simple.simple.simple body input,html.simple.simple.simple body select,html.simple.simple.simple body textarea{border-radius:8px!important;background:var(--pcard)!important;border:1px solid var(--pline)!important;color:var(--ptext)!important}
+html.simple.simple.simple body input:focus,html.simple.simple.simple body textarea:focus,html.simple.simple.simple body select:focus{border-color:var(--pb)!important;box-shadow:0 0 0 3px rgba(31,59,99,.15)!important}
+html.simple.simple.simple body .pill{border-radius:6px!important;font:600 11.5px Inter,sans-serif!important}
+html.simple.simple.simple body .pill.bad{background:#fef3f2!important;color:#b42318!important;border:1px solid #fecdca!important}
+html.simple.simple.simple body .pill.warn{background:#fffaeb!important;color:#b54708!important;border:1px solid #fedf89!important}
+html.simple.simple.simple body .pill.ok{background:#ecfdf3!important;color:#067647!important;border:1px solid #abefc6!important}
+html.simple.simple.simple body .pill:not(.bad):not(.warn):not(.ok){background:var(--pcard2)!important;color:var(--plab)!important;border:1px solid var(--pline)!important}
+html.simple.simple.simple.night body .pill.bad{background:rgba(249,112,102,.12)!important;color:#f97066!important;border-color:rgba(249,112,102,.35)!important}
+html.simple.simple.simple.night body .pill.warn{background:rgba(253,176,34,.1)!important;color:#fdb022!important;border-color:rgba(253,176,34,.3)!important}
+html.simple.simple.simple.night body .pill.ok{background:rgba(71,205,137,.1)!important;color:#47cd89!important;border-color:rgba(71,205,137,.3)!important}
+
+/* ---------- Money ---------- */
+html.simple.simple.simple body .wk7{border-top:3px solid var(--paccent)!important;color:var(--ptext)!important}
+html.simple.simple.simple body .wkh b,html.simple.simple.simple body .wkt,html.simple.simple.simple body .wka{color:var(--ptext)!important}
+html.simple.simple.simple body .wkh span{background:var(--ptint)!important;color:var(--pb)!important;font-weight:600!important;border-radius:6px!important}
+html.simple.simple.simple body .wks,html.simple.simple.simple body .wke{color:var(--pmute)!important}
+html.simple.simple.simple body .wks.soon{color:var(--pwarn)!important}
+html.simple.simple.simple body .wkr{border-top:1px solid var(--pline)!important;animation:none!important}
+html.simple.simple.simple body .wklink{color:var(--pb)!important}
+html.simple.simple.simple body .pastdue{border-left:4px solid var(--pr)!important;color:var(--ptext)!important}
+html.simple.simple.simple body .pdhead b{color:var(--pr)!important}
+html.simple.simple.simple body .pdhead span{color:var(--plab)!important}
+html.simple.simple.simple body .pdrow{background:var(--pcard2)!important;border:1px solid var(--pline)!important;border-radius:8px!important;color:var(--ptext)!important;animation:none!important}
+html.simple.simple.simple body .pdn{color:var(--ptext)!important}
+html.simple.simple.simple body .pdd,html.simple.simple.simple body .pda{color:var(--pr)!important}
+html.simple.simple.simple body .tl.tbad{background:var(--pcard)!important;border-left:4px solid var(--pr)!important}
+html.simple.simple.simple body .tl.tbad .stat .n,html.simple.simple.simple body .tl.tamb .stat .n{color:var(--pr)!important;-webkit-text-fill-color:var(--pr)!important}
+html.simple.simple.simple body .tl.tcy .stat .n{color:var(--pb)!important;-webkit-text-fill-color:var(--pb)!important}
+html.simple.simple.simple body .mbar i.p{background:var(--paccent)!important}
+html.simple.simple.simple body .mbar i.l{background:var(--pr)!important}
+html.simple.simple.simple body #bProg,html.simple.simple.simple body .bar i{background:var(--paccent)!important}
+html.simple.simple.simple body .tbars i{background:#cfd6e1!important;animation:none!important}
+html.simple.simple.simple body .tbars i.hi{background:var(--paccent)!important}
+html.simple.simple.simple body .bline:hover{background:var(--pcard2)!important}
+html.simple.simple.simple body .bline.paidx{background:transparent!important}
+html.simple.simple.simple body .tw2 .twr.pay .twd{background:var(--paccent)!important}
+html.simple.simple.simple body .tw2 .twd small{color:var(--pmute)!important}
+
+/* ---------- tab bar: full width, flat, top line for the active tab ---------- */
+@media (max-width:899px){html.simple.simple.simple body nav.tabs{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;
+  background:var(--pcard)!important;border:0!important;border-top:1px solid var(--pline)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+html.simple.simple.simple body nav.tabs button{color:var(--pmute)!important;font:500 11px Inter,sans-serif!important;position:relative}
+html.simple.simple.simple body nav.tabs button.on{color:var(--pb)!important;font-weight:650!important}
+html.simple.simple.simple body nav.tabs button .e,html.simple.simple.simple body nav.tabs button.on .e{background:none!important;animation:none!important}
+html.simple.simple.simple body nav.tabs button svg,html.simple.simple.simple body nav.tabs button .e *{stroke:currentColor!important;color:currentColor!important}
+@media (max-width:899px){html.simple.simple.simple body nav.tabs button.on::before{content:"";position:absolute;top:-7px;left:22%;right:22%;height:2px;border-radius:2px;background:var(--pb)}}
+@media (min-width:900px){
+  html.simple.simple.simple body nav.tabs{top:0!important;bottom:0!important;left:0!important;right:auto!important;width:96px!important;border-radius:0!important;padding:76px 8px 20px!important;background:var(--pcard)!important;border:0!important;border-right:1px solid var(--pline)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:25}
+  html.simple.simple.simple body nav.tabs button{border-radius:8px!important;padding:10px 4px!important}
+  html.simple.simple.simple body nav.tabs button.on{background:var(--ptint)!important}
+  html.simple.simple.simple body nav.tabs button.on::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--pb)}
+  html.simple.simple.simple body .fab{bottom:28px!important;right:32px!important}
+  html.simple.simple.simple body header.top{z-index:30!important}
+}
+html.simple.simple.simple body nav.tabs .fxTab{display:none!important}
+html.simple.simple.simple body nav.tabs .tcount{background:var(--pr)!important;box-shadow:0 0 0 2px var(--pcard)!important;animation:none!important}
+html.simple.simple.simple body .fab{background:var(--paccent)!important;border-radius:14px!important;box-shadow:0 4px 12px rgba(16,24,40,.18)!important;animation:none!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html.simple.simple.simple.night body .fab{color:#0d1117!important}
+
+/* ---------- sheets, toasts ---------- */
+html.simple.simple.simple body .sheet{background:var(--pcard)!important;color:var(--ptext)!important;border-radius:16px 16px 0 0!important}
+html.simple.simple.simple body .toast,html.simple.simple.simple body #undoBar{background:#1f2937!important;color:#fff!important;border-radius:8px!important}
+html.simple.simple.simple body #undoBar button{background:transparent!important;color:#93c5fd!important}
+
+/* ---------- motion: quiet. Only a short fade when a page opens ---------- */
+html.simple.simple.simple body .view.on>*,html.simple.simple.simple body .view.on .tgrid>*,html.simple.simple.simple body .glist>*,html.simple.simple.simple body .tstat .stat .n{animation:proFade .25s ease both!important;animation-delay:0s!important}
+@keyframes proFade{from{opacity:0}to{opacity:1}}
+html.simple.simple.simple body .fxWait{opacity:1!important;transform:none!important;filter:none!important}
+html.simple.simple.simple body .pastdue,html.simple.simple.simple body .tsched,html.simple.simple.simple body .tverse,html.simple.simple.simple body .task,html.simple.simple.simple body header.top,html.simple.simple.simple body .logo{animation:none!important}
+html.simple.simple.simple body .rpl{background:rgba(31,59,99,.10)!important}
+html.simple.simple.simple body .tl:active,html.simple.simple.simple body .quickrow button:active,html.simple.simple.simple body .srow:active{transform:none!important}
+
+/* ---------- night details ---------- */
+html.simple.simple.simple.night body .tl .t,html.simple.simple.simple.night body .row .t,html.simple.simple.simple.night body .amt,html.simple.simple.simple.night body .stat .n{color:var(--ptext)!important;-webkit-text-fill-color:var(--ptext)!important}
+html.simple.simple.simple.night body .tl.tbad .stat .n,html.simple.simple.simple.night body .tl.tamb .stat .n{color:var(--pr)!important;-webkit-text-fill-color:var(--pr)!important}
+html.simple.simple.simple.night body .tbars i{background:#30363d!important}
+html.simple.simple.simple.night body .toast,html.simple.simple.simple.night body #undoBar{background:#e6edf3!important;color:#0d1117!important}
+html.simple.simple.simple.night body #undoBar button{color:#1f3b63!important}
+
+/* ---------- layout: two-column dashboard on tablets and computers ---------- */
+@media (min-width:900px){
+  html.simple.simple.simple body #v-today .tgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;align-items:start}
+  html.simple.simple.simple body #v-today .tgrid>.tclock,html.simple.simple.simple body #v-today .tgrid>.tglance,html.simple.simple.simple body #v-today .tgrid>.task,html.simple.simple.simple body #v-today .tgrid>.tquick{grid-column:1/-1!important}
+  html.simple.simple.simple body #v-today .tgrid>.tsched,html.simple.simple.simple body #v-today .tgrid>.ttoday{grid-column:1!important}
+  html.simple.simple.simple body #v-today .tgrid>.tmail,html.simple.simple.simple body #v-today .tgrid>.tverse,html.simple.simple.simple body #v-today .tgrid>.twx{grid-column:2!important}
+  html.simple.simple.simple body #v-today .tgrid{grid-auto-flow:row dense}
+  html.simple.simple.simple body .tgrid>.tglance{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html.simple.simple.simple body nav.tabs{max-width:none}
+  html.simple.simple.simple body .tclock .hi{font-size:30px!important}
+}
+html.simple.simple.simple body header.top .gear{filter:grayscale(1) contrast(1.1)}
