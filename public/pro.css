@@ -201,3 +201,6 @@ html.simple.simple.simple.night body #undoBar button{color:#1f3b63!important}
   html.simple.simple.simple body .tclock .hi{font-size:30px!important}
 }
 html.simple.simple.simple body header.top .gear{filter:grayscale(1) contrast(1.1)}
+/* logo: navy by day, soft blue at night (beats the older red night rule) */
+html.simple.simple.simple body header.top .brand .logo,html.simple.simple.simple.night body header.top .brand .logo{background:var(--paccent)!important;background-image:none!important;box-shadow:none!important}
+html.simple.simple.simple.night body header.top .brand .logo{color:#0d1117!important;-webkit-text-fill-color:#0d1117!important}
