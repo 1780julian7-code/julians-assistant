@@ -204,3 +204,24 @@ html.simple.simple.simple body header.top .gear{filter:grayscale(1) contrast(1.1
 /* logo: navy by day, soft blue at night (beats the older red night rule) */
 html.simple.simple.simple body header.top .brand .logo,html.simple.simple.simple.night body header.top .brand .logo{background:var(--paccent)!important;background-image:none!important;box-shadow:none!important}
 html.simple.simple.simple.night body header.top .brand .logo{color:#0d1117!important;-webkit-text-fill-color:#0d1117!important}
+
+/* ---------- Money: date tile on the left of each bill (Dec 24, 2026) ----------
+   Day number big, month under it. Solid red when past due, red outline when due today, faded once paid. Look only. */
+.dtile{flex:none;width:42px;height:44px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;background:var(--panel2);border:1px solid var(--line);color:inherit;font-family:Inter,system-ui,sans-serif}
+.dtile b{font-weight:700;font-size:18px;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.dtile small{font-weight:650;font-size:9.5px;line-height:1;letter-spacing:.08em;opacity:.75}
+.dtile.late{background:#b42318;border-color:#b42318;color:#fff}
+.dtile.late small{opacity:.92}
+.dtile.today{border-color:#d92d20;color:#d92d20;background:rgba(217,45,32,.08)}
+.dtile.off b{font-size:15px}
+.bline.paidx .dtile{opacity:.5}
+.bline .t .bcat{font-size:12px;margin-right:6px;vertical-align:1px}
+html.simple.simple.simple body .glist .dtile{background:var(--ptint)!important;border:1px solid var(--pline)!important;border-radius:9px!important;color:var(--ptext)!important}
+html.simple.simple.simple body .glist .dtile small{color:var(--pmute)!important;opacity:1}
+html.simple.simple.simple body .glist .dtile.late{background:#b42318!important;border-color:#b42318!important;color:#fff!important}
+html.simple.simple.simple body .glist .dtile.late small{color:#fff!important;opacity:.92}
+html.simple.simple.simple body .glist .dtile.today{background:color-mix(in srgb,var(--pr) 10%,var(--pcard))!important;border-color:var(--pr)!important;color:var(--pr)!important}
+html.simple.simple.simple body .glist .dtile.today small{color:var(--pr)!important}
+html.simple.simple.simple.night body .glist .dtile.late{background:#d92d20!important;border-color:#d92d20!important}
+html.simple.simple.simple body .bline .t .bcat{filter:grayscale(1);opacity:.8}
+html.simple.simple.simple body .bline.paidx .dtile{opacity:.5}

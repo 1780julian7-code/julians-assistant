@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded',function(){var g=document.getElemen
 b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}catch(e){}var n={auto:'day',day:'night',night:'auto'}[m]||'auto';try{localStorage.setItem('jpa-dn',n)}catch(e){}document.body.classList.add('dnFade');dn();setTimeout(function(){document.body.classList.remove('dnFade')},700);if(window.toast)toast(n==='auto'?'🌗 Auto: day 7 AM, night 7 PM':n==='day'?'☀️ Day mode':'🌙 Night mode')};dn()})})()</script>
 
 <link rel="stylesheet" href="/polish.css?v=6">
-<link rel="stylesheet" href="/pro.css?v=2">
+<link rel="stylesheet" href="/pro.css?v=3">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -951,8 +951,13 @@ $('#watchSw').onclick=()=>{
 /* Price change: this bill's amount vs. the last payment recorded for it (a change of $1 or more) */
 function priceChange(b){if(!b||b.done)return null;const h=(b.history||[]).filter(x=>x&&Number(x.amount)>0);if(!h.length)return null;const last=h[h.length-1],was=Number(last.amount),now=Number(b.amount)||0;if(!now)return null;const d=Math.round((now-was)*100)/100;return Math.abs(d)>=1?{d,was,date:last.date}:null}
 function priceTag(b,long){const p=priceChange(b);if(!p)return '';const up=p.d>0,amt=money(Math.abs(p.d));return `<small class="pchg ${up?'up':'down'}">${up?'▲':'▼'} ${amt} ${up?'more':'less'}${long?` than your last payment (${money(p.was)}${p.date?' on '+esc(fmtDay(parseYmd(p.date))):''})`:''}</small>`}
+/* Date tile on the left of each bill on Money: day number big, month under it. Red when past due. Look only: reads the bill's due date, changes nothing. */
+function dueTile(b){const v=fixYmd(b&&b.due);const d=v?parseYmd(v):null;
+  if(b.done||!d||isNaN(d))return `<div class="dtile off" aria-hidden="true"><b>${b.done?'✓':'–'}</b><small>${b.done?'DONE':''}</small></div>`;
+  const n=daysUntil(v),k=paidCycle(b)?'paid':n<0?'late':n===0?'today':n<=7?'soon':'';
+  return `<div class="dtile ${k}" aria-hidden="true"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString(undefined,{month:'short'}).toUpperCase())}</small></div>`}
 function billLine(b){const st=billStatus(b);
-  return `<button class="bline${paidCycle(b)?' paidx':''}" data-bill="${b.id}"><div class="ic" style="--c:${cc(b.cat)}">${CATS[b.cat]||'🧾'}</div><div class="body"><div class="t">${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span>${b.autopay?' <span class="pill ok">Autopay</span>':''}</div></div><div class="amt">${money(b.amount)}${priceTag(b)}</div><span class="chev">›</span></button>`}
+  return `<button class="bline${paidCycle(b)?' paidx':''}" data-bill="${b.id}">${dueTile(b)}<div class="body"><div class="t"><span class="bcat" aria-hidden="true">${CATS[b.cat]||'🧾'}</span>${esc(b.name)}</div><div class="s"><span class="pill ${st.c}">${esc(st.t)}</span>${b.autopay?' <span class="pill ok">Autopay</span>':''}</div></div><div class="amt">${money(b.amount)}${priceTag(b)}</div><span class="chev">›</span></button>`}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-bill]');if(!r)return;const b=S.bills.find(x=>x.id===r.dataset.bill);if(b)billSheet(b)});
 function billSheet(b){const st=billStatus(b);const hist=(b.history||[]).slice(-6).reverse();
   const FREQ={monthly:'Monthly',weekly:'Weekly',biweekly:'Every 2 weeks',quarterly:'Quarterly',yearly:'Yearly',once:'One time'};
