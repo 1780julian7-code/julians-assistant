@@ -240,7 +240,7 @@
   /* ---------- Setup sheet ---------- */
   window.jpaSetup = async function () {
     if (typeof sheet !== 'function') return;
-    sheet('<h3>🔌 Setup &amp; connections</h3><div class="empty loading">Checking…</div>');
+    sheet('<h3>🔌 Setup &amp; connections</h3>' + (typeof skel === 'function' ? skel('rows', 4) : '<div class="empty loading">Checking…</div>'));
     let s; try { s = await getStatus(true); } catch (e) { sheet(`<h3>🔌 Setup</h3><div class="note err">${e.message}</div><div class="btns"><button class="btn ghost" data-close>Close</button></div>`); return; }
     const pill = (ok, on = 'Connected', off = 'Not connected') => `<span class="pill ${ok ? 'ok' : 'warn'}">${ok ? on : off}</span>`;
     const here = typeof Notification !== 'undefined' && Notification.permission === 'granted';

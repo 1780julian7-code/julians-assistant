@@ -31,6 +31,7 @@ b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}c
 <link rel="stylesheet" href="/polish.css?v=6">
 <link rel="stylesheet" href="/pro.css?v=3">
 <link rel="stylesheet" href="/timeline.css?v=1">
+<link rel="stylesheet" href="/skeleton.css?v=1">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -50,7 +51,7 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
     <button class="gear" id="setupBtn" aria-label="Setup and connections" style="font-size:15px" onclick="jpaSetup()">🔌</button>
     <button class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="sndbtn" id="snd" aria-label="Sound" hidden>🔊</button>
-    <div class="clock"><b id="clkT">--:--</b><span id="clkD"></span></div>
+    <div class="clock"><b id="clkT"><i class="skl skt"></i></b><span id="clkD"></span></div>
   </header>
 
   <!-- TODAY -->
@@ -98,7 +99,7 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
 <div class="orb-ring"></div><div class="orb"></div><div class="hudcore" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i>
 <svg class="hcsec" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="60" id="hcSec"/></svg>
 <div class="hcglow"></div><span class="hclab">ONLINE</span></div>
-<div class="hudticks" aria-hidden="true"></div><div class="bigtime" id="bigT">--:--</div><div class="date" id="bigD"></div><div class="hi" id="heroHi">Here's your day</div><div class="sum" id="heroSum">Loading…</div><div class="hudwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hudread" aria-hidden="true"><span><b class="g"></b>SYSTEMS NOMINAL</span><span><b id="hrNetD"></b><em id="hrNet">LINKING…</em></span><span id="hrSec">SEC 00</span></div></div>
+<div class="hudticks" aria-hidden="true"></div><div class="bigtime" id="bigT"><i class="skl skt"></i></div><div class="date" id="bigD"></div><div class="hi" id="heroHi">Here's your day</div><div class="sum" id="heroSum"><i class="skl skh" style="width:86%"></i><i class="skl skh" style="width:58%"></i></div><div class="hudwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hudread" aria-hidden="true"><span><b class="g"></b>SYSTEMS NOMINAL</span><span><b id="hrNetD"></b><em id="hrNet">LINKING…</em></span><span id="hrSec">SEC 00</span></div></div>
     <button class="askbar" id="askBar"><span class="aorb">✦</span><span>Ask your assistant… <small id="askHint">“Add water bill $45 due Dec 5”</small></span><span class="amic">🎤</span></button>
     <div class="quickrow" id="quickRow">
       <button data-qa="bill"><span>💳</span>Bill</button>
@@ -107,11 +108,11 @@ var done=function(){b.classList.add('off');setTimeout(function(){b.remove()},700
       <button data-qa="todo"><span>✅</span>To-do</button>
       <button data-qa="note"><span>📝</span>Note</button>
     </div>
-    <div class="wx" id="wx"><div class="ico">🌤️</div><div><div class="cond">Weather</div><div class="meta">Loading…</div></div></div>
+    <div class="wx" id="wx"><i class="skwx"></i><div class="skx" style="flex:1"><i class="skl" style="width:46%"></i><i class="skl sk2" style="width:68%"></i></div></div>
     <div class="stats">
       <div class="stat bad"><span class="si">⚠️</span><div class="n" id="sOver">0</div><div class="l">Past due bills</div></div>
       <div class="stat warn"><span class="si">📆</span><div class="n" id="sWeek">$0</div><div class="l">Due in 7 days</div></div>
-      <div class="stat ok" id="unreadStat" role="button" tabindex="0" style="cursor:pointer"><span class="si">✉️</span><div class="n" id="sUnread">–</div><div class="l">Unread email</div></div>
+      <div class="stat ok" id="unreadStat" role="button" tabindex="0" style="cursor:pointer"><span class="si">✉️</span><div class="n" id="sUnread"><i class="skl skn"></i></div><div class="l">Unread email</div></div>
     </div>
     <div id="tMain">
     <h2>Coming up <button class="act" data-go="cal">Calendar →</button></h2>
@@ -250,6 +251,15 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
 const moneyS=n=>{n=Number(n)||0;return n>=1000?'$'+Math.round(n).toLocaleString():money(n)};
 function safeUrl(u){u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
+/* ---------- loading cards (Dec 26): soft gray outline cards in place of "Loading…" text (styles in skeleton.css) ---------- */
+function skel(kind,n,cap){kind=kind||'rows';n=n||3;const W=[[62,38],[48,30],[70,44],[55,34]],L=(w,c)=>`<i class="skl${c?' '+c:''}" style="width:${w}%"></i>`;let h='';
+  for(let i=0;i<n;i++){const w=W[i%4];
+    h+=kind==='lines'?`<div class="skc">${L(92)}${L(84)}${L(w[0]+10)}</div>`
+      :kind==='tiles'?`<div class="skc"><i class="skb"></i><div class="skx">${L(w[0]+20)}${L(w[1]+20,'sk2')}</div></div>`
+      :kind==='cal'?`<div class="skc"><i class="skm"></i><div class="skev">${L(w[0])}${L(w[1],'sk2')}</div></div>`
+      :`<div class="skc"><i class="skb"></i><div class="skx">${L(w[0])}${L(w[1],'sk2')}</div></div>`}
+  return `<div class="skel sk-${kind}" role="status" aria-label="${esc(cap||'Loading')}">${h}${cap?`<div class="skcap">${esc(cap)}</div>`:''}</div>`}
+const skLine=(w)=>`<i class="skl skh" style="width:${w||80}%"></i>`;
 
 /* ---------- dates ---------- */
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
@@ -380,6 +390,7 @@ function renderCal(){
   const el=$('#calList');
   const list=[...(events||[]).filter(e=>!(typeof isBillEvent==='function'&&isBillEvent(e))),...billEventsFor()].filter(e=>{const d=daysUntil(evDate(e));return d>=0&&d<=14});
   list.sort((a,b)=>(a.start?.dateTime||'').localeCompare(b.start?.dateTime||''));
+  if(mcp&&gEvents===null&&!gErr){el.innerHTML=skel('cal',4);return}
   if(!list.length){el.innerHTML='<div class="empty">Nothing on the calendar for the next two weeks. Tap <b>+ Add event</b> to add one.</div>';return}
   let html='',cur='';
   list.forEach(e=>{const d=evDate(e);if(d!==cur){cur=d;const n=daysUntil(d);html+=`<div class="daygrp">${n===0?'Today':n===1?'Tomorrow':fmtDay(parseYmd(d))}</div>`}
@@ -454,7 +465,7 @@ function renderMailChips(){$('#mailChips').innerHTML=FILTERS[acct].map(([l,q],i)
 function renderMail(list){
   const el=$('#mailList');
   if(!mcp){el.innerHTML=`<div class="empty">Finish 🔌 Setup to see your Gmail.</div>`;return}
-  if(list===null){el.innerHTML='<div class="empty">Loading email…</div>';return}
+  if(list===null){el.innerHTML=skel('rows',5);return}
   if(!list.length){el.innerHTML='<div class="empty">No emails found.</div>';return}
   window._mail=list;
   el.innerHTML=list.map((m,i)=>{const d=new Date(m.receivedDateTime);const ok=!isNaN(d);const when=!ok?'':(today()<=d)?d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -466,6 +477,7 @@ function mailErr(e,retry){const c=e?.code;const what=acct==='gmail'?'Gmail':'ema
   const b=$('#mailRetry');if(b)b.onclick=()=>runMailSearch(mailQuery??FILTERS[acct][0][1],true)}
 function setFresh(r){$('#mailFresh').textContent=r?.cache?'updated '+new Date(r.cache.storedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'live'}
 var unreadN=null,unreadMore=false,unreadErr=null,unreadT=null;
+function putUnread(){const el=$('#sUnread');if(!el)return;const t=unreadTxt();if(t==='…')el.innerHTML='<i class="skl skn"></i>';else el.textContent=t}
 function unreadTxt(){if(unreadN!==null)return unreadMore?(unreadN>=1000?(Math.round(unreadN/100)/10)+'k':unreadN+'+'):String(unreadN);if(unreadErr)return unreadErr==='approval_required'?'Allow':'Retry';return mcp?'…':'–'}
 async function loadUnread(){
   if(!mcp)return;clearTimeout(unreadT);
@@ -476,7 +488,7 @@ async function loadUnread(){
     const n=th?th.length:0;unreadErr=null;
     if(est&&est>n){unreadN=est;unreadMore=true}else if(r&&th&&th.length>=50){unreadN=50;unreadMore=true}else{unreadN=n;unreadMore=false}
   }catch(e){unreadErr=e?.code||'error'}
-  try{$('#sUnread').textContent=unreadTxt();const hc=$('#hcN');if(hc)hc.textContent=unreadTxt()}catch(e){}
+  try{putUnread();const hc=$('#hcN');if(hc)hc.textContent=unreadTxt()}catch(e){}
   unreadT=setTimeout(loadUnread,3*60*1000);
 }
 async function watchInbox(){
@@ -609,7 +621,7 @@ function tileSpend(){try{const el=document.getElementById('tBars');if(!el)return
   document.getElementById('tSpSub').textContent=b?`${moneyS(Math.round(mon))} of ${moneyS(b)} this month`:`${moneyS(Math.round(mon))} this month · tap to add spending`}catch(e){}}
 function tileHome(){const el=document.getElementById('tHomeT');if(!el)return;
   if(!mcp){el.innerHTML='<div class="empty">Finish 🔌 Setup to control SmartThings.</div>';return}
-  if(!stDevs){el.innerHTML='<div class="empty">'+(stErr?'SmartThings unavailable — open Home':'Loading devices…')+'</div>';return}
+  if(!stDevs){el.innerHTML=stErr?'<div class="empty">SmartThings unavailable — open Home</div>':skel('tiles',2);return}
   if(!stDevs.length){el.innerHTML='<div class="empty">No SmartThings devices found.</div>';return}
   el.innerHTML=stDevs.slice(0,5).map((d,i)=>{const on=stLast[d.label]==='on';return `<div class="ttog"><span>${stIcon(d.label)} ${esc(d.label)}</span><button class="tsw ${on?'on':''}" data-tst="${i}" aria-label="Turn ${esc(d.label)} ${on?'off':'on'}"></button></div>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tst]');if(!b||!stDevs)return;const d=stDevs[+b.dataset.tst];if(!d)return;const on=stLast[d.label]!=='on';b.classList.toggle('on',on);b.disabled=true;
@@ -631,7 +643,7 @@ document.getElementById('quickRow').addEventListener('click',e=>{const b=e.targe
   if(k==='todo'){const i=document.getElementById('todoIn');if(i){i.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>i.focus(),250)}return}
   const id={bill:'addBill',rem:'addRem',evt:'addEvt',note:'addNote'}[k];const t=document.getElementById(id);if(t)t.click()});
 
-$('#unreadStat').onclick=()=>{if(unreadErr){unreadErr=null;$('#sUnread').textContent='…';loadUnread()}
+$('#unreadStat').onclick=()=>{if(unreadErr){unreadErr=null;$('#sUnread').innerHTML='<i class="skl skn"></i>';loadUnread()}
   const t=document.querySelector('nav.tabs [data-go=mail]');if(t)t.click();
   setTimeout(()=>{const c=[...document.querySelectorAll('#mailChips .chip')].find(x=>/unread/i.test(x.textContent));if(c)c.click()},150)};
 
@@ -745,7 +757,7 @@ function renderToday(){
   const active=S.bills.filter(b=>!b.done);
   $('#sOver').textContent=active.filter(b=>daysUntil(b.due)<0).length;
   $('#sWeek').textContent=moneyS(active.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7}).reduce((s,b)=>s+(Number(b.amount)||0),0));
-  $('#sUnread').textContent=unreadTxt();
+  putUnread();
   const up=active.filter(b=>daysUntil(b.due)<=10).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
   $('#tBills').innerHTML=up.length?up.map(b=>billRow(b,true)).join(''):`<div class="empty">${S.bills.length?'Nothing due in the next 10 days 🎉':'Add your bills to get reminders.'}</div>`;
   renderUpcoming();
@@ -781,7 +793,7 @@ function linkify(t){let s=esc(t);s=s.replace(/&lt;(https?:\/\/[^\s&]+(?:&amp;[^\
 function gPayload(r){let p=r?.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}if(!p||typeof p!=='object'){for(const b of (r?.content||[])){try{p=JSON.parse(b.text);break}catch(e){}}}return p||{}}
 let curThread=null;
 async function openThread(m){
-  sheet(`<div id="thr"><h3 style="padding-right:10px">${esc(m.subject)}</h3><div class="empty loading" style="margin-top:12px">Loading…</div></div>`);
+  sheet(`<div id="thr"><h3 style="padding-right:10px">${esc(m.subject)}</h3><div style="margin-top:12px">${skel('lines',2)}</div></div>`);
   $('#sheet').classList.add('full');
   try{const r=await mcp.callTool(GMAIL,'get_thread',{threadId:m.id,messageFormat:'PLAIN_TEXT'});const t=gPayload(r);curThread={...t,item:m};
     renderThread();
@@ -1339,7 +1351,7 @@ $('#habAdd').onclick=()=>{sheet(`<h3>New daily habit</h3><label>Habit</label><in
 // Packages from Gmail
 var pkgLoaded=false;
 async function loadPkgs(force){const el=$('#pkgList');if(!el)return;if(!mcp){el.innerHTML='<div class="empty">Finish 🔌 Setup to see packages from your Gmail.</div>';return}
-  if(pkgLoaded&&!force)return;pkgLoaded=true;el.innerHTML='<div class="empty loading">Loading…</div>';
+  if(pkgLoaded&&!force)return;pkgLoaded=true;el.innerHTML=skel('rows',3);
   try{const r=await mcp.callTool(GMAIL,'search_threads',Object.assign(await gmailInput('newer_than:10d ("out for delivery" OR "has shipped" OR shipped OR "on its way" OR delivered OR "arriving")'),{}),{cache:{staleTime:10*60000,gcTime:60*60000}});
     const items=gmailItems(r).slice(0,8);
     el.innerHTML=items.length?`<div class="glist">${items.map(m=>{const s=(m.subject+' '+m.summary).toLowerCase();const st=/delivered/.test(s)?['ok','Delivered']:/out for delivery|arriving today/.test(s)?['warn','Out for delivery']:/shipped|on its way|on the way/.test(s)?['','Shipped']:['','Update'];
@@ -1413,7 +1425,7 @@ async function loadST(force){stDevs=[];stErr=null;return;/* SmartThings removed 
 function renderST(){const el=$('#stCard');if(!el)return;
   const head=`<div class="dtop"><div class="dicon" style="background:rgba(31,138,128,.2);border-color:rgba(31,138,128,.4)">🏠</div><div style="flex:1;min-width:0"><b>SmartThings</b><span>TVs, lights &amp; switches — tap to turn on or off</span></div><a class="btn sm" href="https://my.smartthings.com/" target="_blank" rel="noopener">App ↗</a></div>`;
   if(stErr){el.innerHTML=head+`<div class="note ${stErr==='app'?'':'err'}" style="margin-top:10px">${stErr==='app'?'Finish 🔌 Setup to control your SmartThings devices.':stErr==='approval_required'?'Allow your assistant to use IFTTT to control devices.':esc(errText({code:stErr,server:IFTTT},'devices'))}</div>${stErr!=='app'?'<div class="btns"><button class="btn pri" id="stRetry">Try again</button></div>':''}`;const b=$('#stRetry');if(b)b.onclick=()=>loadST(true);return}
-  if(!stDevs){el.innerHTML=head+'<div class="empty loading" style="margin-top:10px">Loading…</div>';return}
+  if(!stDevs){el.innerHTML=head+'<div style="margin-top:10px">'+skel('tiles',4)+'</div>';return}
   el.innerHTML=head+(stDevs.length?`<div class="stgrid">${stDevs.map((d,i)=>{const s=stLast[d.label];return `<div class="stdev ${s==='on'?'on':''}"><div class="sti">${stIcon(d.label)}</div><b>${esc(d.label)}</b><small>${s?(s==='on'?'Turned on':'Turned off'):'Tap to control'}</small><div class="stbtns"><button data-st="${i}" data-on="1" class="${s==='on'?'act1':''}">On</button><button data-st="${i}" data-on="0" class="${s==='off'?'act1':''}">Off</button></div></div>`}).join('')}</div>`:'<div class="empty" style="margin-top:10px">No switchable devices found in SmartThings.</div>')+
     `<div style="font-size:11.5px;color:var(--dim);margin-top:8px">Runs through SmartThings · <button class="act" id="stReload" style="font-size:11.5px">refresh devices</button></div>`;
   const rl=$('#stReload');if(rl)rl.onclick=()=>{stDevs=null;renderST();loadST(true)}}
@@ -1547,6 +1559,7 @@ function watchWx(){
 }
 function renderWx(){const el=$('#wx');const L=wxLoc();
   if(!wxNow){const msg=wxErr==='app'?'Finish 🔌 Setup to see weather':wxErr==='approval_required'?'Tap to allow weather':wxErr==='needs_reauth'||wxErr==='server_not_connected'?'Weather unavailable — tap to retry':wxErr?'Weather unavailable — tap to retry':'Loading…';
+    if(!wxErr&&msg==='Loading…'){el.innerHTML='<i class="skwx"></i><div class="skx" style="flex:1"><i class="skl" style="width:46%"></i><i class="skl sk2" style="width:68%"></i></div>';return}
     el.innerHTML=`<div class="ico">🌤️</div><div><div class="cond">Weather</div><div class="meta">${esc(msg)}</div><div class="loc">📍 ${esc(L.name)}</div></div>`;return}
   const w=wxNow,now=new Date(),night=w.sunset_at&&(now>new Date(w.sunset_at)||now<new Date(w.sunrise_at));
   const cc=String(w.current_condition||'').toLowerCase();const kind=/snow|flurr|sleet/.test(cc)?'rain snowy':/rain|storm|shower|drizzle|thunder/.test(cc)?'rain':/cloud|overcast|fog|haze/.test(cc)?'cloud':night?'night':'sun';el.className='wx '+kind;

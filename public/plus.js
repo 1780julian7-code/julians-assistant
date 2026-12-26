@@ -66,8 +66,8 @@
       const log = (S.billLog || []).slice(0, 120);
       sheet(`<h3>🕘 Bill history</h3>${tabs}${log.length ? `<div class="hlist">${log.map(x => `<div class="hrow"><span class="hic">${icon[x.action] || '•'}</span><div><b>${esc(x.name)}</b> <span class="hact">${esc(x.action)}</span><div class="hsub">${esc(x.detail)}${x.detail ? ' · ' : ''}${when(x.at)}</div></div></div>`).join('')}</div>` : '<div class="empty">No changes yet. Every bill you add, pay, edit or delete shows up here.</div>'}<div class="btns"><button class="btn ghost" data-close>Close</button></div>`);
     } else {
-      sheet(`<h3>🕘 Bill history</h3>${tabs}<div class="empty loading">Loading…</div>`);
-      let d; try { d = await api('/api/backups'); } catch (e) { $q('#sheet .empty').textContent = e.message; return; }
+      sheet(`<h3>🕘 Bill history</h3>${tabs}${skel('rows', 4)}`);
+      let d; try { d = await api('/api/backups'); } catch (e) { const sk = $q('#sheet .skel'); if (sk) sk.outerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
       if (tab === 'deleted') {
         const have = new Set(S.bills.map(b => b.id));
         const rows = (d.deleted || []).filter(x => x.bill && !have.has(x.bill.id));
@@ -189,7 +189,7 @@
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
-      sheet('<h3>📷 Reading your bill…</h3><div class="empty loading">This takes a few seconds.</div>');
+      sheet('<h3>📷 Reading your bill…</h3>' + skel('lines', 1, 'This takes a few seconds.'));
       try {
         const img = await new Promise((res, rej) => { const u = URL.createObjectURL(f); const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u; });
         const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
@@ -328,7 +328,7 @@
     let el = document.getElementById('mailSum');
     if (!el) { el = document.createElement('div'); el.id = 'mailSum'; el.className = 'xcard msum'; chips.parentNode.insertBefore(el, chips); }
     if (!msum && !msumBusy) { el.innerHTML = `<div class="xhead"><b>✨ What matters today</b><button class="btn sm pri" id="msGo">Summarize my inbox</button></div><div class="hsub">A quick read of your inbox — skips ads and newsletters.</div>`; }
-    else if (msumBusy) el.innerHTML = `<div class="xhead"><b>✨ What matters today</b></div><div class="empty loading">Reading your inbox…</div>`;
+    else if (msumBusy) el.innerHTML = `<div class="xhead"><b>✨ What matters today</b></div>${skel('lines', 1, 'Reading your inbox…')}`;
     else if (msum.error) el.innerHTML = `<div class="xhead"><b>✨ What matters today</b><button class="btn sm" id="msGo">Try again</button></div><div class="hsub">${esc(msum.error)}</div>`;
     else el.innerHTML = `<div class="xhead"><b>✨ What matters today</b><button class="tlink" id="msGo">Refresh</button></div><div class="mstext">${esc(msum.summary)}</div>
       ${(msum.important || []).map((x, i) => `<button class="msrow" data-msi="${i}"><b>${esc(dispName({ sender: x.from }) || x.from)}</b><span>${esc(x.subject)}</span><small>${esc(x.why)}</small></button>`).join('')}
@@ -557,7 +557,7 @@
   }
   function renderSchedule() {
     const el = document.getElementById('tSched'); if (!el) return;
-    if (events === null) { el.innerHTML = '<div class="empty loading">Loading your calendar…</div>'; return; }
+    if (events === null || (typeof gEvents !== 'undefined' && gEvents === null && typeof mcp !== 'undefined' && mcp && !gErr)) { el.innerHTML = '<div class="sday">Today</div>' + skel('cal', 3); return; }
     const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
     const byDay = k => (events || []).filter(e => evDate(e) === k && !isBillEvent(e)).sort((a, b) => (a.isAllDay ? '' : a.start?.dateTime || '').localeCompare(b.isAllDay ? '' : b.start?.dateTime || ''));
     const now = new Date();
@@ -574,7 +574,7 @@
   window.renderTodayMail = function () {
     const el = document.getElementById('tMail'); if (!el) return;
     const go = document.getElementById('tMailGo');
-    if (msumBusy) { el.innerHTML = '<div class="empty loading">Reading your inbox…</div>'; }
+    if (msumBusy) { el.innerHTML = skel('lines', 1, 'Reading your inbox…'); }
     else if (!msum) { el.innerHTML = '<div class="sempty">Tap Refresh to see which emails need you today.</div>'; }
     else if (msum.error) { el.innerHTML = `<div class="sempty">${esc(msum.error)}</div>`; }
     else {
@@ -769,10 +769,10 @@
     const todos = (S.todos || []).filter(x => !x.done).length;
     const unread = ((document.getElementById('sUnread') || {}).textContent || '').trim();
     const rem = ((document.getElementById('sRem') || {}).textContent || '0').trim();
-    const box = (k, ic, n, l) => `<button class="gbox" data-gl="${k}"><span class="gic">${ic}</span><span class="gn">${esc(n)}</span><span class="gl">${esc(l)}</span></button>`;
-    el.innerHTML = box('wx', wn ? wxIcon(wn.current_condition, night) : '🌤️', wn ? `${wn.current_temp_fahrenheit ?? '–'}°` : '–', wn ? (wn.current_condition || 'Weather') : 'Weather')
+    const box = (k, ic, n, l) => `<button class="gbox" data-gl="${k}"><span class="gic">${ic}</span><span class="gn">${n === null ? '<i class="skl skn"></i>' : esc(n)}</span><span class="gl">${esc(l)}</span></button>`;
+    el.innerHTML = box('wx', wn ? wxIcon(wn.current_condition, night) : '🌤️', wn ? `${wn.current_temp_fahrenheit ?? '–'}°` : (typeof wxErr !== 'undefined' && wxErr ? '–' : null), wn ? (wn.current_condition || 'Weather') : 'Weather')
       + box('todo', '✅', String(todos), todos === 1 ? 'to-do left' : 'to-dos left')
-      + box('mail', '✉️', /^\d+$/.test(unread) ? unread : '–', unread === '1' ? 'unread email' : 'unread emails')
+      + box('mail', '✉️', /^\d+$/.test(unread) ? unread : document.querySelector('#sUnread .skn') ? null : '–', unread === '1' ? 'unread email' : 'unread emails')
       + box('rem', '⏰', rem, rem === '1' ? 'reminder today' : 'reminders today');
     document.documentElement.classList.add('glance');
   }
