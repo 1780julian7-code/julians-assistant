@@ -541,9 +541,9 @@
     // free time between events
     const busy = []; evs.forEach(x => { const b = busy[busy.length - 1]; if (b && x.s <= b.en) b.en = Math.max(b.en, x.en); else busy.push({ s: x.s, en: x.en }); });
     const gaps = []; for (let i = 1; i < busy.length; i++) { const g = { s: busy[i - 1].en, en: busy[i].s }; if (g.en - g.s >= 30) gaps.push(g); }
-    const free = gaps.map(g => `<div class="tlfree${g.en <= nowM ? ' past' : ''}" style="top:${y(g.s)}px;height:${y(g.en) - y(g.s)}px"><span>Free · ${esc(tlDur(g.en - g.s))}</span></div>`).join('');
+    const free = gaps.map(g => `<div class="tlfree${g.en <= nowM ? ' past' : ''}" style="top:${y(g.s)}px;height:${y(g.en) - y(g.s)}px"><span>Free · ${esc(g.s < nowM && nowM < g.en ? tlDur(g.en - nowM) + ' left' : tlDur(g.en - g.s))}</span></div>`).join('');
     const blocks = evs.map(x => { const top = y(x.s), ht = Math.max(24, y(x.en) - top - 2); const past = x.en <= nowM, on = x.s <= nowM && x.en > nowM;
-      return `<button class="tlev${past ? ' past' : ''}${on ? ' now' : ''}${ht < 40 ? ' short' : ''}" data-evt="${esc(x.e.id)}" style="top:${top}px;height:${ht}px;left:calc(${x.col} * 100% / ${x.cols});width:calc(100% / ${x.cols} - 4px)"><b>${esc(x.e.subject || '(no title)')}</b><small>${esc(tlClock(x.s))} – ${esc(tlClock(x.en))}${x.e.location && ht >= 56 ? ' · 📍 ' + esc(x.e.location) : ''}</small></button>`; }).join('');
+      return `<button class="tlev${past ? ' past' : ''}${on ? ' now' : ''}${ht < 40 ? ' short' : ''}${x.cols > 1 ? ' narrow' : ''}" data-evt="${esc(x.e.id)}" style="top:${top}px;height:${ht}px;left:calc(${x.col} * 100% / ${x.cols});width:calc(100% / ${x.cols} - 4px)"><b>${esc(x.e.subject || '(no title)')}</b><small>${esc(tlClock(x.s))} – ${esc(tlClock(x.en))}${x.e.location && ht >= 56 ? ' · 📍 ' + esc(x.e.location) : ''}</small></button>`; }).join('');
     // one line on what's next and how much free time until then
     const cur = evs.filter(x => x.s <= nowM && x.en > nowM), nxt = evs.find(x => x.s > nowM);
     let sum;
