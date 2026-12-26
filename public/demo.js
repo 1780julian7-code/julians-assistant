@@ -20,6 +20,8 @@
   S.setItem = function (k, v) { return s.call(this, P + k, v); };
   S.removeItem = function (k) { return r.call(this, P + k); };
   const q = new URLSearchParams(location.search);
+  if (q.get('dbg') === '1') { const errs = []; const show = m => { errs.push(m); setTimeout(() => { let d = document.getElementById('dbgOut'); if (!d && document.body) { d = document.createElement('pre'); d.id = 'dbgOut'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;z-index:99999;background:#ff0;color:#000;font:11px monospace;margin:0;white-space:pre-wrap'; document.body.appendChild(d); } if (d) d.textContent = errs.join('\n'); }, 50); };
+    window.addEventListener('error', e => show('ERR ' + e.message + ' @' + e.filename + ':' + e.lineno)); window.addEventListener('unhandledrejection', e => show('REJ ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason))); }
   localStorage.setItem('jpa-code', 'DEMO');
   localStorage.setItem('jpa-dn', q.get('mode') === 'night' ? 'night' : q.get('mode') === 'day' ? 'day' : 'auto');
   localStorage.removeItem('homebase');
