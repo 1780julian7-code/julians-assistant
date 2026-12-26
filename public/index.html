@@ -1525,6 +1525,7 @@ function renderHero(){
   const act=S.bills.filter(b=>!b.done);const over=act.filter(b=>daysUntil(b.due)<0);const wk=act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7});
   const parts=[];
   const wxLine=wxNow?(()=>{const tm=(wxDays||[])[1];let s=`It's ${wxNow.current_temp_fahrenheit}° and ${String(wxNow.current_condition||'').toLowerCase()}`;if(tm)s+=`; tomorrow ${String(tm.condition||'').toLowerCase()}, high of ${tm.high_temp_fahrenheit}°`;if(tm&&/rain|storm|shower|thunder/i.test(tm.condition))s+=' — bring an umbrella ☔';return s+'. '})():'';
+  if(mcp&&gEvents===null&&!gErr){const el=$('#heroSum');if(!el._html)el.innerHTML=skLine(86)+skLine(58);return} /* calendar still loading: keep the loading lines, don't say "clear calendar" yet */
   const evs=(events||[]).filter(e=>daysUntil(evDate(e))===0);if(events)parts.push(evs.length?heroEvLine(evs):'a clear calendar today');
   if(mails){const u=mails.filter(m=>!m.isRead).length;parts.push(`<b>${u} unread</b> email${u===1?'':'s'}`)}
   const td=(S.todos||[]).filter(t=>!t.done).length;if(td)parts.push(`<b>${td} to-do${td>1?'s':''}</b>`);
