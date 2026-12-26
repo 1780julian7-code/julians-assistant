@@ -553,7 +553,7 @@
     const nowY = Math.min(Math.max(y(nowM), 0), y(h1 * 60)), edge = nowM < h0 * 60 ? ' before' : nowM > h1 * 60 ? ' after' : '';
     const nowLine = `<div class="tlnow${edge}" style="top:${nowY}px"><span>${edge === ' before' ? 'Now ' : ''}${esc(tlClock(nowM))}${edge === ' before' ? ' ↑' : edge ? ' ↓' : ''}</span></div>`;
     const anim = !tlShown; tlShown = true;
-    return `${chips}<div class="tlsum">${sum}</div><div class="tline${anim ? ' anim' : ''}" style="height:${y(h1 * 60)}px">${hours.join('')}<div class="tlcol">${free}${blocks}</div>${nowLine}</div>`;
+    return `${chips}<div class="tlsum">${sum}</div><div class="tline${anim ? ' anim' : ''}" style="height:${y(h1 * 60)}px">${hours.join('')}${nowLine}<div class="tlcol">${free}${blocks}</div></div>`;
   }
   function renderSchedule() {
     const el = document.getElementById('tSched'); if (!el) return;
