@@ -119,7 +119,8 @@
   window.fetch = function (input, opt) {
     const u = new URL(typeof input === 'string' ? input : input.url, location.href);
     // PREVIEW: ?hold=1 keeps every server call waiting (saved data aside), so the loading cards stay on screen
-    if (q.get('hold') === '1' && (u.hostname === 'api.open-meteo.com' || (u.origin === location.origin && u.pathname.startsWith('/api/') && !u.pathname.startsWith('/api/doc/')))) return new Promise(() => {});
+    const hold = q.get('hold'); // 1 = Gmail, Calendar, weather, devices wait; 2 = every server call but saved data waits
+    if (hold && (u.hostname === 'api.open-meteo.com' || (u.origin === location.origin && u.pathname.startsWith('/api/') && !u.pathname.startsWith('/api/doc/') && (hold === '2' || u.pathname !== '/api/status')))) return new Promise(() => {});
     if (u.origin === location.origin && u.pathname.startsWith('/api/')) {
       return new Promise(res => setTimeout(() => res(new Response(JSON.stringify(answer(u.pathname, opt)), { status: 200, headers: { 'content-type': 'application/json' } })), 120));
     }
