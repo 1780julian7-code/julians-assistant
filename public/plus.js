@@ -532,8 +532,10 @@
     const flush = () => { const n = Math.max(...cluster.map(x => x.col)) + 1; cluster.forEach(x => x.cols = n); done.push(...cluster); cluster = []; };
     evs.forEach(x => { if (cluster.length && x.s >= clEnd) flush(); const used = cluster.filter(y => y.en > x.s).map(y => y.col); let c = 0; while (used.includes(c)) c++; x.col = c; cluster.push(x); clEnd = Math.max(clEnd, x.en); });
     if (cluster.length) flush();
-    const h0 = Math.floor(Math.min(evs[0].s, nowM) / 60);
-    let h1 = Math.ceil(Math.max(...evs.map(x => x.en), nowM + 1) / 60); if (h1 - h0 < 3) h1 = Math.min(24, h0 + 3);
+    // the timeline covers the day's events and the current time, but skips long empty stretches (e.g. 1 AM before an 8:30 walk)
+    const lastEn = Math.max(...evs.map(x => x.en));
+    const h0 = Math.floor((evs[0].s - nowM > 120 ? evs[0].s - 30 : Math.min(evs[0].s, nowM)) / 60);
+    let h1 = Math.ceil((nowM - lastEn > 120 ? lastEn + 30 : Math.max(lastEn, nowM + 1)) / 60); if (h1 - h0 < 3) h1 = Math.min(24, h0 + 3);
     const y = m => (m - h0 * 60) / 60 * TL_PX;
     const hours = []; for (let h = h0; h <= h1; h++) hours.push(`<div class="tlh" style="top:${y(h * 60)}px"><span>${esc(tlHour(h))}</span></div>`);
     // free time between events
@@ -548,7 +550,8 @@
     if (cur.length) { const c = cur[0]; sum = `<b>Now:</b> ${esc(c.e.subject || 'Event')} until ${esc(tlClock(c.en))}${nxt ? ` · then ${esc(nxt.e.subject || 'Event')} at ${esc(tlClock(nxt.s))}` : ''}`; }
     else if (nxt) sum = `<b>Free for ${esc(tlDur(nxt.s - nowM))}</b>, then ${esc(nxt.e.subject || 'Event')} at ${esc(tlClock(nxt.s))}`;
     else sum = '<b>All done for today.</b> Nothing else on your calendar.';
-    const nowLine = `<div class="tlnow" style="top:${y(nowM)}px"><span>${esc(tlClock(nowM))}</span></div>`;
+    const nowY = Math.min(Math.max(y(nowM), 0), y(h1 * 60)), edge = nowM < h0 * 60 ? ' before' : nowM > h1 * 60 ? ' after' : '';
+    const nowLine = `<div class="tlnow${edge}" style="top:${nowY}px"><span>${edge === ' before' ? 'Now ' : ''}${esc(tlClock(nowM))}${edge === ' before' ? ' ↑' : edge ? ' ↓' : ''}</span></div>`;
     const anim = !tlShown; tlShown = true;
     return `${chips}<div class="tlsum">${sum}</div><div class="tline${anim ? ' anim' : ''}" style="height:${y(h1 * 60)}px">${hours.join('')}<div class="tlcol">${free}${blocks}</div>${nowLine}</div>`;
   }
