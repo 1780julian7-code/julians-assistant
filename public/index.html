@@ -329,7 +329,7 @@ async function initDb(){
 }
 
 /* ---------- MCP helpers ---------- */
-let mcp=null;
+let mcp=null, mcpTried=false; /* mcpTried: the app has finished asking for Gmail/Calendar access (until then, show loading cards, not "Finish Setup") */
 function itemsFrom(result){
   const out=[];
   const push=v=>{if(Array.isArray(v))v.forEach(push);else if(v&&typeof v==='object'){if(v.subject!==undefined||v.start)out.push(v);else if(v.items)push(v.items);else if(v.value)push(v.value)}};
@@ -464,7 +464,7 @@ function renderMailChips(){$('#mailChips').innerHTML=FILTERS[acct].map(([l,q],i)
   $('#mailQ').placeholder='Search Gmail (e.g. from:amazon)…'}
 function renderMail(list){
   const el=$('#mailList');
-  if(!mcp){el.innerHTML=`<div class="empty">Finish 🔌 Setup to see your Gmail.</div>`;return}
+  if(!mcp){el.innerHTML=mcpTried?`<div class="empty">Finish 🔌 Setup to see your Gmail.</div>`:skel('rows',5);return}
   if(list===null){el.innerHTML=skel('rows',5);return}
   if(!list.length){el.innerHTML='<div class="empty">No emails found.</div>';return}
   window._mail=list;
@@ -496,6 +496,7 @@ async function watchInbox(){
   const isG=acct==='gmail';
   const input=isG?await gmailInput('in:inbox category:primary'):{order:'newest',limit:20};
   const myAcct=acct;
+  if(!mails&&(!mailQuery||mailQuery===FILTERS[acct][0][1]))renderMail(null); /* show loading cards while the inbox loads */
   mailUnsub=mcp.watchTool(GMAIL,'search_threads',input,ev=>{
     if(acct!==myAcct)return;
     if(ev.type==='data'){mails=isG?gmailItems(ev.result):itemsFrom(ev.result);checkNewMail();loadUnread();lastRefresh=Date.now();liveTick();$('#mailErr').innerHTML='';setFresh(ev.result);
@@ -620,7 +621,7 @@ function tileSpend(){try{const el=document.getElementById('tBars');if(!el)return
   document.getElementById('tSpTot').textContent=moneyS(Math.round(wk));
   document.getElementById('tSpSub').textContent=b?`${moneyS(Math.round(mon))} of ${moneyS(b)} this month`:`${moneyS(Math.round(mon))} this month · tap to add spending`}catch(e){}}
 function tileHome(){const el=document.getElementById('tHomeT');if(!el)return;
-  if(!mcp){el.innerHTML='<div class="empty">Finish 🔌 Setup to control SmartThings.</div>';return}
+  if(!mcp){el.innerHTML=mcpTried?'<div class="empty">Finish 🔌 Setup to control SmartThings.</div>':skel('tiles',2);return}
   if(!stDevs){el.innerHTML=stErr?'<div class="empty">SmartThings unavailable — open Home</div>':skel('tiles',2);return}
   if(!stDevs.length){el.innerHTML='<div class="empty">No SmartThings devices found.</div>';return}
   el.innerHTML=stDevs.slice(0,5).map((d,i)=>{const on=stLast[d.label]==='on';return `<div class="ttog"><span>${stIcon(d.label)} ${esc(d.label)}</span><button class="tsw ${on?'on':''}" data-tst="${i}" aria-label="Turn ${esc(d.label)} ${on?'off':'on'}"></button></div>`}).join('')}
@@ -1600,7 +1601,7 @@ tick();setInterval(tick,5000);
 const startView=(location.hash||'').slice(1);if(['today','bills','cal','life','home','mail','notes'].includes(startView))go(startView);
 renderAll();renderMail(null);
 initDb();
-(async()=>{try{mcp=await claude.use('mcp')}catch(e){mcp=null}
+(async()=>{try{mcp=await claude.use('mcp')}catch(e){mcp=null}mcpTried=true;
   if(mcp){watchCal();watchInbox();loadUnread();watchWx();loadST(false);setTimeout(()=>pushReady(),4000)}else{wxErr='app';renderWx();stErr='app';renderST()}
   if(mcp){}else{events=[];renderAll();renderMail(null)}})();
 
