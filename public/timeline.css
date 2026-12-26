@@ -11,7 +11,7 @@ html body #tSched .tlchip{border:0!important;border-radius:6px!important;backgro
 #tSched .tlh span{position:absolute;left:0;top:-8px;width:48px;font:500 11.5px Inter,system-ui,sans-serif;color:var(--tlmute);font-variant-numeric:tabular-nums;background:var(--pcard,transparent);padding-right:4px;line-height:16px}
 #tSched .tlh:first-child span{top:0}
 #tSched .tlcol{position:absolute;top:0;bottom:0;left:56px;right:0}
-html body #tSched .tlev{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;overflow:hidden;text-align:left;
+html body #tSched .tlev{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;overflow:hidden;text-align:left;
   margin:1px 0 0!important;padding:5px 9px!important;border:0!important;border-left:3px solid var(--tlb)!important;border-radius:6px!important;
   background:var(--tlcard)!important;color:var(--ptext,inherit)!important;cursor:pointer;box-shadow:none!important;transition:transform .15s ease,opacity .3s ease}
 html body #tSched .tlev:active{transform:scale(.98)}
@@ -22,14 +22,14 @@ html body #tSched .tlev.short{flex-direction:row;align-items:center;gap:8px;padd
 #tSched .tlev.short.narrow small{display:none}
 html body #tSched .tlev.past{background:var(--pcard2,rgba(127,127,127,.08))!important;border-left-color:var(--tlline)!important}
 #tSched .tlev.past b,#tSched .tlev.past small{color:var(--tlmute)}
-html body #tSched .tlev.now{border-left-color:var(--tlr)!important;background:rgba(225,29,46,.09)!important}
-html.night body #tSched .tlev.now{background:rgba(255,77,90,.15)!important}
+html body #tSched .tlev.now{border-left-color:var(--tlr)!important;background:linear-gradient(rgba(225,29,46,.09),rgba(225,29,46,.09)),var(--pcard,#fff)!important}
+html.night body #tSched .tlev.now{background:linear-gradient(rgba(255,77,90,.15),rgba(255,77,90,.15)),var(--pcard,#161b22)!important}
 #tSched .tlfree{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #tSched .tlfree span{font:600 11.5px Inter,system-ui,sans-serif;color:var(--pok,#067647);background:var(--pcard,transparent);padding:1px 8px;border:1px dashed currentColor;border-radius:99px;opacity:.85}
 #tSched .tlfree.past span{color:var(--tlmute);opacity:.6}
-#tSched .tlnow{position:absolute;left:52px;right:0;height:0;border-top:2px solid var(--tlr);z-index:3;pointer-events:none;transition:top .6s ease}
-#tSched .tlnow::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--tlr);box-shadow:0 0 0 3px rgba(225,29,46,.18);animation:tlPulse 2.4s ease-in-out infinite}
-#tSched .tlnow span{position:absolute;right:0;top:-19px;font:700 10.5px Inter,system-ui,sans-serif;color:#fff;background:var(--tlr);border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums}
+#tSched .tlnow{position:absolute;left:52px;right:0;height:0;border-top:2px solid var(--tlr);pointer-events:none;transition:top .6s ease}
+#tSched .tlnow::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--tlr);box-shadow:0 0 0 3px rgba(225,29,46,.18);animation:tlPulse 2.4s ease-in-out infinite;z-index:3}
+#tSched .tlnow span{position:absolute;z-index:3;right:0;top:-19px;font:700 10.5px Inter,system-ui,sans-serif;color:#fff;background:var(--tlr);border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums}
 #tSched .tline.anim .tlev{animation:tlIn .35s ease both}
 #tSched .tlnow.before,#tSched .tlnow.after{border-top-style:dashed;opacity:.85}
 #tSched .tlnow.before span{top:2px}
