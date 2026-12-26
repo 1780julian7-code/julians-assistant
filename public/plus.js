@@ -508,6 +508,50 @@
     const td = g.querySelector('.ttoday .tlab'); if (td && !td.dataset.r) { td.dataset.r = 1; td.firstChild.textContent = '✅ TO-DOS & REMINDERS'; }
     return g;
   }
+  /* ============ Today timeline (Dec 26): events down the screen, red line at the current time ============ */
+  const TL_PX = 46; // pixels per hour
+  let tlShown = false; // slide-in only the first time, not on the every-minute refresh
+  const tlMin = dt => { const m = String(dt || '').match(/T(\d\d):(\d\d)/); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+  const tlHour = h => { const d = new Date(); d.setHours(h % 24, 0, 0, 0); return h === 24 ? '12 AM' : d.toLocaleTimeString(undefined, { hour: 'numeric' }); };
+  const tlClock = m => { const d = new Date(); d.setHours(Math.floor(m / 60) % 24, m % 60, 0, 0); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+  const tlDur = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}h ${r}m` : `${h}h`) : `${r}m`; };
+  function timeline(list, now) {
+    const allDay = list.filter(e => e.isAllDay);
+    const nowM = now.getHours() * 60 + now.getMinutes();
+    const todayK = ymd(now);
+    const evs = list.filter(e => !e.isAllDay && tlMin(e.start?.dateTime) != null).map(e => {
+      const s = tlMin(e.start.dateTime); let en = e.end?.dateTime ? tlMin(e.end.dateTime) : null;
+      if (e.end?.dateTime && String(e.end.dateTime).slice(0, 10) > todayK) en = 1440;
+      if (en == null || en <= s) en = Math.min(1440, s + 30);
+      return { e, s, en };
+    }).sort((a, b) => a.s - b.s || b.en - a.en);
+    const chips = allDay.length ? `<div class="tlall">${allDay.map(e => `<button class="tlchip" data-evt="${esc(e.id)}"><small>All day</small> ${esc(e.subject || '(no title)')}</button>`).join('')}</div>` : '';
+    if (!evs.length) return chips + '<div class="sempty">No timed events today</div>';
+    // side-by-side columns when events overlap
+    let cluster = [], clEnd = -1; const done = [];
+    const flush = () => { const n = Math.max(...cluster.map(x => x.col)) + 1; cluster.forEach(x => x.cols = n); done.push(...cluster); cluster = []; };
+    evs.forEach(x => { if (cluster.length && x.s >= clEnd) flush(); const used = cluster.filter(y => y.en > x.s).map(y => y.col); let c = 0; while (used.includes(c)) c++; x.col = c; cluster.push(x); clEnd = Math.max(clEnd, x.en); });
+    if (cluster.length) flush();
+    const h0 = Math.floor(Math.min(evs[0].s, nowM) / 60);
+    let h1 = Math.ceil(Math.max(...evs.map(x => x.en), nowM + 1) / 60); if (h1 - h0 < 3) h1 = Math.min(24, h0 + 3);
+    const y = m => (m - h0 * 60) / 60 * TL_PX;
+    const hours = []; for (let h = h0; h <= h1; h++) hours.push(`<div class="tlh" style="top:${y(h * 60)}px"><span>${esc(tlHour(h))}</span></div>`);
+    // free time between events
+    const busy = []; evs.forEach(x => { const b = busy[busy.length - 1]; if (b && x.s <= b.en) b.en = Math.max(b.en, x.en); else busy.push({ s: x.s, en: x.en }); });
+    const gaps = []; for (let i = 1; i < busy.length; i++) { const g = { s: busy[i - 1].en, en: busy[i].s }; if (g.en - g.s >= 30) gaps.push(g); }
+    const free = gaps.map(g => `<div class="tlfree${g.en <= nowM ? ' past' : ''}" style="top:${y(g.s)}px;height:${y(g.en) - y(g.s)}px"><span>Free · ${esc(tlDur(g.en - g.s))}</span></div>`).join('');
+    const blocks = evs.map(x => { const top = y(x.s), ht = Math.max(24, y(x.en) - top - 2); const past = x.en <= nowM, on = x.s <= nowM && x.en > nowM;
+      return `<button class="tlev${past ? ' past' : ''}${on ? ' now' : ''}${ht < 40 ? ' short' : ''}" data-evt="${esc(x.e.id)}" style="top:${top}px;height:${ht}px;left:calc(${x.col} * 100% / ${x.cols});width:calc(100% / ${x.cols} - 4px)"><b>${esc(x.e.subject || '(no title)')}</b><small>${esc(tlClock(x.s))} – ${esc(tlClock(x.en))}${x.e.location && ht >= 56 ? ' · 📍 ' + esc(x.e.location) : ''}</small></button>`; }).join('');
+    // one line on what's next and how much free time until then
+    const cur = evs.filter(x => x.s <= nowM && x.en > nowM), nxt = evs.find(x => x.s > nowM);
+    let sum;
+    if (cur.length) { const c = cur[0]; sum = `<b>Now:</b> ${esc(c.e.subject || 'Event')} until ${esc(tlClock(c.en))}${nxt ? ` · then ${esc(nxt.e.subject || 'Event')} at ${esc(tlClock(nxt.s))}` : ''}`; }
+    else if (nxt) sum = `<b>Free for ${esc(tlDur(nxt.s - nowM))}</b>, then ${esc(nxt.e.subject || 'Event')} at ${esc(tlClock(nxt.s))}`;
+    else sum = '<b>All done for today.</b> Nothing else on your calendar.';
+    const nowLine = `<div class="tlnow" style="top:${y(nowM)}px"><span>${esc(tlClock(nowM))}</span></div>`;
+    const anim = !tlShown; tlShown = true;
+    return `${chips}<div class="tlsum">${sum}</div><div class="tline${anim ? ' anim' : ''}" style="height:${y(h1 * 60)}px">${hours.join('')}<div class="tlcol">${free}${blocks}</div>${nowLine}</div>`;
+  }
   function renderSchedule() {
     const el = document.getElementById('tSched'); if (!el) return;
     if (events === null) { el.innerHTML = '<div class="empty loading">Loading your calendar…</div>'; return; }
@@ -518,7 +562,7 @@
       return `<button class="srow${past ? ' past' : ''}${nowOn ? ' now' : ''}" data-evt="${esc(e.id)}"><span class="stime">${esc(evTime(e))}</span><span class="sbody"><b>${esc(e.subject || '(no title)')}</b>${e.location ? `<small>📍 ${esc(e.location)}</small>` : ''}</span>${nowOn ? '<span class="snow">NOW</span>' : ''}</button>`; };
     const t = byDay(day(0)), m = byDay(day(1));
     const nxt = (events || []).filter(e => evDate(e) > day(1) && !isBillEvent(e)).sort((a, b) => evDate(a).localeCompare(evDate(b)))[0];
-    el.innerHTML = `<div class="sday">Today</div>${t.length ? t.map(e => row(e, true)).join('') : '<div class="sempty">Nothing on your calendar today 🙌</div>'}
+    el.innerHTML = `<div class="sday">Today</div>${t.length ? timeline(t, now) : '<div class="sempty">Nothing on your calendar today 🙌</div>'}
       <div class="sday">Tomorrow</div>${m.length ? m.map(e => row(e, false)).join('') : '<div class="sempty">Nothing scheduled</div>'}
       ${nxt ? `<div class="snext">Next up: <b>${esc(nxt.subject || 'Event')}</b> · ${esc(parseYmd(evDate(nxt)).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }))}</div>` : ''}
       <button class="btn sm sadd" id="tSchedAdd">+ Add event</button>`;

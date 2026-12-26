@@ -1,0 +1,34 @@
+/* ===== Today timeline (Dec 26, 2026): events down the screen, thin red line at the current time. Look only. ===== */
+#tSched{--tlb:var(--pb,#2563eb);--tlr:#e11d2e;--tlline:var(--pline,rgba(127,127,127,.22));--tlmute:var(--pmute,#6b7280);--tlcard:var(--ptint,rgba(37,99,235,.10))}
+html.night #tSched{--tlr:#ff4d5a}
+#tSched .tlsum{font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--plab,inherit);margin:2px 0 12px}
+#tSched .tlsum b{color:var(--ptext,inherit);font-weight:650}
+#tSched .tlall{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+html body #tSched .tlchip{border:0!important;border-radius:6px!important;background:var(--tlcard)!important;color:var(--ptext,inherit)!important;font:600 13px Inter,system-ui,sans-serif!important;padding:6px 10px!important;cursor:pointer}
+#tSched .tlchip small{color:var(--tlb);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+#tSched .tline{position:relative;margin:4px 0 14px}
+#tSched .tlh{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--tlline)}
+#tSched .tlh span{position:absolute;left:0;top:-8px;width:48px;font:500 11.5px Inter,system-ui,sans-serif;color:var(--tlmute);font-variant-numeric:tabular-nums;background:var(--pcard,transparent);padding-right:4px;line-height:16px}
+#tSched .tlh:first-child span{top:0}
+#tSched .tlcol{position:absolute;top:0;bottom:0;left:56px;right:0}
+html body #tSched .tlev{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;overflow:hidden;text-align:left;
+  margin:1px 0 0!important;padding:5px 9px!important;border:0!important;border-left:3px solid var(--tlb)!important;border-radius:6px!important;
+  background:var(--tlcard)!important;color:var(--ptext,inherit)!important;cursor:pointer;box-shadow:none!important;transition:transform .15s ease,opacity .3s ease}
+html body #tSched .tlev:active{transform:scale(.98)}
+#tSched .tlev b{font:650 14px/1.25 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tSched .tlev small{font:500 12px/1.3 Inter,system-ui,sans-serif;color:var(--tlmute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #tSched .tlev.short{flex-direction:row;align-items:center;gap:8px;padding-top:2px!important;padding-bottom:2px!important}
+#tSched .tlev.short b{font-size:13px}
+#tSched .tlev.past{opacity:.5}
+html body #tSched .tlev.now{border-left-color:var(--tlr)!important;background:rgba(225,29,46,.09)!important}
+html.night body #tSched .tlev.now{background:rgba(255,77,90,.15)!important}
+#tSched .tlfree{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#tSched .tlfree span{font:600 11.5px Inter,system-ui,sans-serif;color:var(--pok,#067647);background:var(--pcard,transparent);padding:1px 8px;border:1px dashed currentColor;border-radius:99px;opacity:.85}
+#tSched .tlfree.past span{color:var(--tlmute);opacity:.6}
+#tSched .tlnow{position:absolute;left:52px;right:0;height:0;border-top:2px solid var(--tlr);z-index:3;pointer-events:none;transition:top .6s ease}
+#tSched .tlnow::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--tlr);box-shadow:0 0 0 3px rgba(225,29,46,.18);animation:tlPulse 2.4s ease-in-out infinite}
+#tSched .tlnow span{position:absolute;right:0;top:-19px;font:700 10.5px Inter,system-ui,sans-serif;color:#fff;background:var(--tlr);border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums}
+#tSched .tline.anim .tlev{animation:tlIn .35s ease both}
+@keyframes tlIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes tlPulse{0%,100%{box-shadow:0 0 0 3px rgba(225,29,46,.18)}50%{box-shadow:0 0 0 6px rgba(225,29,46,.06)}}
+@media (prefers-reduced-motion:reduce){#tSched .tlev,#tSched .tlnow::before{animation:none}#tSched .tlnow{transition:none}}
