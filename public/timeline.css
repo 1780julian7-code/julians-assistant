@@ -29,6 +29,8 @@ html.night body #tSched .tlev.now{background:rgba(255,77,90,.15)!important}
 #tSched .tlnow::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--tlr);box-shadow:0 0 0 3px rgba(225,29,46,.18);animation:tlPulse 2.4s ease-in-out infinite}
 #tSched .tlnow span{position:absolute;right:0;top:-19px;font:700 10.5px Inter,system-ui,sans-serif;color:#fff;background:var(--tlr);border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums}
 #tSched .tline.anim .tlev{animation:tlIn .35s ease both}
+#tSched .tlnow.before,#tSched .tlnow.after{border-top-style:dashed;opacity:.85}
+#tSched .tlnow.before span{top:2px}
 @keyframes tlIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @keyframes tlPulse{0%,100%{box-shadow:0 0 0 3px rgba(225,29,46,.18)}50%{box-shadow:0 0 0 6px rgba(225,29,46,.06)}}
 @media (prefers-reduced-motion:reduce){#tSched .tlev,#tSched .tlnow::before{animation:none}#tSched .tlnow{transition:none}}
