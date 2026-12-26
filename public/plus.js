@@ -557,7 +557,7 @@
   }
   function renderSchedule() {
     const el = document.getElementById('tSched'); if (!el) return;
-    if (events === null || (typeof gEvents !== 'undefined' && gEvents === null && typeof mcp !== 'undefined' && mcp && !gErr)) { el.innerHTML = '<div class="sday">Today</div>' + skel('cal', 3); return; }
+    if (events === null || (typeof calLoading === 'function' && calLoading())) { el.innerHTML = '<div class="sday">Today</div>' + skel('cal', 3); return; }
     const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
     const byDay = k => (events || []).filter(e => evDate(e) === k && !isBillEvent(e)).sort((a, b) => (a.isAllDay ? '' : a.start?.dateTime || '').localeCompare(b.isAllDay ? '' : b.start?.dateTime || ''));
     const now = new Date();

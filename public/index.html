@@ -369,6 +369,7 @@ function heroEvLine(evs,now){now=now||Date.now();const n=evs.length,head=`<b>${n
   const ad=evs.filter(e=>e.isAllDay);if(ad.length)return head+' — all day: '+ad.map(e=>esc(e.subject)).join(' · ');
   return 'nothing else on your calendar today'}
 const GCAL='Google Calendar';let gEvents=null,gErr=null,gUnsub=null;
+function calLoading(){return !mcpTried||(!!mcp&&gEvents===null&&!gErr)} /* Google Calendar hasn't answered yet: show loading cards */
 const localEvents=()=>(S.events||[]).map(e=>({...e,start:{dateTime:e.date+'T'+(e.time||'09:00')},subject:e.title,isAllDay:!e.time}));
 function mergeEvents(){events=[...(gEvents||[]),...localEvents()]}
 function mapG(ev){const s=ev.start||{};return{id:ev.id,g:true,subject:ev.summary||'(no title)',isAllDay:!!s.date,start:{dateTime:s.dateTime?s.dateTime.slice(0,16):(s.date+'T00:00')},end:ev.end&&ev.end.dateTime?{dateTime:ev.end.dateTime.slice(0,16)}:undefined,webLink:ev.htmlLink,location:ev.location,notes:ev.description?String(ev.description).replace(/<[^>]+>/g,' ').trim():''}}
@@ -390,7 +391,7 @@ function renderCal(){
   const el=$('#calList');
   const list=[...(events||[]).filter(e=>!(typeof isBillEvent==='function'&&isBillEvent(e))),...billEventsFor()].filter(e=>{const d=daysUntil(evDate(e));return d>=0&&d<=14});
   list.sort((a,b)=>(a.start?.dateTime||'').localeCompare(b.start?.dateTime||''));
-  if(mcp&&gEvents===null&&!gErr){el.innerHTML=skel('cal',4);return}
+  if(calLoading()){el.innerHTML=skel('cal',4);return}
   if(!list.length){el.innerHTML='<div class="empty">Nothing on the calendar for the next two weeks. Tap <b>+ Add event</b> to add one.</div>';return}
   let html='',cur='';
   list.forEach(e=>{const d=evDate(e);if(d!==cur){cur=d;const n=daysUntil(d);html+=`<div class="daygrp">${n===0?'Today':n===1?'Tomorrow':fmtDay(parseYmd(d))}</div>`}
@@ -478,7 +479,7 @@ function mailErr(e,retry){const c=e?.code;const what=acct==='gmail'?'Gmail':'ema
 function setFresh(r){$('#mailFresh').textContent=r?.cache?'updated '+new Date(r.cache.storedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'live'}
 var unreadN=null,unreadMore=false,unreadErr=null,unreadT=null;
 function putUnread(){const el=$('#sUnread');if(!el)return;const t=unreadTxt();if(t==='…')el.innerHTML='<i class="skl skn"></i>';else el.textContent=t}
-function unreadTxt(){if(unreadN!==null)return unreadMore?(unreadN>=1000?(Math.round(unreadN/100)/10)+'k':unreadN+'+'):String(unreadN);if(unreadErr)return unreadErr==='approval_required'?'Allow':'Retry';return mcp?'…':'–'}
+function unreadTxt(){if(unreadN!==null)return unreadMore?(unreadN>=1000?(Math.round(unreadN/100)/10)+'k':unreadN+'+'):String(unreadN);if(unreadErr)return unreadErr==='approval_required'?'Allow':'Retry';return mcp||!mcpTried?'…':'–'}
 async function loadUnread(){
   if(!mcp)return;clearTimeout(unreadT);
   try{const base=await gmailInput('in:inbox is:unread category:primary');const inp={[gmailArgs.q]:'in:inbox is:unread category:primary',view:'THREAD_VIEW_IDS_ONLY'};if(gmailArgs.n)inp[gmailArgs.n]=50;
@@ -1526,7 +1527,7 @@ function renderHero(){
   const act=S.bills.filter(b=>!b.done);const over=act.filter(b=>daysUntil(b.due)<0);const wk=act.filter(b=>{const n=daysUntil(b.due);return n>=0&&n<=7});
   const parts=[];
   const wxLine=wxNow?(()=>{const tm=(wxDays||[])[1];let s=`It's ${wxNow.current_temp_fahrenheit}° and ${String(wxNow.current_condition||'').toLowerCase()}`;if(tm)s+=`; tomorrow ${String(tm.condition||'').toLowerCase()}, high of ${tm.high_temp_fahrenheit}°`;if(tm&&/rain|storm|shower|thunder/i.test(tm.condition))s+=' — bring an umbrella ☔';return s+'. '})():'';
-  if(mcp&&gEvents===null&&!gErr){const el=$('#heroSum');if(!el._html)el.innerHTML=skLine(86)+skLine(58);return} /* calendar still loading: keep the loading lines, don't say "clear calendar" yet */
+  if(calLoading()){const el=$('#heroSum');if(!el._html)el.innerHTML=skLine(86)+skLine(58);return} /* calendar still loading: keep the loading lines, don't say "clear calendar" yet */
   const evs=(events||[]).filter(e=>daysUntil(evDate(e))===0);if(events)parts.push(evs.length?heroEvLine(evs):'a clear calendar today');
   if(mails){const u=mails.filter(m=>!m.isRead).length;parts.push(`<b>${u} unread</b> email${u===1?'':'s'}`)}
   const td=(S.todos||[]).filter(t=>!t.done).length;if(td)parts.push(`<b>${td} to-do${td>1?'s':''}</b>`);
