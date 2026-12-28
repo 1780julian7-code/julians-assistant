@@ -32,6 +32,7 @@ b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}c
 <link rel="stylesheet" href="/pro.css?v=3">
 <link rel="stylesheet" href="/timeline.css?v=1">
 <link rel="stylesheet" href="/skeleton.css?v=1">
+<link rel="stylesheet" href="/ring.css?v=1">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -672,13 +673,25 @@ function monthBills(){const now=new Date(),mk=ymd(now).slice(0,7),t=ymd(now),eom
   const late=open.filter(b=>fixYmd(b.due)<t).reduce((s,b)=>s+(Number(b.amount)||0),0);
   const left=open.filter(b=>fixYmd(b.due)>=t).reduce((s,b)=>s+(Number(b.amount)||0),0);
   return {month:now.toLocaleDateString(undefined,{month:'long'}),paid,late,left,total:paid+late+left}}
+/* Bill ring (Dec 28): the same numbers as a ring that fills blue as bills are paid, red slice for past due, gray for still due.
+   Read-only: it only reads S.bills and changes no bill. */
 function renderMonthBar(){const el=document.getElementById('monthBar');if(!el)return;const m=monthBills();
-  if(!m.total){el.innerHTML='';return}
-  const pc=v=>Math.max(0,Math.min(100,v/m.total*100)),pp=pc(m.paid),lp=pc(m.late);
-  el.innerHTML=`<div class="mbar" role="group" aria-label="${esc(m.month)} bills: ${esc(money(m.paid))} of ${esc(money(m.total))} paid"><div class="mbh"><b>${esc(m.month)} bills</b><span>${Math.round(pp)}% paid</span></div>
-    <div class="mbn">${money(m.paid)} <small>of ${money(m.total)} paid</small></div>
-    <div class="mbt"><i class="p" style="width:${pp.toFixed(1)}%"></i><i class="l" style="width:${lp.toFixed(1)}%"></i></div>
-    <div class="mbk"><span><i class="p"></i>Paid ${money(m.paid)}</span>${m.late?`<span class="bad"><i class="l"></i>Past due ${money(m.late)}</span>`:''}<span><i class="r"></i>Still due ${money(m.left)}</span></div></div>`}
+  if(!m.total){el.innerHTML='';el._ring=null;return}
+  const pc=v=>Math.max(0,Math.min(100,v/m.total*100)),pp=pc(m.paid),lp=Math.min(pc(m.late),100-pp),R=52,C=2*Math.PI*R;
+  const dash=v=>`${(v*C/100).toFixed(2)} ${C.toFixed(2)}`,prev=el._ring||{pp:0,lp:0},anim=!RM;
+  const allPaid=!m.late&&!m.left,pcT=Math.round(pp);
+  const label=`${m.month} bills: ${money(m.paid)} of ${money(m.total)} paid`+(m.late?`, ${money(m.late)} past due`:'')+(m.left?`, ${money(m.left)} still due`:'');
+  el.innerHTML=`<div class="mbar mring${m.late?' rlate':''}${allPaid?' rdone':''}"><div class="rwrap" role="img" aria-label="${esc(label)}">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rtrack" cx="60" cy="60" r="${R}"/>
+      <circle class="rpaid" cx="60" cy="60" r="${R}" stroke-dasharray="${dash(anim?prev.pp:pp)}"/>
+      <circle class="rlatec" cx="60" cy="60" r="${R}" stroke-dasharray="${dash(anim?prev.lp:lp)}" stroke-dashoffset="${(-(anim?prev.pp:pp)*C/100).toFixed(2)}"/></svg>
+    <div class="rmid">${allPaid?'<b>✓</b><small>all paid</small>':`<b>${pcT}%</b><small>paid</small>`}</div></div>
+    <div class="rtxt"><div class="rh">${esc(m.month)} bills</div>
+      <div class="rn">${money(m.paid)} <small>of ${money(m.total)} paid</small></div>
+      <div class="rk"><span><i class="kp"></i>Paid ${money(m.paid)}</span>${m.late?`<span class="kbad"><i class="kl"></i>Past due ${money(m.late)}</span>`:''}${m.left?`<span><i class="kr"></i>Still due ${money(m.left)}</span>`:''}</div></div></div>`;
+  el._ring={pp,lp};
+  if(anim&&(prev.pp!==pp||prev.lp!==lp)){const a=el.querySelector('.rpaid'),b=el.querySelector('.rlatec');void el.offsetWidth;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!a.isConnected)return;a.setAttribute('stroke-dasharray',dash(pp));b.setAttribute('stroke-dasharray',dash(lp));b.setAttribute('stroke-dashoffset',(-pp*C/100).toFixed(2))}))}}
 function renderBills(){
   try{renderMonthBar()}catch(e){}
   const cats=['All',...new Set(S.bills.map(b=>b.cat))];
