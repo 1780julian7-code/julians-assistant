@@ -175,6 +175,12 @@
     html = html.replace('<head>', '<head><meta name="robots" content="noindex">').replace(/(src|href)="\/(?!\/)/g, '$1="./');
     document.open(); document.write(html); document.close();
     if (q.get('audit') === '1') setTimeout(runAudit, 4500);
+    if (q.get('sim')) setTimeout(function sim() { // PREVIEW: a pretend finger pulls down (sim=hold keeps the finger down, sim=go lets go)
+      const t = document.querySelector('.hero') || document.body; const mk = y => new Touch({ identifier: 1, target: t, clientX: 200, clientY: y });
+      const fire = (type, y) => t.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [mk(y)], changedTouches: [mk(y)] }));
+      scrollTo(0, 0); fire('touchstart', 120); let y = 120; const to = 120 + (+q.get('dy') || 240);
+      const step = () => { y = Math.min(to, y + 12); fire('touchmove', y); if (y < to) setTimeout(step, 16); else if (q.get('sim') === 'go') setTimeout(() => fire('touchend', y), 200); };
+      step(); }, Number(q.get('pullAt')) || 3200);
     if (q.get('pull')) setTimeout(function sp() { if (window._pullShow) { scrollTo(0, 0); window._pullShow(q.get('pull'), +q.get('pull') || 0); } else setTimeout(sp, 300); }, Number(q.get('pullAt')) || 3200); // PREVIEW: show the pull ring without a finger
     if (tab) setTimeout(function go2() { const b = document.querySelector(`nav.tabs [data-go="${tab}"]`); if (b) b.click(); else setTimeout(go2, 300); }, 1800);
   });
