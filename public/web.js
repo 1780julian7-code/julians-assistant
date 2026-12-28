@@ -168,7 +168,7 @@
   const mcp = {
     callTool, watchTool,
     async describeTool() { return { inputSchema: { properties: { query: {}, pageSize: {}, view: {} } } }; },
-    async invalidate(server) { [...cache.keys()].forEach(k => { if (k.startsWith('["' + server)) cache.delete(k); }); watchers.forEach(w => { if (w.server === server) setTimeout(w.run, 400); }); },
+    async invalidate(server) { [...cache.keys()].forEach(k => { if (k.startsWith('["' + server)) cache.delete(k); }); const runs = []; watchers.forEach(w => { if (w.server === server) runs.push(new Promise(res => setTimeout(() => Promise.resolve(w.run()).then(res, res), 400))); }); await Promise.all(runs); }, // resolves once the watched lists have loaded again
   };
 
   /* ---------- AI (replaces Claude's sample) ---------- */

@@ -33,6 +33,7 @@ b.onclick=function(){var m='auto';try{m=localStorage.getItem('jpa-dn')||'auto'}c
 <link rel="stylesheet" href="/timeline.css?v=1">
 <link rel="stylesheet" href="/skeleton.css?v=1">
 <link rel="stylesheet" href="/ring.css?v=1">
+<link rel="stylesheet" href="/pull.css?v=1">
 </head>
 <body>
 <script>(function(){var t='simple';try{t=localStorage.getItem('hb-theme3')||'simple'}catch(e){}var h=document.documentElement;if(t==='jarvis'){h.classList.add('hud');h.dataset.theme='dark'}else if(t==='simple'){h.classList.add('simple');h.dataset.theme='light'}})()</script>
@@ -1721,11 +1722,18 @@ function liveTick(){const b=$('#liveBtn');if(!b)return;const t=Math.max(lastRefr
   b.classList.toggle('off',!mcp&&!dbRef);$('#liveTxt').textContent=!mcp&&!dbRef?'Offline':s<60?'Live · now':s<3600?`Live · ${Math.floor(s/60)}m`:'Live'}
 setInterval(liveTick,20000);
 setInterval(()=>{if(!document.hidden&&events)renderHero()},60000); // keep the greeting's next event current
-async function refreshAll(){const b=$('#liveBtn');b.classList.add('busy');$('#liveTxt').textContent='Updating…';
-  try{if(mcp){await mcp.invalidate().catch(()=>{});runMailSearch(mailQuery??FILTERS.gmail[0][1],true)}
-    if(dbRef){const s=await dbRef.get();const v=s&&(typeof s.data==='function'?s.data():s.data);if(v&&v.bills&&isNewer(v)){applyState(v);lsSet()}}}catch(e){}
-  autoPay();lastRefresh=Date.now();setTimeout(()=>{b.classList.remove('busy');liveTick()},600)}
-$('#liveBtn').onclick=refreshAll;
+/* refreshAll (Dec 28): asks Gmail, Google Calendar and the weather to load again, gets the newest synced copy of your
+   bills and lists, then waits (up to 15 s) for the answers, so the pull-to-refresh ring spins until they are in. */
+async function refreshAll(){if(refreshAll._p)return refreshAll._p;const b=$('#liveBtn');if(b)b.classList.add('busy');if($('#liveTxt'))$('#liveTxt').textContent='Updating…';
+  const job=(async()=>{const jobs=[];
+    try{if(mcp){[GMAIL,GCAL,IFTTT].forEach(sv=>{try{jobs.push(Promise.resolve(mcp.invalidate(sv)).catch(()=>{}))}catch(e){}});
+        const def=FILTERS[acct]?.[0]?.[1];if(mailQuery&&mailQuery!==def)jobs.push(runMailSearch(mailQuery,true));
+        jobs.push(Promise.resolve(loadUnread()).catch(()=>{}))}
+      if(dbRef)jobs.push((async()=>{const st=await dbRef.get();const v=st&&(typeof st.data==='function'?st.data():(st.data!==undefined?st.data:st));if(v&&v.bills&&isNewer(v)){applyState(v);lsSet();markSynced()}})().catch(()=>{}));
+      await Promise.race([Promise.allSettled(jobs),new Promise(r=>setTimeout(r,15000))])}catch(e){}
+    autoPay();lastRefresh=Date.now()})();
+  refreshAll._p=job;try{await job}finally{refreshAll._p=null;setTimeout(()=>{if(b)b.classList.remove('busy');liveTick()},600)}}
+$('#liveBtn').onclick=()=>window.jpaPull?jpaPull():refreshAll();
 // autopay: bills past due on autopay are marked paid and moved to next due date
 function autoPay(){const done=[];const t=ymd(new Date());
   for(const b of S.bills){if(!b.autopay||b.done||!b.due||b.due>=t)continue;let guard=0;
@@ -1746,11 +1754,39 @@ function checkNewMail(){if(!mails)return;const un=mails.filter(m=>!m.isRead);con
 setInterval(()=>{if(!events)return;const now=Date.now();
   for(const e of events){if(e.isAllDay)continue;const s=e.start?.dateTime;if(!s)continue;const t=new Date(s).getTime();const k=e.id+s;
     if(t-now>0&&t-now<=15*60000&&!alerted.has(k)){alerted.add(k);showAlert('⏰',e.subject||'Event',`Starts at ${evTime(e)}`,()=>go('cal'))}}},30000);
-// pull to refresh
-(function(){let y0=null,pulled=false;const ind=document.createElement('div');ind.className='ptr';ind.textContent='↓ Pull to refresh';document.body.appendChild(ind);
-  addEventListener('touchstart',e=>{if(scrollY<=0&&!$('#sheetBg').classList.contains('on'))y0=e.touches[0].clientY;else y0=null},{passive:true});
-  addEventListener('touchmove',e=>{if(y0==null)return;const dy=e.touches[0].clientY-y0;if(dy>20){ind.classList.add('on');pulled=dy>80;ind.textContent=pulled?'↻ Release to refresh':'↓ Pull to refresh'}},{passive:true});
-  addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(pulled){ind.textContent='Updating…';refreshAll().then(()=>setTimeout(()=>ind.classList.remove('on'),500))}else ind.classList.remove('on');pulled=false})})();
+/* ===== pull to refresh (Dec 28) =====
+   Pull down at the top of any page. The blue and red ring from the passcode screen turns as you pull, spins while
+   mail, events, weather and bills load (refreshAll), then shows a check. The page eases down with the pull. */
+(function(){
+  const ind=document.createElement('div');ind.className='pull';ind.setAttribute('role','status');ind.setAttribute('aria-live','polite');
+  ind.innerHTML='<div class="pull-ring" aria-hidden="true"><i></i><i></i><i></i><b></b><em>✓</em></div><span class="pull-t">Pull to refresh</span>';
+  document.body.appendChild(ind);
+  const ring=ind.querySelector('.pull-ring'),txt=ind.querySelector('.pull-t'),wrap=document.querySelector('.wrap'),H=document.documentElement;
+  const MAXD=118,ARM=68,HOLD=64;let y0=null,x0=0,raw=0,d=0,mode='',armed=false,busy=false;
+  const ease=r=>MAXD*(1-Math.exp(-r/170));
+  function place(v,anim){d=v;ind.classList.toggle('anim',!!anim);if(wrap){wrap.style.transition=anim?'transform .32s cubic-bezier(.2,.8,.2,1)':'none';wrap.style.transform=v>0.5?`translateY(${(v*.6).toFixed(1)}px)`:''}
+    ind.style.setProperty('--d',v.toFixed(1)+'px');ind.style.setProperty('--p',Math.min(1,v/ARM).toFixed(3))}
+  function blocked(t){if(busy||H.classList.contains('locked'))return true;const sb=document.getElementById('sheetBg');if(sb&&sb.classList.contains('on'))return true;
+    if((window.scrollY||document.documentElement.scrollTop||0)>0)return true;
+    for(let el=t;el&&el!==document.body&&el!==H;el=el.parentElement){if(el.scrollTop>0)return true;if(el.matches&&el.matches('input,textarea,select,[contenteditable="true"]'))return true}return false}
+  function reset(){mode='';armed=false;y0=null;ind.classList.remove('on','armed','spin','done');place(0,true);setTimeout(()=>{if(!mode&&!busy&&wrap){wrap.style.transform='';wrap.style.transition=''}},360)}
+  async function run(){if(busy)return;busy=true;mode='';y0=null;armed=false;ind.classList.remove('armed','done');ind.classList.add('on','spin');txt.textContent='Updating mail, events and bills…';place(HOLD,true);
+    const t0=Date.now();try{await refreshAll()}catch(e){}
+    const wait=Math.max(0,700-(Date.now()-t0));await new Promise(r=>setTimeout(r,wait));
+    ind.classList.remove('spin');ind.classList.add('done');txt.textContent=navigator.onLine===false?'You’re offline · showing saved info':'Up to date · '+new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+    await new Promise(r=>setTimeout(r,900));busy=false;reset()}
+  window.jpaPull=run;
+  window._pullShow=(st,v)=>{ /* preview pages only: show a state without a finger */ busy=false;ind.classList.remove('armed','spin','done');ind.classList.add('on');
+    if(st==='spin'){ind.classList.add('spin');txt.textContent='Updating mail, events and bills…';place(HOLD)}else if(st==='done'){ind.classList.add('done');txt.textContent='Up to date · '+new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});place(HOLD)}
+    else{const vv=v||40;place(vv);ring.style.setProperty('--r',(vv*4)+'deg');if(vv>=ARM){ind.classList.add('armed');txt.textContent='Let go to refresh'}else txt.textContent='Pull to refresh'}};
+  addEventListener('touchstart',e=>{if(e.touches.length!==1||blocked(e.target)){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;raw=0;mode=''},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null||busy)return;const t=e.touches[0],dy=t.clientY-y0,dx=t.clientX-x0;
+    if(!mode){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){y0=null;return}if(dy<-4){y0=null;return}if(dy>8){if((window.scrollY||0)>0){y0=null;return}mode='pull';ind.classList.add('on')}else return}
+    raw=Math.max(0,dy-8);if(e.cancelable)e.preventDefault();const v=ease(raw);place(v);ring.style.setProperty('--r',(raw*2.2).toFixed(1)+'deg');
+    const a=v>=ARM;if(a!==armed){armed=a;ind.classList.toggle('armed',a);txt.textContent=a?'Let go to refresh':'Pull to refresh';if(a)buzz(8)}},{passive:false});
+  const end=()=>{if(y0==null&&mode!=='pull')return;const was=mode==='pull'&&armed;y0=null;if(mode!=='pull'){mode='';return}if(was)run();else reset()};
+  addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',()=>{if(mode==='pull'&&!busy)reset();y0=null},{passive:true});
+})();
 liveTick();
 
 /* ===== settings + theme ===== */

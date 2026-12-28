@@ -1,0 +1,36 @@
+/* ===== Pull to refresh (Dec 28, 2026): the passcode screen's blue and red ring, small, at the top of the page.
+   It turns as you pull, spins while mail, events and bills load, then shows a check. Colors follow day/night. ===== */
+.ptr{display:none!important} /* the older text pill */
+.pull{--pc:#ffffff;--pl:rgba(31,107,255,.18);--pt:#4b5563;--pb:#1f6bff;--pb2:#4aa8ff;--pr:#ff2d3a;--d:0px;--p:0;
+  position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;
+  transform:translate(-50%,calc(var(--d) - 70px));opacity:0;pointer-events:none;will-change:transform}
+.pull.on{opacity:1}
+.pull.anim{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
+html.night .pull,html.hud .pull,html[data-theme=dark]:not(.simple) .pull{--pc:#08122a;--pl:rgba(74,168,255,.35);--pt:#a9bdd8;--pb:#4aa8ff;--pb2:#7cc4ff;--pr:#ff4552}
+.pull-ring{--r:0deg;position:relative;width:46px;height:46px;border-radius:50%;background:var(--pc);border:1px solid var(--pl);
+  box-shadow:0 6px 18px rgba(15,23,42,.14),0 0 0 calc(var(--p)*4px) rgba(74,168,255,.08);transform:rotate(var(--r)) scale(calc(.72 + var(--p)*.28))}
+html.night .pull-ring,html.hud .pull-ring{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 18px rgba(74,168,255,calc(var(--p)*.35))}
+.pull-ring i{position:absolute;inset:7px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--pb);border-left-color:var(--pb);opacity:calc(.35 + var(--p)*.65)}
+.pull-ring i:nth-child(2){inset:12px;border:1.5px dashed var(--pb2);opacity:calc(.25 + var(--p)*.6)}
+.pull-ring i:nth-child(3){inset:3px;border:2px solid transparent;border-bottom-color:var(--pr);border-right-color:var(--pr);opacity:calc(var(--p)*.95)}
+.pull-ring b{position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#cfe4ff 30%,var(--pb2) 52%,rgba(31,107,255,.15) 72%,transparent 74%);
+  box-shadow:0 0 calc(4px + var(--p)*12px) var(--pb2);transform:scale(calc(.5 + var(--p)*.5))}
+.pull-ring em{position:absolute;inset:0;display:grid;place-items:center;font:800 19px/1 Inter,system-ui,sans-serif;font-style:normal;color:var(--pb);opacity:0;transform:scale(.4)}
+.pull.armed .pull-ring{transform:rotate(var(--r)) scale(1.08);transition:transform .18s}
+.pull.armed .pull-ring b{box-shadow:0 0 16px var(--pb2),0 0 4px var(--pr)}
+/* spinning while loading: same motion as the passcode screen */
+.pull.spin .pull-ring{transform:none;transition:transform .2s}
+.pull.spin .pull-ring i{opacity:1;animation:jgs 1.1s linear infinite}
+.pull.spin .pull-ring i:nth-child(2){animation-duration:4s;animation-direction:reverse}
+.pull.spin .pull-ring i:nth-child(3){animation-duration:1.8s;animation-direction:reverse}
+.pull.spin .pull-ring b{transform:scale(1);animation:jgp 1.1s ease-in-out infinite}
+.pull.done .pull-ring{transform:none}
+.pull.done .pull-ring i,.pull.done .pull-ring b{opacity:0;transition:opacity .2s}
+.pull.done .pull-ring em{opacity:1;transform:scale(1);transition:transform .3s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.pull-t{font:600 12px/1 Inter,system-ui,sans-serif;color:var(--pt);background:var(--pc);border:1px solid var(--pl);border-radius:99px;padding:6px 11px;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(15,23,42,.08);opacity:calc(var(--p)*1.2 - .2)}
+.pull.spin .pull-t,.pull.done .pull-t{opacity:1}
+@keyframes jgs{to{transform:rotate(360deg)}}@keyframes jgp{50%{transform:scale(1.12);filter:brightness(1.3)}}
+@media (prefers-reduced-motion:reduce){.pull.spin .pull-ring i,.pull.spin .pull-ring b{animation:none}.pull.anim{transition:opacity .2s}}
+/* keep the phone's own pull-down reload from fighting this one */
+html,body{overscroll-behavior-y:contain}
