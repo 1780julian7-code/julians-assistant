@@ -2,18 +2,18 @@
    It turns as you pull, spins while mail, events and bills load, then shows a check. Colors follow day/night. ===== */
 .ptr{display:none!important} /* the older text pill */
 .pull{--pc:#ffffff;--pl:rgba(31,107,255,.18);--pt:#4b5563;--pb:#1f6bff;--pb2:#4aa8ff;--pr:#ff2d3a;--d:0px;--p:0;
-  position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;
-  transform:translate(-50%,calc(var(--d) - 70px));opacity:0;pointer-events:none;will-change:transform}
+  position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);z-index:90;display:flex;flex-direction:row;align-items:center;gap:8px;
+  transform:translate(-50%,calc(var(--d) - 56px));opacity:0;pointer-events:none;will-change:transform}
 .pull.on{opacity:1}
 .pull.anim{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
 html.night .pull,html.hud .pull,html[data-theme=dark]:not(.simple) .pull{--pc:#08122a;--pl:rgba(74,168,255,.35);--pt:#a9bdd8;--pb:#4aa8ff;--pb2:#7cc4ff;--pr:#ff4552}
-.pull-ring{--r:0deg;position:relative;width:46px;height:46px;border-radius:50%;background:var(--pc);border:1px solid var(--pl);
+.pull-ring{--r:0deg;position:relative;width:42px;height:42px;border-radius:50%;background:var(--pc);border:1px solid var(--pl);
   box-shadow:0 6px 18px rgba(15,23,42,.14),0 0 0 calc(var(--p)*4px) rgba(74,168,255,.08);transform:rotate(var(--r)) scale(calc(.72 + var(--p)*.28))}
 html.night .pull-ring,html.hud .pull-ring{box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 18px rgba(74,168,255,calc(var(--p)*.35))}
-.pull-ring i{position:absolute;inset:7px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--pb);border-left-color:var(--pb);opacity:calc(.35 + var(--p)*.65)}
-.pull-ring i:nth-child(2){inset:12px;border:1.5px dashed var(--pb2);opacity:calc(.25 + var(--p)*.6)}
+.pull-ring i{position:absolute;inset:6px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--pb);border-left-color:var(--pb);opacity:calc(.35 + var(--p)*.65)}
+.pull-ring i:nth-child(2){inset:11px;border:1.5px dashed var(--pb2);opacity:calc(.25 + var(--p)*.6)}
 .pull-ring i:nth-child(3){inset:3px;border:2px solid transparent;border-bottom-color:var(--pr);border-right-color:var(--pr);opacity:calc(var(--p)*.95)}
-.pull-ring b{position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#cfe4ff 30%,var(--pb2) 52%,rgba(31,107,255,.15) 72%,transparent 74%);
+.pull-ring b{position:absolute;inset:15px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#cfe4ff 30%,var(--pb2) 52%,rgba(31,107,255,.15) 72%,transparent 74%);
   box-shadow:0 0 calc(4px + var(--p)*12px) var(--pb2);transform:scale(calc(.5 + var(--p)*.5))}
 .pull-ring em{position:absolute;inset:0;display:grid;place-items:center;font:800 19px/1 Inter,system-ui,sans-serif;font-style:normal;color:var(--pb);opacity:0;transform:scale(.4)}
 .pull.armed .pull-ring{transform:rotate(var(--r)) scale(1.08);transition:transform .18s}
