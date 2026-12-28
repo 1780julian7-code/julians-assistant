@@ -535,7 +535,7 @@ function pastDueBar(){try{
     if(!host)continue;
     if(!list.length){if(el)el.remove();continue}
     if(!el){el=document.createElement('div');el.id=id;el.className='pastdue'+(where==='today'?' tl w4':'');
-      if(where==='today')host.insertBefore(el,host.children[1]||null);else{const ph=host.querySelector('.pagehead');ph?ph.after(el):host.prepend(el)}}
+      if(where==='today')host.insertBefore(el,host.children[1]||null);else{const ph=document.getElementById('monthBar')||host.querySelector('.pagehead');ph?ph.after(el):host.prepend(el)}}
     el.innerHTML=html;
   }}catch(e){}}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-pdbill]');if(!r)return;const b=(S.bills||[]).find(x=>x.id===r.dataset.pdbill);if(!b)return;

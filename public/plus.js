@@ -394,9 +394,9 @@
     const host = document.getElementById('v-bills'); if (!host) return;
     let box = document.getElementById('moneyPlus');
     if (!box) { box = document.createElement('div'); box.id = 'moneyPlus'; }
-    const anchor = document.getElementById('pastDue_bills') || host.querySelector('.pagehead');
+    const anchor = document.getElementById('pastDue_bills') || document.getElementById('monthBar') || host.querySelector('.pagehead');
     if (anchor && box.previousElementSibling !== anchor) anchor.after(box);
-    // Order (Dec 19): past due, next 7 days, email updates, then the bill list. Tools sit under the list;
+    // Order (Dec 28): bill ring, past due, next 7 days, email updates, then the bill list. Tools sit under the list;
     // totals, payday planner, watch reminders and the category chart are in the "More" section.
     const tools = `<div class="xtools"><button class="xt" data-xt="photo"><span>📷</span>Scan a bill</button><button class="xt" data-xt="email"><span>📬</span>${scanning ? 'Checking…' : 'Check email'}</button><button class="xt" data-xt="hist"><span>🕘</span>History</button><button class="xt" data-xt="brief"><span>☀️</span>Briefing</button></div>`;
     const toolHost = document.getElementById('moneyTools'), payHost = document.getElementById('moneyPay');
