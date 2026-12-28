@@ -1762,9 +1762,9 @@ setInterval(()=>{if(!events)return;const now=Date.now();
   ind.innerHTML='<div class="pull-ring" aria-hidden="true"><i></i><i></i><i></i><b></b><em>✓</em></div><span class="pull-t">Pull to refresh</span>';
   document.body.appendChild(ind);
   const ring=ind.querySelector('.pull-ring'),txt=ind.querySelector('.pull-t'),wrap=document.querySelector('.wrap'),H=document.documentElement;
-  const MAXD=118,ARM=68,HOLD=64;let y0=null,x0=0,raw=0,d=0,mode='',armed=false,busy=false;
+  const MAXD=118,ARM=62,HOLD=56;let y0=null,x0=0,raw=0,d=0,mode='',armed=false,busy=false;
   const ease=r=>MAXD*(1-Math.exp(-r/170));
-  function place(v,anim){d=v;ind.classList.toggle('anim',!!anim);if(wrap){wrap.style.transition=anim?'transform .32s cubic-bezier(.2,.8,.2,1)':'none';wrap.style.transform=v>0.5?`translateY(${(v*.6).toFixed(1)}px)`:''}
+  function place(v,anim){d=v;ind.classList.toggle('anim',!!anim);if(wrap){wrap.style.transition=anim?'transform .32s cubic-bezier(.2,.8,.2,1)':'none';wrap.style.transform=v>0.5?`translateY(${v.toFixed(1)}px)`:''}
     ind.style.setProperty('--d',v.toFixed(1)+'px');ind.style.setProperty('--p',Math.min(1,v/ARM).toFixed(3))}
   function blocked(t){if(busy||H.classList.contains('locked'))return true;const sb=document.getElementById('sheetBg');if(sb&&sb.classList.contains('on'))return true;
     if((window.scrollY||document.documentElement.scrollTop||0)>0)return true;
